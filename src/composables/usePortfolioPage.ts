@@ -1,18 +1,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useCinematicMotion } from "./useCinematicMotion";
 import { usePortfolioData } from "./usePortfolioData";
-import type { AniListFavoriteCategory, CodeStatsLanguage, CodeStatsProjectEstimate, GenreItem } from "../types";
+import type { AniListFavoriteCategory, GenreItem } from "../types";
 
 export function usePortfolioPage() {
-  type TechKind = "LANGUAGE" | "FRAMEWORK" | "LIBRARY" | "GRAPHICS API" | "RUNTIME" | "FORMAT" | "WORKFLOW" | "LEARNING";
-  interface TechCard {
-    name: string;
-    logo: string;
-    kind: TechKind;
-    learningStatus?: "IN USE" | "PLANNED";
-    learningNote?: string;
-  }
-  const { codeStats, codeStatsStatus, live, spotify, lastFmAlbum } = usePortfolioData();
+  const { codeStats, live, spotify, lastFmAlbum } = usePortfolioData();
   const { scrollTo } = useCinematicMotion();
   
   interface WebnovelCard {
@@ -104,29 +96,37 @@ export function usePortfolioPage() {
   ];
   const projects = [
     {
-      name: "Lemegeton", index: "01", logo: "lemegeton", mark: "", type: "MEDIA / COMMUNITY",
+      name: "Lunar X", index: "02", logo: "lunarx", mark: "", type: "PLATFORM / COMMUNITY",
+      subtitle: "Anime, manga, profiles, and connected game systems.",
+      description: "A live community platform spanning media, profiles, and interactive systems.",
+      detail: "A media and community platform for anime, manga and connected game systems.",
+      tags: ["RUST", "NEXT.JS", "REACT", "COMMUNITY"],
+      url: "https://lunarx.to", role: "PLATFORM DEVELOPMENT"
+    },
+    {
+      name: "Lemegeton", index: "03", logo: "lemegeton", mark: "", type: "MEDIA / COMMUNITY",
       subtitle: "One Discord bot. Many media worlds.",
       description: "A multi-guild media-discovery and community archive platform.",
-      detail: "Connects anime, manga, novels, films, television, and games through Discord discovery, shared metadata, persistent guild boundaries, and dashboard components. The v3 migration is ongoing.",
+      detail: "A Discord platform for media discovery and community tools.",
       tags: ["DISCORD", "MULTI-GUILD", "POSTGRESQL", "V3 MIGRATION"],
       card: "/brands/projects/lemegeton.svg",
       url: "https://github.com/Kyerstorm/Lemegeton/tree/lemegeton-v3", role: "CO-OWNER / MAJOR CONTRIBUTOR"
     },
     {
-      name: "LOOP", index: "02", logo: "loop", mark: "LOOP", type: "SOCIAL PLATFORM",
+      name: "LOOP", index: "04", logo: "loop", mark: "LOOP", type: "SOCIAL PLATFORM",
       subtitle: "Create together. Discover everything.",
       description: "A collaborative social platform built around Circles, Loop Trees, and Co-Loop.",
-      detail: "A substantial Next.js 15 and React 19 codebase with community spaces, branching conversations, creator systems, collaborative content flows, API routes, and extensive feature tests.",
+      detail: "A collaborative platform built around Circles, Loop Trees and Co-Loop.",
       tags: ["NEXT.JS 15", "REACT 19", "TYPESCRIPT", "SUPABASE"],
       card: "/brands/projects/loop.svg",
       url: "https://loopapp.me", repositoryUrl: "https://github.com/VireonNoctis/loop-app",
       role: "PRODUCT / PLATFORM DEVELOPMENT"
     },
     {
-      name: "PrivaCage", index: "03", logo: "privacage", mark: "", type: "PRIVACY / SYSTEMS",
+      name: "PrivaCage", index: "05", logo: "privacage", mark: "", type: "PRIVACY / SYSTEMS",
       subtitle: "Understand what your device exposes.",
       description: "Local-first privacy auditing across Android and Windows.",
-      detail: "Combines evidence-backed tracker intelligence, bounded Android DNS controls, local APK and permission audits, metadata inspection, encrypted profile transfer, and reversible Windows privacy controls. Feature maturity is documented separately.",
+      detail: "Local-first privacy auditing for Android and Windows.",
       tags: ["ANDROID", "WINDOWS", "KOTLIN", "RUST"],
       card: "/brands/projects/privacage.svg",
       url: "https://github.com/VireonNoctis/PrivaCage", role: "PROJECT DEVELOPMENT"
@@ -135,24 +135,16 @@ export function usePortfolioPage() {
       name: "Moonbyte", index: "04", logo: "moonbyte", mark: "MOONBYTE", type: "DISCORD GAME SYSTEM",
       subtitle: "A little world of games, right inside Discord.",
       description: "A Rust game runtime for quick games, puzzles, and multiplayer sessions.",
-      detail: "The implemented runtime slice includes Tic-tac-toe, Connect Four, Memory Match, and Word Scramble, with guild-scoped sessions, transactional PostgreSQL state, versioned snapshots, and restart recovery.",
+      detail: "A Rust-powered Discord game runtime for multiplayer sessions.",
       tags: ["RUST", "TOKIO", "SERENITY", "POSTGRESQL"],
       card: "/brands/projects/moonbyte.svg",
       url: "https://github.com/VireonNoctis/Moonbyte", role: "PROJECT DEVELOPMENT"
     },
     {
-      name: "Lunar X", index: "05", logo: "lunarx", mark: "", type: "PLATFORM / COMMUNITY",
-      subtitle: "Anime, manga, profiles, and connected game systems.",
-      description: "A live community platform spanning media, profiles, and interactive systems.",
-      detail: "A connected product ecosystem for media discovery, profiles and community systems.",
-      tags: ["RUST", "NEXT.JS", "REACT", "COMMUNITY"],
-      url: "https://lunarx.to", role: "PLATFORM DEVELOPMENT"
-    },
-    {
       name: "Driftglass", index: "06", logo: "driftglass", mark: "DRIFTGLASS", type: "PRIVACY / AUDITING",
       subtitle: "Every update leaves a trace.",
       description: "A privacy-first application update auditor with evidence-linked reports.",
-      detail: "The C++20 CLI validates run manifests and reports, compares version behaviour deterministically, and stores bounded local history. Linux Rust and macOS Swift observers remain experimental; the Svelte report viewer is read-only.",
+      detail: "A privacy-first application update auditor with evidence-linked reports.",
       tags: ["C++20", "RUST", "SWIFT", "SQLITE"],
       card: "/brands/projects/driftglass.svg",
       url: "https://github.com/VireonNoctis/Driftglass", role: "EARLY PROTOTYPE"
@@ -161,7 +153,7 @@ export function usePortfolioPage() {
       name: "SkillTether", index: "07", logo: "skilltether", mark: "SKILLTETHER", type: "DEVELOPER TOOLING",
       subtitle: "Translate the words. Preserve the intent.",
       description: "A local-first CLI for validating and localizing Agent Skills.",
-      detail: "Audits package metadata, links, resources, protected machine-facing content, operational invariants, and structural drift. It produces reviewable reports and evidence-backed export candidates; scripts are inspected statically rather than executed.",
+      detail: "A local-first CLI for validating and localizing Agent Skills.",
       tags: ["PYTHON", "CLI", "LOCAL-FIRST", "AGENT SKILLS"],
       card: "/brands/projects/skilltether.svg",
       url: "https://github.com/VireonNoctis/SkillTether", role: "TOOLING DEVELOPMENT"
@@ -170,7 +162,7 @@ export function usePortfolioPage() {
       name: "SwarmForge", index: "08", logo: "swarmforge", mark: "SWARMFORGE", type: "AGENT WORKFLOWS",
       subtitle: "Coordinate the work. Verify the result.",
       description: "A portable Agent Skill for coding-assistant orchestration.",
-      detail: "Breaks substantial work into bounded tasks, delegates to host-provided agents where available, manages dependencies and workspace ownership, then integrates and verifies results. It does not claim workers ran when the host exposes no delegation.",
+      detail: "A portable orchestration skill for coding assistants.",
       tags: ["AGENT SKILL", "PYTHON", "VALIDATION", "WORKFLOWS"],
       url: "https://github.com/VireonNoctis/SwarmForge", role: "OPEN-SOURCE DEVELOPER TOOLING"
     },
@@ -178,7 +170,7 @@ export function usePortfolioPage() {
       name: "Astra", index: "09", logo: "astra", mark: "ASTRA", type: "INTERACTIVE / SCIENCE",
       subtitle: "Explore the universe from one interactive map.",
       description: "A 3D astronomy explorer connected to public science archives.",
-      detail: "A React and Three.js frontend with a Ruby/Sinatra API. It queries sources including NASA Exoplanet Archive, JPL Horizons, the Small-Body Database, and ESA Gaia, keeping live results bounded and linked to their sources.",
+      detail: "A Three.js astronomy explorer connected to public science archives.",
       tags: ["REACT", "THREE.JS", "RUBY", "NASA / JPL DATA"],
       card: "/brands/projects/astra.svg",
       url: "https://github.com/VireonNoctis/Universe-Explorer", role: "INTERACTIVE APPLICATION"
@@ -187,7 +179,7 @@ export function usePortfolioPage() {
       name: "Lunar Dungeons", index: "10", logo: "lunar-dungeons", mark: "LUNAR / DUNGEONS", type: "GAME / EXPLORATION",
       subtitle: "A pixel-style world with 800 standard chambers.",
       description: "A dungeon explorer with a Three.js world and Rust service layer.",
-      detail: "A Next.js interface and Three.js explorer connect to a Rust/Axum/SQLx backend for authenticated progression and server-validated combat. The documented design includes five tiers, 800 standard stages, boss encounters, and further progression.",
+      detail: "An interactive dungeon explorer with a Three.js world and Rust service layer.",
       tags: ["RUST", "NEXT.JS", "THREE.JS", "AXUM"],
       url: "https://github.com/VireonNoctis/waste-hub/tree/main/lunar-dungeons", role: "FEATURE DEVELOPMENT"
     },
@@ -195,7 +187,7 @@ export function usePortfolioPage() {
       name: "Torrent Core", index: "11", logo: "torrent-core", mark: "TORRENT CORE", type: "EXPERIMENTAL / BACKEND",
       subtitle: "Keep long-running transfers out of the request cycle.",
       description: "An experimental server-side torrent management subsystem.",
-      detail: "The code includes API routes and TypeScript modules for sessions, scheduling, bandwidth policy, retry and recovery, persistence, file management, and health events. It is documented as an experimental subsystem rather than a finished public service.",
+      detail: "An experimental server-side torrent management subsystem.",
       tags: ["TYPESCRIPT", "NEXT.JS API", "NODE RUNTIME", "EXPERIMENTAL"],
       url: "https://github.com/VireonNoctis/Wasting-Time-on./tree/main/Torrent", role: "EXPERIMENTAL BACKEND"
     },
@@ -203,7 +195,7 @@ export function usePortfolioPage() {
       name: "ASCII Magic Art", index: "12", logo: "ascii-magic-art", mark: "ASCII MAGIC", type: "OPEN-SOURCE / CREATIVE TOOLING",
       subtitle: "Motion and structure, built from characters.",
       description: "A terminal-ready library of more than 730 animated ASCII pieces.",
-      detail: "An npm CLI and browser custom element for animated scenes, diagrams, interface elements, and visual experiments across 24 categories, with alternate character rendering and prompt generation.",
+      detail: "A terminal-ready library of animated ASCII scenes, diagrams and interface elements.",
       tags: ["NODE.JS", "CLI", "WEB COMPONENT", "734+ PIECES"],
       url: "https://github.com/VireonNoctis/ascii-magic-art", role: "OPEN-SOURCE PACKAGE"
     },
@@ -211,7 +203,7 @@ export function usePortfolioPage() {
       name: "AniList CSS", index: "13", logo: "anilist-css", mark: "ANILIST", type: "INTERFACE / THEMING",
       subtitle: "A multi-accent dark theme for AniList.",
       description: "A customizable profile skin with animated, translucent surfaces.",
-      detail: "A custom CSS system with distinct accent palettes for anime, manga, and favourites, plus frosted panels, ambient overlays, and restrained motion.",
+      detail: "A customizable AniList profile theme with separate anime, manga and favourites palettes.",
       tags: ["CSS", "ANILIST", "MULTI-ACCENT", "THEME DESIGN"],
       url: "https://github.com/VireonNoctis/Anilist-Css", role: "INTERFACE DESIGN"
     },
@@ -219,7 +211,7 @@ export function usePortfolioPage() {
       name: "Lunar CSS", index: "14", logo: "lunar-css", mark: "LUNAR CSS", type: "INTERFACE / THEMING",
       subtitle: "A collection of visual themes for Lunar.",
       description: "Custom CSS themes created for the Lunar Marketplace.",
-      detail: "A theme collection spanning space, stained-glass, character-inspired, and other visual treatments, maintained as reusable CSS files.",
+      detail: "A collection of visual themes for the Lunar marketplace.",
       tags: ["CSS", "THEME COLLECTION", "LUNAR MARKETPLACE"],
       url: "https://github.com/VireonNoctis/Lunar-Css", role: "INTERFACE DESIGN"
     },
@@ -227,7 +219,7 @@ export function usePortfolioPage() {
       name: "Vireon Signature", index: "15", logo: "", mark: "V / S", type: "IDENTITY / PRODUCTIVITY",
       subtitle: "One signature. Your whole team.",
       description: "An email-signature studio with live preview and email-safe HTML export.",
-      detail: "A standalone React 19 and Three.js workspace with editable identity and brand details, eleven signature finishes, local browser drafts, formatted signature copy, raw HTML copy, standalone export, and email-client insertion guidance.",
+      detail: "An email-signature studio with live preview and email-safe HTML export.",
       tags: ["REACT 19", "THREE.JS", "VITE", "EMAIL HTML"],
       url: "https://vireonnoctis.github.io/Vireon-Signature/", role: "PRODUCT DESIGN / DEVELOPMENT"
     },
@@ -294,141 +286,26 @@ export function usePortfolioPage() {
   const charactersPerLine: Record<string, number> = {
     Rust: 60, "Next.js": 90, React: 90, Python: 48, WebGL: 60, "Three.js": 60
   };
-  const sourceLanguages = computed(() => codeStats.value?.languages ?? []);
-  const estimates = computed(() => codeStats.value?.manualProjectEstimates ?? []);
-  const lunarStats = {
-    lines: 47_869,
-    nonblankLines: 38_811,
-    characters: 1_206_370,
-    words: 89_263,
-    files: 51
-  };
-  const portfolioTotals = computed(() => {
-    const totals = codeStats.value?.totals;
-    return {
-      lines: (totals?.lines ?? 0) + lunarStats.lines,
-      characters: (totals?.characters ?? 0) + lunarStats.characters,
-      files: (totals?.files ?? 0) + lunarStats.files,
-      words: (totals?.words ?? 0) + lunarStats.words,
-      nonblankLines: (totals?.nonblankLines ?? 0) + lunarStats.nonblankLines,
-      repositories: (totals?.repositories ?? 0) + 1,
-      stars: totals?.stars ?? 0,
-      forks: totals?.forks ?? 0
-    };
-  });
-  const nextJsRepositories = computed(() => (codeStats.value?.repositories ?? []).filter((project) =>
-    (project.frameworks ?? []).some((framework) => framework.toLowerCase() === "next.js")
-  ));
-  const nextJsScannedLanguage = computed<CodeStatsLanguage>(() => {
-    const total: CodeStatsLanguage = { language: "Next.js", files: 0, lines: 0, nonblankLines: 0, characters: 0, words: 0 };
-    for (const project of nextJsRepositories.value) {
-      const typescript = project.languages.find((language) => language.language.toLowerCase() === "typescript");
-      if (!typescript) continue;
-      total.files += typescript.files;
-      total.lines += typescript.lines;
-      total.nonblankLines += typescript.nonblankLines;
-      total.characters += typescript.characters;
-      total.words += typescript.words;
-    }
-    return total;
-  });
-  const languages = computed<CodeStatsLanguage[]>(() => {
-    const python = sourceLanguages.value.some((language) => language.language.toLowerCase() === "python");
-    const combinedLanguages = sourceLanguages.value.map((language) => language.language.toLowerCase() === "python"
-      ? {
-          ...language,
-          files: language.files + lunarStats.files,
-          lines: language.lines + lunarStats.lines,
-          nonblankLines: language.nonblankLines + lunarStats.nonblankLines,
-          characters: language.characters + lunarStats.characters,
-          words: language.words + lunarStats.words
-        }
-      : language);
-    if (!python) {
-      combinedLanguages.push({
-        language: "Python",
-        files: lunarStats.files,
-        lines: lunarStats.lines,
-        nonblankLines: lunarStats.nonblankLines,
-        characters: lunarStats.characters,
-        words: lunarStats.words
-      });
-    }
-    const typescript = combinedLanguages.find((language) => language.language.toLowerCase() === "typescript");
-    return combinedLanguages.flatMap((language) => {
-      if (language.language.toLowerCase() !== "typescript") return [language];
-      const next = nextJsScannedLanguage.value;
-      const remaining = typescript ? {
-        ...typescript,
-        files: Math.max(0, typescript.files - next.files),
-        lines: Math.max(0, typescript.lines - next.lines),
-        nonblankLines: Math.max(0, typescript.nonblankLines - next.nonblankLines),
-        characters: Math.max(0, typescript.characters - next.characters),
-        words: Math.max(0, typescript.words - next.words)
-      } : undefined;
-      return [
-        ...(next.files > 0 ? [next] : []),
-        ...(remaining && remaining.files > 0 ? [remaining] : [])
-      ];
-    });
-  });
-  function estimateCharacters(area: CodeStatsProjectEstimate["areas"][number]): number | null {
-    if (typeof area.characters === "number" && Number.isFinite(area.characters) && area.characters >= 0) {
-      return Math.round(area.characters);
-    }
-    const rate = typeof area.estimatedCharactersPerLine === "number"
-      ? area.estimatedCharactersPerLine : charactersPerLine[area.stack.trim()];
-    return typeof rate === "number" ? Math.round(area.lines * rate) : null;
-  }
-  function compact(value: number): string {
-    return new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(value);
-  }
-  function formatted(value: number): string {
-    return new Intl.NumberFormat("en").format(value);
-  }
-  const techOptions = computed<TechCard[]>(() => {
-    const items = new Map<string, TechCard>();
-    for (const language of languages.value) {
-      items.set(language.language.toLowerCase(), {
-        name: language.language,
-        logo: technologyLogo(language.language),
-        kind: language.language === "Next.js" ? "FRAMEWORK" :
-          isFormatLanguage(language.language) ? "FORMAT" : "LANGUAGE"
-      });
-    }
-    for (const project of estimates.value) {
-      for (const area of project.areas) {
-        const key = area.stack.trim().toLowerCase();
-        if (!items.has(key)) {
-          items.set(key, {
-            name: area.stack.trim(),
-            logo: technologyLogo(area.stack.trim()),
-            kind: area.stack === "Next.js" ? "FRAMEWORK" :
-              area.stack === "React" || area.stack === "Three.js" ? "LIBRARY" :
-              area.stack === "WebGL" ? "GRAPHICS API" :
-              area.stack === "Tokio" ? "RUNTIME" : "LANGUAGE"
-          });
-        }
-      }
-    }
-    if (!items.has("vue.js")) items.set("vue.js", { name: "Vue.js", logo: "vuedotjs", kind: "FRAMEWORK" });
-    return [...items.values()].sort((a, b) => a.name.localeCompare(b.name));
-  });
-  const languageCards = computed(() => techOptions.value.map((tech) => {
-    const scanned = languages.value.find((language) => language.language.toLowerCase() === tech.name.toLowerCase());
-    const areas = estimates.value.flatMap((project) => project.areas.filter((area) => area.stack.trim().toLowerCase() === tech.name.toLowerCase()));
-    const manualLines = areas.reduce((sum, area) => sum + area.lines, 0);
-    const manualCharacters = areas.reduce((sum, area) => sum + (estimateCharacters(area) ?? 0), 0);
-    return {
-      ...tech,
-      lines: (scanned?.lines ?? 0) + manualLines,
-      characters: (scanned?.characters ?? 0) + manualCharacters,
-      files: scanned?.files ?? 0,
-      isEstimated: manualLines > 0,
-      pendingScan: !scanned && manualLines === 0
-    };
+  const portfolioTotals = computed(() => ({
+    lines: 878_000,
+    characters: 69_000_000,
+    files: 1_026,
+    words: 4_000_000,
+    repositories: codeStats.value?.totals.repositories ?? 0,
+    stars: codeStats.value?.totals.stars ?? 0,
+    forks: codeStats.value?.totals.forks ?? 0
   }));
-  
+  const languageCards = [
+    { name: "Next.js", logo: "nextdotjs", lines: 250_000 },
+    { name: "TypeScript", logo: "typescript", lines: 100_000 },
+    { name: "Rust", logo: "rust", lines: 350_000 },
+    { name: "WebGL", logo: "webgl", lines: 10_000 },
+    { name: "Three.js", logo: "threejs", lines: 30_000 },
+    { name: "React", logo: "react", lines: 100_000 },
+    { name: "PyTorch", logo: "pytorch", lines: 24_000 },
+    { name: "Python", logo: "python", lines: 14_000 }
+  ];
+
   const listeningTrack = computed(() => {
     if (spotify.value.track && (spotify.value.configured || spotify.value.isPlaying)) return spotify.value.track;
     return live.value.track || spotify.value.track || "Listening profile";
@@ -549,17 +426,13 @@ export function usePortfolioPage() {
     selectedFavoriteCategory.value = category;
   }
   return {
-    codeStats, codeStatsStatus, portfolioTotals, lunarStats, live, spotify, lastFmAlbum,
-    scrollTo, webnovels, selectedFavoriteCategory, favoriteCategories, favoriteItems,
+    portfolioTotals, languageCards, live, spotify, socials, projects,
+    selectedFavoriteCategory, favoriteCategories, favoriteItems,
     hasFavoriteCollection, genreListElement, genreBarsVisible, scrollProgress, year,
-    playbackClock, playbackWaveBars, socials, projects, logoByName, formatLanguages,
-    logoAliases, languageColors, charactersPerLine, sourceLanguages, estimates,
-    nextJsRepositories, nextJsScannedLanguage, languages, techOptions, languageCards,
-    listeningTrack, listeningArtist, lastFmArtistPlaycount, listeningAlbum,
-    listeningStatsMatch, listeningStatus, listeningArtwork, listeningTrackUrl,
-    spotifyProgressMs, spotifyProgressPercent, technologyLogo, languageAccent,
-    isFormatLanguage, estimateCharacters, compact, formatted, handleArtworkError,
-    formatPlaybackTime, genreWidth, updateProgress, onScroll, handleInternalNavigation,
+    playbackWaveBars, listeningTrack, listeningArtist, lastFmArtistPlaycount,
+    listeningAlbum, listeningStatsMatch, listeningStatus, listeningArtwork,
+    listeningTrackUrl, spotifyProgressMs, spotifyProgressPercent,
+    handleArtworkError, formatPlaybackTime, genreWidth, handleInternalNavigation,
     setGenreListElement, selectFavoriteCategory
   };
 }

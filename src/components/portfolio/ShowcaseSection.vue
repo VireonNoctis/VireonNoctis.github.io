@@ -8,40 +8,35 @@ const context = props.context;
 
 <template>
   <section class="showcase-section section-shell section-space" id="work" aria-labelledby="showcase-title">
-    <div class="section-bar"><span>01 / SELECTED WORK</span><span>PROJECTS AND TECHNOLOGY</span></div>
+    <div class="section-bar"><span>01 / WORK</span><span>PROJECTS AND STACK</span></div>
     <div class="showcase-heading">
-      <h2 id="showcase-title">BUILT WITH<br /><em>INTENT.</em></h2>
-      <p>Selected products, tools and systems.</p>
+      <h2 id="showcase-title">SELECTED<br /><em>WORK.</em></h2>
     </div>
 
     <div class="showcase-layout">
       <aside class="showcase-stack-column" aria-labelledby="stack-title">
         <div class="showcase-column-heading">
-          <span>THE TOOLKIT</span>
           <h3 id="stack-title">Language stack</h3>
         </div>
         <div class="showcase-stack-list">
           <div v-for="tech in context.languageCards" :key="tech.name" class="stack-language-row">
             <div class="stack-language-identity">
               <span class="stack-language-mark">
-                <img v-if="tech.logo" :src="'/brands/tech-' + tech.logo + '.svg'" alt="" width="24" height="24" loading="lazy" />
-                <span v-else aria-hidden="true">&lt;/&gt;</span>
+                <img :src="'/brands/tech-' + tech.logo + '.svg'" alt="" width="24" height="24" loading="lazy" />
               </span>
               <span class="stack-language-name">{{ tech.name }}</span>
             </div>
             <div class="stack-language-metric">
-              <strong><AnimatedNumber :value="tech.lines" immediate notation="compact" :decimals="1" /></strong>
+              <strong><AnimatedNumber :value="tech.lines" immediate /></strong>
               <span>LINES</span>
             </div>
           </div>
-          <p v-if="!context.languageCards.length" class="stack-empty">Language statistics are unavailable.</p>
         </div>
       </aside>
 
       <div class="showcase-project-column" aria-labelledby="projects-title">
         <div class="showcase-column-heading">
-          <span>SELECTED PROJECTS</span>
-          <h3 id="projects-title">The projects</h3>
+          <h3 id="projects-title">Projects</h3>
         </div>
         <div class="showcase-project-list">
           <details v-for="project in context.projects" :key="project.name" class="showcase-project-card">
