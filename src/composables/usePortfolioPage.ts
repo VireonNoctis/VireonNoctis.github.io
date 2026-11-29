@@ -1,4 +1,4 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useCinematicMotion } from "./useCinematicMotion";
 import { usePortfolioData } from "./usePortfolioData";
 import type { AniListFavoriteCategory, CodeStatsLanguage, CodeStatsProjectEstimate, GenreItem } from "../types";
@@ -78,9 +78,6 @@ export function usePortfolioPage() {
     genreObserver.observe(node);
   }, { flush: "post" });
   
-  const selectedTech = ref<TechCard | null>(null);
-  const techGlassOpening = ref(false);
-  let techGlassTimer = 0;
   const scrollProgress = ref(0);
   const year = new Date().getFullYear();
   let scrollFrame = 0;
@@ -94,9 +91,7 @@ export function usePortfolioPage() {
     );
     return Math.round(16 + envelope * 82);
   });
-  const techIconFlightActive = ref(false);
-  let techIconFlight: HTMLImageElement | null = null;
-  let techIconAnimation: Animation | null = null;
+
   
   
   const socials = [
@@ -144,7 +139,7 @@ export function usePortfolioPage() {
       name: "Lunar X", index: "05", logo: "lunarx", mark: "", type: "PLATFORM / COMMUNITY",
       subtitle: "Anime, manga, profiles, and connected game systems.",
       description: "A live community platform spanning media, profiles, and interactive systems.",
-      detail: "A connected product ecosystem across community, media discovery, profiles, and game surfaces. Its code figures in Code Counted are supplied estimates and are kept separate from scanned public-repository data.",
+      detail: "A connected product ecosystem across community, media discovery, profiles, and interactive game systems.",
       tags: ["RUST", "NEXT.JS", "REACT", "COMMUNITY"],
       url: "https://lunarx.to/profile/vvvx", role: "PLATFORM DEVELOPMENT"
     },
@@ -230,26 +225,6 @@ export function usePortfolioPage() {
     }
   ];
   
-  const stackModules = [
-    { name: "Vue 3", logo: "vuedotjs", kind: "REACTIVE UI", copy: "Composition API, reactive state, and single-file components." },
-    { name: "Vite", logo: "terminal", kind: "BUILD", copy: "Fast development and static production output." },
-    { name: "WebGL2", logo: "webgl", kind: "GRAPHICS", copy: "Native shader rendering with pointer response and reduced-motion fallback." },
-    { name: "Rust + Actions", logo: "rust", kind: "DATA", copy: "Rust companion tools and scheduled data refresh." },
-    { name: "GitHub Pages", logo: "github", kind: "HOSTING", copy: "Static deployment from the main branch." },
-    { name: "CSS + TypeScript", logo: "typescript", kind: "INTERFACE", copy: "Typed interactions, responsive layout, and monochrome surfaces." }
-  ];
-  const learningItems: TechCard[] = [
-    { name: "Vue.js", logo: "vuedotjs", kind: "FRAMEWORK", learningStatus: "IN USE", learningNote: "The portfolio now runs on Vue 3 and Vite, using the Composition API for reactive UI." },
-    { name: "Svelte", logo: "svelte", kind: "FRAMEWORK", learningStatus: "IN USE", learningNote: "Used in active frontend work, including PrivaCage." },
-    { name: "Angular", logo: "angular", kind: "FRAMEWORK", learningStatus: "PLANNED", learningNote: "A full framework for structured web applications." },
-    { name: "PHP", logo: "php", kind: "LANGUAGE", learningStatus: "PLANNED", learningNote: "Server-side web development and the wider PHP ecosystem." },
-    { name: "C#", logo: "csharp", kind: "LANGUAGE", learningStatus: "PLANNED", learningNote: "Modern application development across the .NET ecosystem." },
-    { name: "Dart", logo: "dart", kind: "LANGUAGE", learningStatus: "PLANNED", learningNote: "A strongly typed language for cross-platform applications." },
-    { name: "Shell", logo: "terminal", kind: "LANGUAGE", learningStatus: "PLANNED", learningNote: "Command-line scripting, automation, and gluing tools together." },
-    { name: "WebGL", logo: "webgl", kind: "GRAPHICS API", learningStatus: "IN USE", learningNote: "Browser-native GPU rendering for the hero signal field and shader experiments." },
-    { name: "Three.js", logo: "threejs", kind: "LIBRARY", learningStatus: "PLANNED", learningNote: "A JavaScript 3D library for scenes, materials, cameras, and WebGL experiences." },
-    { name: "Tokio", logo: "rust", kind: "RUNTIME", learningStatus: "PLANNED", learningNote: "A Rust asynchronous runtime for high-concurrency networking, Discord event handling, and game-session workloads." }
-  ];
   const logoByName: Record<string, string> = {
     Python: "python", Batch: "windowsterminal", Kotlin: "kotlin", CSS: "css3",
     TypeScript: "typescript", Rust: "rust", R: "r", Go: "go", JavaScript: "javascript",
@@ -304,6 +279,25 @@ export function usePortfolioPage() {
   };
   const sourceLanguages = computed(() => codeStats.value?.languages ?? []);
   const estimates = computed(() => codeStats.value?.manualProjectEstimates ?? []);
+  const lunarStats = {
+    name: "Lunar X",
+    type: "PLATFORM / COMMUNITY",
+    stack: ["Rust", "Next.js", "React"],
+    url: "https://lunarx.to/profile/vvvx"
+  };
+  const portfolioTotals = computed(() => {
+    const totals = codeStats.value?.totals;
+    return {
+      lines: totals?.lines ?? 0,
+      characters: totals?.characters ?? 0,
+      files: totals?.files ?? 0,
+      words: totals?.words ?? 0,
+      nonblankLines: totals?.nonblankLines ?? 0,
+      repositories: totals?.repositories ?? 0,
+      stars: totals?.stars ?? 0,
+      forks: totals?.forks ?? 0
+    };
+  });
   const nextJsRepositories = computed(() => (codeStats.value?.repositories ?? []).filter((project) =>
     (project.frameworks ?? []).some((framework) => framework.toLowerCase() === "next.js")
   ));
@@ -396,37 +390,6 @@ export function usePortfolioPage() {
     };
   }));
   
-  const selectedScannedLanguage = computed(() => selectedTech.value
-    ? languages.value.find((language) => language.language.toLowerCase() === selectedTech.value?.name.toLowerCase())
-    : undefined);
-  const selectedEstimateAreas = computed(() => selectedTech.value
-    ? estimates.value.flatMap((project) => project.areas
-        .filter((area) => area.stack.trim().toLowerCase() === selectedTech.value?.name.trim().toLowerCase())
-        .map((area) => ({ project, area })))
-    : []);
-  const selectedManualLines = computed(() => selectedEstimateAreas.value.reduce((total, entry) => total + entry.area.lines, 0));
-  const selectedManualCharacters = computed(() => selectedEstimateAreas.value.reduce((total, entry) => total + (estimateCharacters(entry.area) ?? 0), 0));
-  const selectedTotalLines = computed(() => (selectedScannedLanguage.value?.lines ?? 0) + selectedManualLines.value);
-  const selectedTotalCharacters = computed(() => (selectedScannedLanguage.value?.characters ?? 0) + selectedManualCharacters.value);
-  const selectedRepositories = computed(() => {
-    if (!selectedTech.value || !codeStats.value) return [];
-    const name = selectedTech.value.name.toLowerCase();
-    const isNext = name === "next.js";
-    const isTypeScript = name === "typescript";
-    return codeStats.value.repositories.flatMap((project) => {
-      const usesNext = (project.frameworks ?? []).some((framework) => framework.toLowerCase() === "next.js");
-      if ((isNext && !usesNext) || (isTypeScript && usesNext)) return [];
-      const sourceName = isNext ? "TypeScript" : selectedTech.value?.name;
-      const language = project.languages.find((item) => item.language.toLowerCase() === (sourceName ?? "").toLowerCase());
-      return language ? [{ project, language }] : [];
-    }).sort((a, b) => b.language.lines - a.language.lines);
-  });
-  const selectedFrameworkRepositories = computed(() => {
-    if (!selectedTech.value || !codeStats.value) return [];
-    return codeStats.value.repositories.filter((project) =>
-      (project.frameworks ?? []).some((framework) => framework.toLowerCase() === selectedTech.value?.name.toLowerCase())
-    );
-  });
   const listeningTrack = computed(() => {
     if (spotify.value.track && (spotify.value.configured || spotify.value.isPlaying)) return spotify.value.track;
     return live.value.track || spotify.value.track || "Listening profile";
@@ -495,85 +458,6 @@ export function usePortfolioPage() {
     const max = Math.max(1, ...(items ?? []).map((item) => item.count));
     return Math.max(3, Math.round((count / max) * 100));
   }
-  function clearTechIconFlight() {
-    techIconAnimation?.cancel();
-    techIconAnimation = null;
-    techIconFlight?.remove();
-    techIconFlight = null;
-    techIconFlightActive.value = false;
-  }
-  function startTechGlassOpening() {
-    if (techGlassTimer) window.clearTimeout(techGlassTimer);
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    techGlassOpening.value = !reducedMotion;
-    if (!reducedMotion) {
-      techGlassTimer = window.setTimeout(() => {
-        techGlassOpening.value = false;
-        techGlassTimer = 0;
-      }, 1680);
-    }
-  }
-  async function openTech(tech: TechCard, event?: MouseEvent) {
-    clearTechIconFlight();
-    selectedTech.value = tech;
-    startTechGlassOpening();
-    const trigger = event?.currentTarget;
-    const sourceImage = trigger instanceof HTMLElement ? trigger.querySelector<HTMLImageElement>(".project-language-logo img") : null;
-    if (!sourceImage?.currentSrc || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  
-    const sourceRect = sourceImage.getBoundingClientRect();
-    techIconFlightActive.value = true;
-    await nextTick();
-    await new Promise<void>(resolve => window.requestAnimationFrame(() => resolve()));
-  
-    const destination = document.querySelector<HTMLImageElement>(".tech-modal-logo img");
-    if (!destination) { techIconFlightActive.value = false; return; }
-    const targetRect = destination.getBoundingClientRect();
-    if (!targetRect.width || !targetRect.height) { techIconFlightActive.value = false; return; }
-  
-    const clone = sourceImage.cloneNode(true) as HTMLImageElement;
-    clone.className = "tech-logo-flight";
-    clone.src = sourceImage.currentSrc;
-    Object.assign(clone.style, {
-      left: sourceRect.left + "px",
-      top: sourceRect.top + "px",
-      width: sourceRect.width + "px",
-      height: sourceRect.height + "px"
-    });
-    document.body.append(clone);
-    techIconFlight = clone;
-  
-    const dx = targetRect.left - sourceRect.left;
-    const dy = targetRect.top - sourceRect.top;
-    const scaleX = targetRect.width / sourceRect.width;
-    const scaleY = targetRect.height / sourceRect.height;
-    techIconAnimation = clone.animate([
-      { transform:"translate(0,0) scale(1,1)" },
-      { transform:"translate(" + dx + "px," + dy + "px) scale(" + scaleX + "," + scaleY + ")" }
-    ], { duration:820, easing:"cubic-bezier(.16,1,.3,1)", fill:"forwards" });
-  
-    techIconAnimation.onfinish = async () => {
-      if (techIconFlight !== clone) return;
-      destination.style.transition = "none";
-      techIconFlightActive.value = false;
-      await nextTick();
-      if (techIconFlight !== clone) return;
-      clone.remove();
-      destination.style.removeProperty("transition");
-      techIconFlight = null;
-      techIconAnimation = null;
-    };
-  }
-  function closeTech() {
-    clearTechIconFlight();
-    if (techGlassTimer) window.clearTimeout(techGlassTimer);
-    techGlassTimer = 0;
-    techGlassOpening.value = false;
-    selectedTech.value = null;
-  }
-  watch(selectedTech, (value) => {
-    document.body.style.overflow = value ? "hidden" : "";
-  });
   function updateProgress() {
     const max = document.documentElement.scrollHeight - window.innerHeight;
     scrollProgress.value = max > 0 ? window.scrollY / max : 0;
@@ -603,29 +487,19 @@ export function usePortfolioPage() {
     }
   }
   
-  function onEscape(event: KeyboardEvent) {
-    if (event.key === "Escape") {
-      closeTech();
-    }
-  }
   onMounted(() => {
     updateProgress();
     playbackClockTimer = window.setInterval(() => { playbackClock.value = Date.now(); }, 1000);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", updateProgress, { passive: true });
-    window.addEventListener("keydown", onEscape);
   });
   onBeforeUnmount(() => {
-    clearTechIconFlight();
-    if (techGlassTimer) window.clearTimeout(techGlassTimer);
     if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
     if (playbackClockTimer) window.clearInterval(playbackClockTimer);
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("resize", updateProgress);
-    window.removeEventListener("keydown", onEscape);
     genreObserver?.disconnect();
     genreObserver = null;
-    document.body.style.overflow = "";
   });
   
 
@@ -635,5 +509,18 @@ export function usePortfolioPage() {
   function selectFavoriteCategory(category: FavoriteCollectionCategory) {
     selectedFavoriteCategory.value = category;
   }
-  return { codeStats, codeStatsStatus, live, spotify, lastFmAlbum, scrollTo, webnovels, selectedFavoriteCategory, favoriteCategories, favoriteItems, hasFavoriteCollection, genreListElement, genreBarsVisible, genreObserver, selectedTech, techGlassOpening, techGlassTimer, scrollProgress, year, scrollFrame, playbackClock, playbackClockTimer, playbackWaveBars, techIconFlightActive, techIconFlight, techIconAnimation, socials, projects, stackModules, learningItems, logoByName, formatLanguages, logoAliases, languageColors, charactersPerLine, sourceLanguages, estimates, nextJsRepositories, nextJsScannedLanguage, languages, techOptions, languageCards, selectedScannedLanguage, selectedEstimateAreas, selectedManualLines, selectedManualCharacters, selectedTotalLines, selectedTotalCharacters, selectedRepositories, selectedFrameworkRepositories, listeningTrack, listeningArtist, lastFmArtistPlaycount, listeningAlbum, listeningStatsMatch, listeningStatus, listeningArtwork, listeningTrackUrl, spotifyProgressMs, spotifyProgressPercent, technologyLogo, languageAccent, isFormatLanguage, estimateCharacters, compact, formatted, handleArtworkError, formatPlaybackTime, genreWidth, clearTechIconFlight, startTechGlassOpening, closeTech, updateProgress, onScroll, handleInternalNavigation, onEscape, setGenreListElement, selectFavoriteCategory, openTech };
+  return {
+    codeStats, codeStatsStatus, portfolioTotals, lunarStats, live, spotify, lastFmAlbum,
+    scrollTo, webnovels, selectedFavoriteCategory, favoriteCategories, favoriteItems,
+    hasFavoriteCollection, genreListElement, genreBarsVisible, scrollProgress, year,
+    playbackClock, playbackWaveBars, socials, projects, logoByName, formatLanguages,
+    logoAliases, languageColors, charactersPerLine, sourceLanguages, estimates,
+    nextJsRepositories, nextJsScannedLanguage, languages, techOptions, languageCards,
+    listeningTrack, listeningArtist, lastFmArtistPlaycount, listeningAlbum,
+    listeningStatsMatch, listeningStatus, listeningArtwork, listeningTrackUrl,
+    spotifyProgressMs, spotifyProgressPercent, technologyLogo, languageAccent,
+    isFormatLanguage, estimateCharacters, compact, formatted, handleArtworkError,
+    formatPlaybackTime, genreWidth, updateProgress, onScroll, handleInternalNavigation,
+    setGenreListElement, selectFavoriteCategory
+  };
 }

@@ -1,6 +1,4 @@
 
-@import url("https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,600,700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap");
 :root{color-scheme:dark;--ink:#070707;--raised:#101010;--paper:#f2f1ed;--muted:#91918d;--quiet:#62625f;--line:rgba(242,241,237,.16);--soft:rgba(242,241,237,.09);--page:min(1440px,calc(100% - clamp(34px,8vw,150px)));--mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;--sans:"Satoshi","Helvetica Neue",Arial,sans-serif;--ease:cubic-bezier(.22,.75,.22,1)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:28px;background:var(--ink)}

@@ -6,7 +6,7 @@ const context = props.context;
 </script>
 
 <template>
-<section class="archive-section section-shell section-space" id="archive" v-reveal>
+<section class="archive-section section-shell section-space" id="interests" v-reveal>
       <div class="archive-heading"><h2>MORE THAN<br /><em>WORK.</em></h2><p>Music, media, and the interests that keep the perspective wide.</p></div>
       <div class="archive-grid">
         <article class="archive-card listening-card">
@@ -131,14 +131,5 @@ const context = props.context;
           </div>
         </Transition>
       </section>
-      <div class="social-area" id="elsewhere">
-        <div class="social-area-heading"><span>ELSEWHERE</span></div>
-        <div class="social-list">
-          <a v-for="social in context.socials" :key="social.name" v-tactile class="social-row tactile-surface" :href="social.href" target="_blank" rel="noreferrer">
-            <img :src="'/brands/' + social.logo + '.svg'" :alt="social.name" width="22" height="22" loading="lazy" />
-            <span><strong>{{ social.name }}</strong><small>{{ social.handle }}</small></span><span class="social-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </div>
     </section>
 </template>

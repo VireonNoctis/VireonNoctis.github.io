@@ -26,7 +26,7 @@
       <header class="intro-loader-frame">
         <div class="intro-loader-brand">
           <span class="intro-loader-monogram"><img src="/brands/vireon-mark.svg" alt="" width="36" height="36" /></span>
-          <span class="intro-loader-brand-copy"><strong>VIREON NOCTIS</strong></span>
+          <span class="intro-loader-brand-copy"><strong>VIREON</strong></span>
         </div>
       </header>
       <main class="intro-loader-stage">
@@ -47,7 +47,7 @@
           </div>
         </div>
         <div class="intro-loader-title">
-          <h2><span class="intro-loader-title-line">VIREON</span><span class="intro-loader-title-line intro-loader-title-outline">NOCTIS</span></h2>
+          <h2><span class="intro-loader-title-line">VIREON</span></h2>
         </div>
         <div class="intro-loader-bottom">
           <div class="intro-loader-status"><span id="intro-stage">COMPOSING THE FORM</span></div>

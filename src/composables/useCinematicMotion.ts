@@ -28,7 +28,7 @@ export function useCinematicMotion() {
       if (reducedMotion) finishIntro();
       else {
         introLayer.classList.add("is-active");
-        introFallbackTimer = window.setTimeout(finishIntro, 13600);
+        introFallbackTimer = window.setTimeout(finishIntro, 5000);
       }
     }
     if (reducedMotion) return;
@@ -60,7 +60,7 @@ export function useCinematicMotion() {
             clearProps:"transform,filter"
           }, .12)
           .to(counter, {
-            value: 100, duration: 9.6, ease: "power1.inOut",
+            value: 100, duration: 2.4, ease: "power1.inOut",
             onUpdate: () => {
               const progress = Math.round(counter.value);
               if (readout) readout.textContent = progress.toString().padStart(2, "0");
@@ -84,9 +84,9 @@ export function useCinematicMotion() {
             y:0, filter:"blur(0px)", duration:1.05, ease:"power3.out",
             clearProps:"transform,filter"
           }, 1.32)
-          .to(introLayer, { autoAlpha:0, duration:1.1, ease:"power2.inOut" }, 12.2);
-        if (fill) intro.to(fill, { scaleX:1, duration:9.6, ease:"power1.inOut" }, 0);
-        if (wipe) intro.fromTo(wipe, { scaleX:0, autoAlpha:.92 }, { scaleX:1, autoAlpha:1, duration:1.15, ease:"power4.in" }, 9.35);
+          .to(introLayer, { autoAlpha:0, duration:0.82, ease:"power2.inOut" }, 3.2);
+        if (fill) intro.to(fill, { scaleX:1, duration:2.4, ease:"power1.inOut" }, 0);
+        if (wipe) intro.fromTo(wipe, { scaleX:0, autoAlpha:.92 }, { scaleX:1, autoAlpha:1, duration:0.8, ease:"power4.in" }, 2.35);
       }
 
       const heroIntro = gsap.timeline({ delay: 0.18, defaults: { ease: "power4.out" } });
@@ -110,9 +110,8 @@ export function useCinematicMotion() {
         }, 1.45);
 
       const revealSelector = [
-        ".profile-layout", ".role-item", ".work-intro", ".stack-module",
-        ".project-stack-card", ".project-language-tile", ".archive-card",
-        ".social-row"
+        ".statistics-card", ".lunar-stat-card", ".archive-card",
+        ".connect-card", ".social-row", ".favorites-section"
       ].join(", ");
       gsap.utils.toArray<HTMLElement>(revealSelector).forEach((element, index) => {
         gsap.fromTo(element, { autoAlpha: 0, y: 24 }, {
@@ -122,6 +121,27 @@ export function useCinematicMotion() {
           scrollTrigger: { trigger: element, start: "top 91%", once: true }
         });
       });
+
+      const showcase = document.querySelector<HTMLElement>(".showcase-layout");
+      const stackColumn = showcase?.querySelector<HTMLElement>(".showcase-stack-column");
+      const projectColumn = showcase?.querySelector<HTMLElement>(".showcase-project-column");
+      if (showcase && stackColumn && projectColumn) {
+        const synchronizedColumns = gsap.timeline({
+          scrollTrigger: {
+            trigger: showcase,
+            start: "top 82%",
+            end: "top 38%",
+            scrub: 0.9
+          }
+        });
+        synchronizedColumns
+          .fromTo(stackColumn, { autoAlpha: 0, x: -42, y: 22 }, {
+            autoAlpha: 1, x: 0, y: 0, duration: 1, ease: "none"
+          }, 0)
+          .fromTo(projectColumn, { autoAlpha: 0, x: 42, y: 22 }, {
+            autoAlpha: 1, x: 0, y: 0, duration: 1, ease: "none"
+          }, 0);
+      }
     }, document.body);
 
     window.requestAnimationFrame(() => ScrollTrigger.refresh());
