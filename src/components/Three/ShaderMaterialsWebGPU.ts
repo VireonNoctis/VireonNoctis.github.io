@@ -9,7 +9,7 @@ export function createWebGPUMonochromeMaterial(): MeshPhysicalNodeMaterial {
   material.colorNode = monochromeColor({
     normal: normalLocal,
     timeSeconds: time
-  });
+  }) as unknown as NonNullable<MeshPhysicalNodeMaterial["colorNode"]>;
   material.roughness = 0.38;
   material.metalness = 0.2;
   material.clearcoat = 0.45;

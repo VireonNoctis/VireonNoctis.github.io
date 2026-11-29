@@ -12,7 +12,7 @@ interface RenderDriver {
   setClearColor: (color: THREE.ColorRepresentation, alpha?: number) => void;
   render: (scene: THREE.Scene, camera: THREE.Camera) => void;
   dispose: () => void;
-  outputColorSpace?: THREE.ColorSpace;
+  outputColorSpace?: string;
   toneMapping?: THREE.ToneMapping;
   toneMappingExposure?: number;
 }
