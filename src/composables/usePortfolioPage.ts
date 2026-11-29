@@ -109,7 +109,8 @@ export function usePortfolioPage() {
       description: "A multi-guild media-discovery and community archive platform.",
       detail: "Connects anime, manga, novels, films, television, and games through Discord discovery, shared metadata, persistent guild boundaries, and dashboard components. The v3 migration is ongoing.",
       tags: ["DISCORD", "MULTI-GUILD", "POSTGRESQL", "V3 MIGRATION"],
-      url: "https://github.com/Kyerstorm/Lemegeton", role: "CO-OWNER / MAJOR CONTRIBUTOR"
+      card: "/brands/projects/lemegeton.svg",
+      url: "https://github.com/Kyerstorm/Lemegeton/tree/lemegeton-v3", role: "CO-OWNER / MAJOR CONTRIBUTOR"
     },
     {
       name: "LOOP", index: "02", logo: "loop", mark: "LOOP", type: "SOCIAL PLATFORM",
@@ -117,7 +118,9 @@ export function usePortfolioPage() {
       description: "A collaborative social platform built around Circles, Loop Trees, and Co-Loop.",
       detail: "A substantial Next.js 15 and React 19 codebase with community spaces, branching conversations, creator systems, collaborative content flows, API routes, and extensive feature tests.",
       tags: ["NEXT.JS 15", "REACT 19", "TYPESCRIPT", "SUPABASE"],
-      url: "https://github.com/VireonNoctis/loop-app", role: "PRODUCT / PLATFORM DEVELOPMENT"
+      card: "/brands/projects/loop.svg",
+      url: "https://loopapp.me", repositoryUrl: "https://github.com/VireonNoctis/loop-app",
+      role: "PRODUCT / PLATFORM DEVELOPMENT"
     },
     {
       name: "PrivaCage", index: "03", logo: "privacage", mark: "", type: "PRIVACY / SYSTEMS",
@@ -125,6 +128,7 @@ export function usePortfolioPage() {
       description: "Local-first privacy auditing across Android and Windows.",
       detail: "Combines evidence-backed tracker intelligence, bounded Android DNS controls, local APK and permission audits, metadata inspection, encrypted profile transfer, and reversible Windows privacy controls. Feature maturity is documented separately.",
       tags: ["ANDROID", "WINDOWS", "KOTLIN", "RUST"],
+      card: "/brands/projects/privacage.svg",
       url: "https://github.com/VireonNoctis/PrivaCage", role: "PROJECT DEVELOPMENT"
     },
     {
@@ -133,15 +137,16 @@ export function usePortfolioPage() {
       description: "A Rust game runtime for quick games, puzzles, and multiplayer sessions.",
       detail: "The implemented runtime slice includes Tic-tac-toe, Connect Four, Memory Match, and Word Scramble, with guild-scoped sessions, transactional PostgreSQL state, versioned snapshots, and restart recovery.",
       tags: ["RUST", "TOKIO", "SERENITY", "POSTGRESQL"],
+      card: "/brands/projects/moonbyte.svg",
       url: "https://github.com/VireonNoctis/Moonbyte", role: "PROJECT DEVELOPMENT"
     },
     {
       name: "Lunar X", index: "05", logo: "lunarx", mark: "", type: "PLATFORM / COMMUNITY",
       subtitle: "Anime, manga, profiles, and connected game systems.",
       description: "A live community platform spanning media, profiles, and interactive systems.",
-      detail: "A connected product ecosystem across community, media discovery, profiles, and interactive game systems.",
+      detail: "A connected product ecosystem for media discovery, profiles and community systems.",
       tags: ["RUST", "NEXT.JS", "REACT", "COMMUNITY"],
-      url: "https://lunarx.to/profile/vvvx", role: "PLATFORM DEVELOPMENT"
+      url: "https://lunarx.to", role: "PLATFORM DEVELOPMENT"
     },
     {
       name: "Driftglass", index: "06", logo: "driftglass", mark: "DRIFTGLASS", type: "PRIVACY / AUDITING",
@@ -149,6 +154,7 @@ export function usePortfolioPage() {
       description: "A privacy-first application update auditor with evidence-linked reports.",
       detail: "The C++20 CLI validates run manifests and reports, compares version behaviour deterministically, and stores bounded local history. Linux Rust and macOS Swift observers remain experimental; the Svelte report viewer is read-only.",
       tags: ["C++20", "RUST", "SWIFT", "SQLITE"],
+      card: "/brands/projects/driftglass.svg",
       url: "https://github.com/VireonNoctis/Driftglass", role: "EARLY PROTOTYPE"
     },
     {
@@ -157,6 +163,7 @@ export function usePortfolioPage() {
       description: "A local-first CLI for validating and localizing Agent Skills.",
       detail: "Audits package metadata, links, resources, protected machine-facing content, operational invariants, and structural drift. It produces reviewable reports and evidence-backed export candidates; scripts are inspected statically rather than executed.",
       tags: ["PYTHON", "CLI", "LOCAL-FIRST", "AGENT SKILLS"],
+      card: "/brands/projects/skilltether.svg",
       url: "https://github.com/VireonNoctis/SkillTether", role: "TOOLING DEVELOPMENT"
     },
     {
@@ -173,6 +180,7 @@ export function usePortfolioPage() {
       description: "A 3D astronomy explorer connected to public science archives.",
       detail: "A React and Three.js frontend with a Ruby/Sinatra API. It queries sources including NASA Exoplanet Archive, JPL Horizons, the Small-Body Database, and ESA Gaia, keeping live results bounded and linked to their sources.",
       tags: ["REACT", "THREE.JS", "RUBY", "NASA / JPL DATA"],
+      card: "/brands/projects/astra.svg",
       url: "https://github.com/VireonNoctis/Universe-Explorer", role: "INTERACTIVE APPLICATION"
     },
     {
@@ -222,6 +230,15 @@ export function usePortfolioPage() {
       detail: "A standalone React 19 and Three.js workspace with editable identity and brand details, eleven signature finishes, local browser drafts, formatted signature copy, raw HTML copy, standalone export, and email-client insertion guidance.",
       tags: ["REACT 19", "THREE.JS", "VITE", "EMAIL HTML"],
       url: "https://vireonnoctis.github.io/Vireon-Signature/", role: "PRODUCT DESIGN / DEVELOPMENT"
+    },
+    {
+      name: "VVD Reimagined", index: "16", logo: "", mark: "VVD", type: "WORLD BUILDING / WORKSPACE",
+      card: "/brands/projects/vvd.svg",
+      subtitle: "A connected workspace for worldbuilding and publishing.",
+      description: "An independent worldbuilding, writing and collaboration workspace.",
+      detail: "A Next.js and Rust workspace with a PostgreSQL-backed world and card model, document library, graph tools and revision-aware editing.",
+      tags: ["NEXT.JS", "RUST", "AXUM", "POSTGRESQL"],
+      url: "https://github.com/VireonNoctis/vvd-reimagined", role: "PROJECT DEVELOPMENT"
     }
   ];
   
@@ -280,20 +297,21 @@ export function usePortfolioPage() {
   const sourceLanguages = computed(() => codeStats.value?.languages ?? []);
   const estimates = computed(() => codeStats.value?.manualProjectEstimates ?? []);
   const lunarStats = {
-    name: "Lunar X",
-    type: "PLATFORM / COMMUNITY",
-    stack: ["Rust", "Next.js", "React"],
-    url: "https://lunarx.to/profile/vvvx"
+    lines: 47_869,
+    nonblankLines: 38_811,
+    characters: 1_206_370,
+    words: 89_263,
+    files: 51
   };
   const portfolioTotals = computed(() => {
     const totals = codeStats.value?.totals;
     return {
-      lines: totals?.lines ?? 0,
-      characters: totals?.characters ?? 0,
-      files: totals?.files ?? 0,
-      words: totals?.words ?? 0,
-      nonblankLines: totals?.nonblankLines ?? 0,
-      repositories: totals?.repositories ?? 0,
+      lines: (totals?.lines ?? 0) + lunarStats.lines,
+      characters: (totals?.characters ?? 0) + lunarStats.characters,
+      files: (totals?.files ?? 0) + lunarStats.files,
+      words: (totals?.words ?? 0) + lunarStats.words,
+      nonblankLines: (totals?.nonblankLines ?? 0) + lunarStats.nonblankLines,
+      repositories: (totals?.repositories ?? 0) + 1,
       stars: totals?.stars ?? 0,
       forks: totals?.forks ?? 0
     };
@@ -315,8 +333,29 @@ export function usePortfolioPage() {
     return total;
   });
   const languages = computed<CodeStatsLanguage[]>(() => {
-    const typescript = sourceLanguages.value.find((language) => language.language.toLowerCase() === "typescript");
-    return sourceLanguages.value.flatMap((language) => {
+    const python = sourceLanguages.value.some((language) => language.language.toLowerCase() === "python");
+    const combinedLanguages = sourceLanguages.value.map((language) => language.language.toLowerCase() === "python"
+      ? {
+          ...language,
+          files: language.files + lunarStats.files,
+          lines: language.lines + lunarStats.lines,
+          nonblankLines: language.nonblankLines + lunarStats.nonblankLines,
+          characters: language.characters + lunarStats.characters,
+          words: language.words + lunarStats.words
+        }
+      : language);
+    if (!python) {
+      combinedLanguages.push({
+        language: "Python",
+        files: lunarStats.files,
+        lines: lunarStats.lines,
+        nonblankLines: lunarStats.nonblankLines,
+        characters: lunarStats.characters,
+        words: lunarStats.words
+      });
+    }
+    const typescript = combinedLanguages.find((language) => language.language.toLowerCase() === "typescript");
+    return combinedLanguages.flatMap((language) => {
       if (language.language.toLowerCase() !== "typescript") return [language];
       const next = nextJsScannedLanguage.value;
       const remaining = typescript ? {

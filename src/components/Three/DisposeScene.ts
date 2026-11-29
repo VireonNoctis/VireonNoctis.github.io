@@ -10,6 +10,7 @@ export function disposeScene(scene: THREE.Scene): void {
       geometry?: THREE.BufferGeometry;
       material?: THREE.Material | THREE.Material[];
     };
+
     if (renderable.geometry) geometries.add(renderable.geometry);
     if (!renderable.material) return;
 

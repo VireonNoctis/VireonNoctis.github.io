@@ -7,10 +7,10 @@ const context = props.context;
 
 <template>
   <section class="connect-section section-shell section-space" id="connect" aria-labelledby="connect-title" v-reveal>
-    <div class="section-bar"><span>03 / OPEN CHANNELS</span><span>CONNECT</span></div>
+    <div class="section-bar"><span>03 / CONNECT</span><span>ELSEWHERE</span></div>
     <div class="connect-heading">
-      <div><p>ELSEWHERE</p><h2 id="connect-title">LET'S<br /><em>CONNECT.</em></h2></div>
-      <p>Find me across the platforms where I build, listen, collect and share.</p>
+      <h2 id="connect-title">FIND ME<br /><em>ELSEWHERE.</em></h2>
+      <p>Professional and personal profiles.</p>
     </div>
     <div class="connect-list">
       <a v-for="social in context.socials" :key="social.name" v-tactile class="connect-card tactile-surface" :href="social.href" target="_blank" rel="noreferrer">

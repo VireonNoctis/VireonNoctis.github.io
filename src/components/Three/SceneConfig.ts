@@ -1,8 +1,19 @@
 export const SCENE_CONFIG = {
-  cameraFov: 42,
-  cameraDistance: 5.65,
-  pixelRatio: 1.5,
-  sphereSegments: 64,
-  particleCount: 760,
-  clearColor: 0x070707
+  camera: {
+    position: [0, 0, 5.3] as [number, number, number],
+    fov: 38
+  },
+  dpr: 1.4,
+  geometry: {
+    radius: 1.05,
+    detail: 1,
+    orbitRadius: 1.42,
+    outerOrbitRadius: 1.64
+  },
+  rotation: {
+    speed: 0.12,
+    tilt: 0.045,
+    tiltFrequency: 0.2
+  },
+  maxFrameRate: 30
 } as const;

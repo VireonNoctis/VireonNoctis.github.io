@@ -7,7 +7,7 @@ const context = props.context;
 
 <template>
 <section class="archive-section section-shell section-space" id="interests" v-reveal>
-      <div class="archive-heading"><h2>MORE THAN<br /><em>WORK.</em></h2><p>Music, media, and the interests that keep the perspective wide.</p></div>
+      <div class="archive-heading"><h2>MORE THAN<br /><em>WORK.</em></h2><p>Music, anime, manga and novels.</p></div>
       <div class="archive-grid">
         <article class="archive-card listening-card">
           <div class="archive-card-top"><span>LISTENING / LIVE</span><span class="archive-live-dot" aria-hidden="true"></span></div>
