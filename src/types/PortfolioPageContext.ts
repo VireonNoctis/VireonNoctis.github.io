@@ -7,7 +7,7 @@ export interface PortfolioPageContext {
   favoriteItems: any[];
   socials: any[];
   live: {
-    animeGenres: any[];
+    animeGenres?: any[];
     [key: string]: any;
   };
 }
