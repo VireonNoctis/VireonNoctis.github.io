@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import SceneCanvas from "../Three/SceneCanvas.vue";
 import GlowButton from "../ui/GlowButton.vue";
 </script>
 
 <template>
   <section class="hero" id="top" aria-labelledby="hero-title">
-    <div class="hero-scene" aria-hidden="true"><SceneCanvas /></div>
     <div class="hero-grid" aria-hidden="true"></div>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-content section-shell">
