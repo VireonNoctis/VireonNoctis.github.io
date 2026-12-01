@@ -3,6 +3,9 @@ import { proxyRefs } from "vue";
 import SiteHeader from "./components/portfolio/SiteHeader.vue";
 import HeroSection from "./components/portfolio/HeroSection.vue";
 import ShowcaseSection from "./components/portfolio/ShowcaseSection.vue";
+import BusinessSection from "./components/portfolio/BusinessSection.vue";
+import PropertySection from "./components/portfolio/PropertySection.vue";
+import TechnologySection from "./components/portfolio/TechnologySection.vue";
 import StatisticsSection from "./components/portfolio/StatisticsSection.vue";
 import ConnectSection from "./components/portfolio/ConnectSection.vue";
 import ArchiveSection from "./components/portfolio/ArchiveSection.vue";
@@ -19,6 +22,9 @@ const page = proxyRefs(usePortfolioPage());
     <div class="reading-progress" :style="{ transform: 'scaleX(' + page.scrollProgress + ')' }" aria-hidden="true"></div>
     <HeroSection />
     <ShowcaseSection :context="page" />
+    <BusinessSection />
+    <PropertySection />
+    <TechnologySection :context="page" />
     <StatisticsSection :context="page" />
     <ConnectSection :context="page" />
     <ArchiveSection :context="page" />

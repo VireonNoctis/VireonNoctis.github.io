@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { SCENE_CONFIG } from "./SceneConfig";
-import { OrbitalGeometry } from "./OrbitalGeometry";
+import { StructuralGeometry } from "./StructuralGeometry";
 import { disposeScene } from "./DisposeScene";
 
 export interface MonochromeScene {
@@ -22,41 +22,25 @@ export function createMonochromeScene(): MonochromeScene {
   camera.position.set(...SCENE_CONFIG.camera.position);
 
   const root = new THREE.Group();
-  const core: THREE.Mesh<THREE.IcosahedronGeometry, THREE.Material> = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(
-      SCENE_CONFIG.geometry.radius,
-      SCENE_CONFIG.geometry.detail
-    ),
-    new THREE.MeshPhysicalMaterial({
-      color: "#777777",
-      roughness: 0.38,
-      metalness: 0.2,
-      clearcoat: 0.45
-    })
-  );
+  root.add(StructuralGeometry());
 
-  const ambient = new THREE.AmbientLight(0xffffff, 0.55);
-  const keyLight = new THREE.PointLight(0xffffff, 3);
-  keyLight.position.set(3, 3, 4);
-
-  root.add(core, OrbitalGeometry());
+  const ambient = new THREE.AmbientLight(0xffffff, 1.1);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+  keyLight.position.set(-2.5, 3.5, 5);
   scene.add(ambient, keyLight, root);
 
   return {
     scene,
     camera,
     update(elapsed) {
-      root.rotation.y = elapsed * SCENE_CONFIG.rotation.speed;
+      root.rotation.y = Math.sin(elapsed * SCENE_CONFIG.rotation.speed) * 0.055;
       root.rotation.x = Math.sin(
         elapsed * SCENE_CONFIG.rotation.tiltFrequency
       ) * SCENE_CONFIG.rotation.tilt;
+      root.rotation.z = -0.08;
     },
     async enableWebGPUShader() {
-      const { createWebGPUMonochromeMaterial } = await import("./ShaderMaterialsWebGPU");
-      const material = createWebGPUMonochromeMaterial();
-      const previous = core.material;
-      core.material = material;
-      previous.dispose();
+      // The neutral physical materials are shared by the WebGL and WebGPU renderers.
     },
     dispose() {
       disposeScene(scene);

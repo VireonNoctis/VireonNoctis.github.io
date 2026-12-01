@@ -7,12 +7,15 @@ import SceneCanvas from "../Three/SceneCanvas.vue";
     <div class="hero-scene" aria-hidden="true"><SceneCanvas /></div>
     <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-content section-shell">
-      <span class="hero-kicker">BUSINESS / SOFTWARE / PROPERTY</span>
+      <span class="hero-kicker">INDEPENDENT PRACTICE / BUSINESS · SOFTWARE · PROPERTY</span>
       <h1 id="hero-title">VIREON</h1>
-      <p class="hero-intro">I build software, develop businesses and explore property. My work is shaped by an appreciation for monochrome design, thoughtful engineering and considered digital experiences.</p>
+      <p class="hero-intro">A multidisciplinary builder working across business, software and property. I focus on turning complex ideas into useful products, well-built systems and considered places.</p>
+      <div class="hero-disciplines" aria-label="Areas of focus">
+        <span>BUSINESS</span><span>SOFTWARE</span><span>PROPERTY</span>
+      </div>
       <div class="hero-actions">
         <a v-tactile class="action-link action-link-primary tactile-surface" href="#work">Explore selected work <span aria-hidden="true">↘</span></a>
-        <a class="action-link action-link-secondary" href="#connect">Connect</a>
+        <a class="action-link action-link-secondary" href="#technology">View technology</a>
       </div>
     </div>
     <div class="hero-foot section-shell">

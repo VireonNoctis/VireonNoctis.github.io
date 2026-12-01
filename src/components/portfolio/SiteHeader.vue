@@ -1,9 +1,9 @@
 <script setup lang="ts">
 const links = [
   { label: "Work", href: "#work" },
-  { label: "Numbers", href: "#statistics" },
-  { label: "Connect", href: "#connect" },
-  { label: "Interests", href: "#interests" }
+  { label: "Business", href: "#business" },
+  { label: "Property", href: "#property" },
+  { label: "Technology", href: "#technology" }
 ];
 </script>
 

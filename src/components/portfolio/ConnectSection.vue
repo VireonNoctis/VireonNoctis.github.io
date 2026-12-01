@@ -7,7 +7,7 @@ const context = props.context;
 
 <template>
   <section class="connect-section section-shell section-space" id="connect" aria-labelledby="connect-title" v-reveal>
-    <div class="section-bar"><span>03 / CONNECT</span><span>ELSEWHERE</span></div>
+    <div class="section-bar"><span>07 / CONNECT</span><span>ELSEWHERE</span></div>
     <div class="connect-heading">
       <h2 id="connect-title">FIND ME<br /><em>ELSEWHERE.</em></h2>
       <p>Professional and personal profiles.</p>

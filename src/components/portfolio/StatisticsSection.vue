@@ -19,7 +19,7 @@ const metrics = [
 
 <template>
   <section class="statistics-section section-shell section-space" id="statistics" aria-labelledby="statistics-title" v-reveal>
-    <div class="section-bar"><span>02 / STATISTICS</span><span>PROJECT FOOTPRINT</span></div>
+    <div class="section-bar"><span>06 / STATISTICS</span><span>PROJECT FOOTPRINT</span></div>
     <div class="statistics-heading">
       <h2 id="statistics-title">IN<br /><em>NUMBERS.</em></h2>
     </div>

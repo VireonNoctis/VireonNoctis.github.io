@@ -4,7 +4,7 @@ import { usePortfolioData } from "./usePortfolioData";
 import type { AniListFavoriteCategory, GenreItem } from "../types";
 
 export function usePortfolioPage() {
-  const { codeStats, live, spotify, lastFmAlbum } = usePortfolioData();
+  const { codeStats, codeStatsStatus, live, spotify, lastFmAlbum } = usePortfolioData();
   const { scrollTo } = useCinematicMotion();
   
   interface WebnovelCard {
@@ -232,7 +232,10 @@ export function usePortfolioPage() {
       tags: ["NEXT.JS", "RUST", "AXUM", "POSTGRESQL"],
       url: "https://github.com/VireonNoctis/vvd-reimagined", role: "PROJECT DEVELOPMENT"
     }
-  ];
+  ].map((project, index) => ({
+    ...project,
+    index: String(index + 1).padStart(2, "0")
+  }));
   
   const logoByName: Record<string, string> = {
     Python: "python", Batch: "windowsterminal", Kotlin: "kotlin", CSS: "css3",
@@ -249,7 +252,7 @@ export function usePortfolioPage() {
     "NPM config": "javascript"
   };
   const formatLanguages = new Set([
-    "batch", "markdown", "json", "plain text", "plaintext", "yaml", "toml", "environment config",
+    "markdown", "json", "plain text", "plaintext", "yaml", "toml", "environment config",
     "shell", "svg", "git config", "config", "xml", "dockerfile", "docker config",
     "go module", "properties"
   ]);
@@ -287,24 +290,49 @@ export function usePortfolioPage() {
     Rust: 60, "Next.js": 90, React: 90, Python: 48, WebGL: 60, "Three.js": 60
   };
   const portfolioTotals = computed(() => ({
-    lines: 878_000,
-    characters: 69_000_000,
-    files: 1_026,
-    words: 4_000_000,
+    lines: codeStats.value?.totals.lines ?? 0,
+    characters: codeStats.value?.totals.characters ?? 0,
+    files: codeStats.value?.totals.files ?? 0,
+    words: codeStats.value?.totals.words ?? 0,
     repositories: codeStats.value?.totals.repositories ?? 0,
     stars: codeStats.value?.totals.stars ?? 0,
     forks: codeStats.value?.totals.forks ?? 0
   }));
-  const languageCards = [
-    { name: "Next.js", logo: "nextdotjs", lines: 250_000 },
-    { name: "TypeScript", logo: "typescript", lines: 100_000 },
-    { name: "Rust", logo: "rust", lines: 350_000 },
-    { name: "WebGL", logo: "webgl", lines: 10_000 },
-    { name: "Three.js", logo: "threejs", lines: 30_000 },
-    { name: "React", logo: "react", lines: 100_000 },
-    { name: "PyTorch", logo: "pytorch", lines: 24_000 },
-    { name: "Python", logo: "python", lines: 14_000 }
-  ];
+  const languageCards = computed(() => (codeStats.value?.languages ?? [])
+    .filter((language) => !isFormatLanguage(language.language) && language.lines > 0)
+    .map((language) => ({
+      name: language.language,
+      logo: technologyLogo(language.language),
+      lines: language.lines,
+      files: language.files,
+      characters: language.characters,
+      words: language.words
+    }))
+    .sort((left, right) => right.lines - left.lines));
+  const frameworkCards = computed(() => {
+    const byFramework = new Map<string, Set<string>>();
+    for (const repository of codeStats.value?.repositories ?? []) {
+      for (const framework of repository.frameworks ?? []) {
+        const name = framework.trim();
+        if (!name) continue;
+        const repositories = byFramework.get(name) ?? new Set<string>();
+        repositories.add(repository.fullName || repository.name);
+        byFramework.set(name, repositories);
+      }
+    }
+    return [...byFramework.entries()]
+      .map(([name, repositories]) => ({
+        name,
+        logo: technologyLogo(name),
+        repositories: repositories.size
+      }))
+      .sort((left, right) => right.repositories - left.repositories || left.name.localeCompare(right.name));
+  });
+  const codeStatsGeneratedAt = computed(() => codeStats.value?.generatedAt
+    ? new Date(codeStats.value.generatedAt).toLocaleDateString(undefined, {
+      year: "numeric", month: "short", day: "numeric"
+    })
+    : null);
 
   const listeningTrack = computed(() => {
     if (spotify.value.track && (spotify.value.configured || spotify.value.isPlaying)) return spotify.value.track;
@@ -426,7 +454,7 @@ export function usePortfolioPage() {
     selectedFavoriteCategory.value = category;
   }
   return {
-    portfolioTotals, languageCards, live, spotify, socials, projects,
+    portfolioTotals, languageCards, frameworkCards, codeStatsStatus, codeStatsGeneratedAt, live, spotify, socials, projects,
     selectedFavoriteCategory, favoriteCategories, favoriteItems,
     hasFavoriteCollection, genreListElement, genreBarsVisible, scrollProgress, year,
     playbackWaveBars, listeningTrack, listeningArtist, lastFmArtistPlaycount,
