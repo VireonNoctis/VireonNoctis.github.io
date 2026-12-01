@@ -3,7 +3,10 @@ const links = [
   { label: "Work", href: "#work" },
   { label: "Business", href: "#business" },
   { label: "Property", href: "#property" },
-  { label: "Technology", href: "#technology" }
+  { label: "Technology", href: "#technology" },
+  { label: "GitHub", href: "#github" },
+  { label: "Interests", href: "#interests" },
+  { label: "Profiles", href: "#connect" }
 ];
 </script>
 

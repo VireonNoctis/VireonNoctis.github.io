@@ -31,6 +31,7 @@ export function usePortfolioData() {
   const repos = ref<Repo[]>([]);
   const codeStats = ref<CodeStats | null>(null);
   const codeStatsStatus = ref<"loading" | "ready" | "unavailable">("loading");
+  const githubStatus = ref<"loading" | "ready" | "unavailable">("loading");
   const live = ref<Live>({});
   const lastFmAlbum = ref<string | null>(null);
   const spotify = ref<SpotifyPlaybackSnapshot>({ ...EMPTY_SPOTIFY });
@@ -106,34 +107,63 @@ export function usePortfolioData() {
   }
 
   async function loadGithub(signal: AbortSignal) {
-    try {
-      const [userResponse, repoResponse, commitsResponse] = await Promise.all([
-        fetch("https://api.github.com/users/VireonNoctis", { signal }),
-        fetch("https://api.github.com/users/VireonNoctis/repos?type=owner&sort=updated&per_page=100", { signal }),
-        fetch("https://api.github.com/search/commits?q=author%3AVireonNoctis&per_page=1", {
-          signal, headers: { Accept: "application/vnd.github+json" }
-        })
-      ]);
-      if (userResponse.ok) {
-        const user = await userResponse.json() as { followers?: number; public_repos?: number };
-        live.value = { ...live.value, followers: user.followers, repos: user.public_repos };
-      }
-      if (repoResponse.ok) {
-        const payload = await repoResponse.json() as unknown;
+    const requests = await Promise.allSettled([
+      fetch("https://api.github.com/users/VireonNoctis", {
+        signal,
+        headers: { Accept: "application/vnd.github+json" }
+      }),
+      fetch("https://api.github.com/users/VireonNoctis/repos?type=owner&sort=updated&per_page=100", {
+        signal,
+        headers: { Accept: "application/vnd.github+json" }
+      })
+    ]);
+
+    let hasProfileData = false;
+    const userResult = requests[0];
+    if (userResult.status === "fulfilled" && userResult.value.ok) {
+      try {
+        const user = await userResult.value.json() as {
+          followers?: unknown;
+          public_repos?: unknown;
+        };
+        const count = (value: unknown) =>
+          typeof value === "number" && Number.isSafeInteger(value) && value >= 0
+            ? value
+            : undefined;
+        const followers = count(user.followers);
+        const publicRepositories = count(user.public_repos);
+        if (followers !== undefined || publicRepositories !== undefined) {
+          live.value = {
+            ...live.value,
+            ...(followers !== undefined ? { followers } : {}),
+            ...(publicRepositories !== undefined ? { repos: publicRepositories } : {})
+          };
+          hasProfileData = true;
+        }
+      } catch { /* The repository endpoint may still return usable data. */ }
+    }
+
+    const repositoriesResult = requests[1];
+    if (repositoriesResult.status === "fulfilled" && repositoriesResult.value.ok) {
+      try {
+        const payload = await repositoriesResult.value.json() as unknown;
         if (Array.isArray(payload)) {
           repos.value = (payload as Repo[])
-            .filter((repo) => typeof repo.name === "string" && typeof repo.html_url === "string" && !repo.fork && !repo.archived)
-            .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
+            .filter((repository) =>
+              typeof repository.name === "string" &&
+              typeof repository.html_url === "string" &&
+              /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/i.test(repository.html_url) &&
+              !repository.fork &&
+              !repository.archived
+            )
+            .sort((left, right) => Date.parse(right.pushed_at || right.updated_at) - Date.parse(left.pushed_at || left.updated_at))
             .slice(0, 8);
+          hasProfileData = true;
         }
-      }
-      if (commitsResponse.ok) {
-        const payload = await commitsResponse.json() as { total_count?: number };
-        if (typeof payload.total_count === "number" && Number.isFinite(payload.total_count)) {
-          live.value = { ...live.value, commits: payload.total_count };
-        }
-      }
-    } catch { /* Public profile widgets never block the page. */ }
+      } catch { /* Snapshot data remains available if the profile endpoint fails. */ }
+    }
+
+    if (!signal.aborted) githubStatus.value = hasProfileData ? "ready" : "unavailable";
   }
 
   async function loadAniList(signal: AbortSignal) {
@@ -376,5 +406,5 @@ export function usePortfolioData() {
     if (scrobbleRefresh) window.clearInterval(scrobbleRefresh);
   });
 
-  return { repos, codeStats, codeStatsStatus, live, spotify, lastFmAlbum };
+  return { repos, codeStats, codeStatsStatus, githubStatus, live, spotify, lastFmAlbum };
 }

@@ -4,7 +4,7 @@ import { usePortfolioData } from "./usePortfolioData";
 import type { AniListFavoriteCategory, GenreItem } from "../types";
 
 export function usePortfolioPage() {
-  const { codeStats, codeStatsStatus, live, spotify, lastFmAlbum } = usePortfolioData();
+  const { repos, codeStats, codeStatsStatus, githubStatus, live, spotify, lastFmAlbum } = usePortfolioData();
   const { scrollTo } = useCinematicMotion();
   
   interface WebnovelCard {
@@ -295,6 +295,8 @@ export function usePortfolioPage() {
     files: codeStats.value?.totals.files ?? 0,
     words: codeStats.value?.totals.words ?? 0,
     repositories: codeStats.value?.totals.repositories ?? 0,
+    ownedRepositories: codeStats.value?.totals.ownedRepositories ?? 0,
+    contributorRepositories: codeStats.value?.totals.contributorRepositories ?? 0,
     stars: codeStats.value?.totals.stars ?? 0,
     forks: codeStats.value?.totals.forks ?? 0
   }));
@@ -333,6 +335,38 @@ export function usePortfolioPage() {
       year: "numeric", month: "short", day: "numeric"
     })
     : null);
+  const githubActivity = computed(() => codeStats.value?.githubActivity ?? null);
+  const githubRepositories = computed(() => {
+    const latest = repos.value.slice(0, 6);
+    if (latest.length) {
+      return latest.map((repository) => ({
+        name: repository.name,
+        fullName: `VireonNoctis/${repository.name}`,
+        url: repository.html_url,
+        description: repository.description,
+        language: repository.language,
+        updatedAt: repository.pushed_at || repository.updated_at,
+        stars: repository.stargazers_count,
+        forks: repository.forks_count ?? 0,
+        source: "LIVE PROFILE"
+      }));
+    }
+    return (codeStats.value?.repositories ?? [])
+      .slice()
+      .sort((left, right) => right.lines - left.lines)
+      .slice(0, 6)
+      .map((repository) => ({
+        name: repository.name,
+        fullName: repository.fullName,
+        url: repository.url,
+        description: repository.contributionNote || repository.role || null,
+        language: repository.languages[0]?.language ?? null,
+        updatedAt: null,
+        stars: null,
+        forks: null,
+        source: repository.relationship === "owned" ? "OWNED REPOSITORY" : "CONTRIBUTOR REPOSITORY"
+      }));
+  });
 
   const listeningTrack = computed(() => {
     if (spotify.value.track && (spotify.value.configured || spotify.value.isPlaying)) return spotify.value.track;
@@ -454,7 +488,8 @@ export function usePortfolioPage() {
     selectedFavoriteCategory.value = category;
   }
   return {
-    portfolioTotals, languageCards, frameworkCards, codeStatsStatus, codeStatsGeneratedAt, live, spotify, socials, projects,
+    portfolioTotals, languageCards, frameworkCards, codeStatsStatus, codeStatsGeneratedAt,
+    githubStatus, githubActivity, githubRepositories, live, spotify, socials, projects,
     selectedFavoriteCategory, favoriteCategories, favoriteItems,
     hasFavoriteCollection, genreListElement, genreBarsVisible, scrollProgress, year,
     playbackWaveBars, listeningTrack, listeningArtist, lastFmArtistPlaycount,

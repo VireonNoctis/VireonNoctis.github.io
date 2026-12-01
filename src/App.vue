@@ -26,8 +26,8 @@ const page = proxyRefs(usePortfolioPage());
     <PropertySection />
     <TechnologySection :context="page" />
     <StatisticsSection :context="page" />
-    <ConnectSection :context="page" />
     <ArchiveSection :context="page" />
+    <ConnectSection :context="page" />
     <SiteFooter :context="page" />
   </main>
 </template>

@@ -10,6 +10,7 @@ import "./styles/collections.css";
 import "./styles/responsive.css";
 import "./styles/portfolio-flow.css";
 import "./styles/chapters.css";
+import "./styles/portfolio-rest.css";
 
 document.documentElement.dataset.theme = "nothing";
 document.documentElement.style.colorScheme = "dark";

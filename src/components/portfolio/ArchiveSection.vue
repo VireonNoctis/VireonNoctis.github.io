@@ -6,8 +6,9 @@ const context = props.context;
 </script>
 
 <template>
-<section class="archive-section section-shell section-space" id="interests" v-reveal>
-      <div class="archive-heading"><h2>MORE THAN<br /><em>WORK.</em></h2><p>Music, anime, manga and novels.</p></div>
+<section class="archive-section section-shell section-space" id="interests" aria-labelledby="interests-title" v-reveal>
+      <div class="section-bar"><span>07 / INTERESTS</span><span>LISTENING / MEDIA / READING</span></div>
+      <div class="archive-heading"><h2 id="interests-title">OFF THE<br /><em>CLOCK.</em></h2><p>Listening, watching and reading.</p></div>
       <div class="archive-grid">
         <article class="archive-card listening-card">
           <div class="archive-card-top"><span>LISTENING / LIVE</span><span class="archive-live-dot" aria-hidden="true"></span></div>
@@ -89,13 +90,13 @@ const context = props.context;
               <strong v-else>—</strong>
             </div>
             <div class="listening-links">
-              <a v-if="context.listeningTrackUrl" :href="context.listeningTrackUrl" target="_blank" rel="noreferrer">Open track ↗</a>
-              <a href="https://last.fm/user/reasfeetadmirer" target="_blank" rel="noreferrer">Last.fm profile ↗</a>
+              <a v-if="context.listeningTrackUrl" :href="context.listeningTrackUrl" target="_blank" rel="noopener noreferrer">Open track ↗</a>
+              <a href="https://last.fm/user/reasfeetadmirer" target="_blank" rel="noopener noreferrer">Last.fm profile ↗</a>
             </div>
           </div>
         </article>
         <article class="archive-card media-card">
-          <div class="archive-card-top"><span>ANILIST / PROFILE</span><a href="https://anilist.co/user/Vireon" target="_blank" rel="noreferrer">Open profile ↗</a></div>
+          <div class="archive-card-top"><span>ANILIST / PROFILE</span><a href="https://anilist.co/user/Vireon" target="_blank" rel="noopener noreferrer">Open profile ↗</a></div>
           <h3>Anime & manga</h3>
           <div class="media-stats">
             <div><strong><AnimatedNumber :value="context.live.anime ?? 0" immediate /></strong><span>ANIME</span></div>
@@ -111,15 +112,15 @@ const context = props.context;
       <section v-if="context.hasFavoriteCollection" class="favorites-section" aria-label="Favourite collections">
         <div class="favorites-heading">
           <div><span>ANILIST / COLLECTION</span><h3>FAVOURITES</h3></div>
-          <a v-if="context.selectedFavoriteCategory !== 'webnovels'" href="https://anilist.co/user/Vireon/favourites" target="_blank" rel="noreferrer">VIEW ALL ↗</a>
+          <a v-if="context.selectedFavoriteCategory !== 'webnovels'" href="https://anilist.co/user/Vireon/favourites" target="_blank" rel="noopener noreferrer">VIEW ALL ↗</a>
           <span v-else>{{ String(context.favoriteItems.length).padStart(2, "0") }} TITLES</span>
         </div>
         <div class="favorites-controls" role="group" aria-label="Favourite category">
           <button v-for="category in context.favoriteCategories" :key="category.key" type="button" class="favorite-category-button" :class="{ 'is-active': context.selectedFavoriteCategory === category.key }" :aria-pressed="context.selectedFavoriteCategory === category.key" @click="context.selectFavoriteCategory(category.key)">{{ category.label }}</button>
         </div>
         <Transition name="favorite-switch" mode="out-in">
-          <div :key="context.selectedFavoriteCategory" class="anilist-favorite-grid" :class="{ 'is-seven': context.favoriteItems.length === 7 }">
-            <a v-for="item in context.favoriteItems" :key="item.id" class="anilist-favorite-card" :class="{ 'is-webnovel': context.selectedFavoriteCategory === 'webnovels' }" :href="item.url" target="_blank" rel="noreferrer" :title="item.title">
+          <div :key="context.selectedFavoriteCategory" class="anilist-favorite-grid" aria-live="polite" :class="{ 'is-seven': context.favoriteItems.length === 7 }">
+            <a v-for="item in context.favoriteItems" :key="item.id" class="anilist-favorite-card" :class="{ 'is-webnovel': context.selectedFavoriteCategory === 'webnovels' }" :href="item.url" target="_blank" rel="noopener noreferrer" :title="item.title">
               <span class="anilist-favorite-image">
                 <img v-if="item.image" :src="item.image" :alt="item.title" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
                 <span v-else>{{ item.title.slice(0, 1) }}</span>

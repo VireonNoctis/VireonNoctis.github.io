@@ -7,6 +7,10 @@ export interface Repo {
   fork: boolean;
   archived?: boolean;
   updated_at: string;
+  pushed_at?: string;
+  forks_count?: number;
+  open_issues_count?: number;
+  topics?: string[];
 }
 export interface RankedItem {
   name: string;
@@ -86,6 +90,13 @@ export interface CodeStatsRepository {
   words: number;
   languages: CodeStatsLanguage[];
 }
+export interface GitHubActivity {
+  available: boolean;
+  totalCommits: number;
+  currentStreakDays: number;
+  longestStreakDays: number;
+  streakBasis: string;
+}
 export interface CodeStats {
   generatedAt: string;
   scope: string;
@@ -103,6 +114,7 @@ export interface CodeStats {
     forks: number;
   };
   repositories: CodeStatsRepository[];
+  githubActivity?: GitHubActivity;
   languages?: CodeStatsLanguage[];
   manualProjectEstimates?: CodeStatsProjectEstimate[];
 }
