@@ -56,6 +56,7 @@ jobs:
               "dist/robots.txt": Path("dist/robots.txt").is_file() and Path("dist/robots.txt").stat().st_size > 0,
               "dist/sitemap.xml": Path("dist/sitemap.xml").is_file() and Path("dist/sitemap.xml").stat().st_size > 0,
               "dist/spotify-now-playing.json": Path("dist/spotify-now-playing.json").is_file(),
+              "dist/lastfm-profile.json": Path("dist/lastfm-profile.json").is_file(),
               "dist/brands": Path("dist/brands").is_dir(),
               "no generated assets directory": not Path("dist/assets").exists(),
           }
@@ -81,7 +82,7 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- .nojekyll 404.html index.html robots.txt sitemap.xml spotify-now-playing.json brands vireon-mark.svg vireon-preview.svg
+          git add -A -- .nojekyll 404.html index.html robots.txt sitemap.xml spotify-now-playing.json lastfm-profile.json brands vireon-mark.svg vireon-preview.svg
           if ! git diff --cached --quiet; then
             git commit -m "Publish inline portfolio build [skip ci]"
             git push origin HEAD:main

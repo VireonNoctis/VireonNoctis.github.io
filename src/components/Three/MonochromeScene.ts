@@ -23,6 +23,7 @@ export function createMonochromeScene(): MonochromeScene {
 
   const root = new THREE.Group();
   root.add(StructuralGeometry());
+  root.scale.setScalar(1.45);
 
   const ambient = new THREE.AmbientLight(0xffffff, 1.1);
   const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);

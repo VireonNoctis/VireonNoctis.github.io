@@ -38,6 +38,9 @@ export interface Live {
   anime?: number;
   manga?: number;
   scrobbles?: number;
+  lastFmArtists?: number;
+  lastFmLovedTracks?: number;
+  lastFmUpdatedAt?: string;
   track?: string;
   trackUrl?: string;
   trackImage?: string;

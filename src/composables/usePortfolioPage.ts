@@ -1,11 +1,9 @@
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { useCinematicMotion } from "./useCinematicMotion";
+import { computed, ref, watch } from "vue";
 import { usePortfolioData } from "./usePortfolioData";
 import type { AniListFavoriteCategory, GenreItem } from "../types";
 
 export function usePortfolioPage() {
   const { repos, codeStats, codeStatsStatus, githubStatus, live, spotify, lastFmAlbum } = usePortfolioData();
-  const { scrollTo } = useCinematicMotion();
   
   interface WebnovelCard {
     id: string;
@@ -70,19 +68,7 @@ export function usePortfolioPage() {
     genreObserver.observe(node);
   }, { flush: "post" });
   
-  const scrollProgress = ref(0);
   const year = new Date().getFullYear();
-  let scrollFrame = 0;
-  const playbackClock = ref(Date.now());
-  let playbackClockTimer = 0;
-  const playbackWaveBars = Array.from({ length: 64 }, (_, index) => {
-    const envelope = Math.abs(
-      Math.sin(index * 0.61) * 0.34 +
-      Math.sin(index * 0.19 + 1.1) * 0.31 +
-      Math.cos(index * 1.73) * 0.17
-    );
-    return Math.round(16 + envelope * 82);
-  });
 
   
   
@@ -286,16 +272,14 @@ export function usePortfolioPage() {
   function isFormatLanguage(name: string): boolean {
     return formatLanguages.has(name.trim().toLowerCase());
   }
-  const charactersPerLine: Record<string, number> = {
-    Rust: 60, "Next.js": 90, React: 90, Python: 48, WebGL: 60, "Three.js": 60
-  };
+  const lunarCodebaseSnapshot = { files: 54, lines: 49323, repositories: 1 };
   const portfolioTotals = computed(() => ({
-    lines: codeStats.value?.totals.lines ?? 0,
+    lines: (codeStats.value?.totals.lines ?? 0) + lunarCodebaseSnapshot.lines,
     characters: codeStats.value?.totals.characters ?? 0,
-    files: codeStats.value?.totals.files ?? 0,
+    files: (codeStats.value?.totals.files ?? 0) + lunarCodebaseSnapshot.files,
     words: codeStats.value?.totals.words ?? 0,
-    repositories: codeStats.value?.totals.repositories ?? 0,
-    ownedRepositories: codeStats.value?.totals.ownedRepositories ?? 0,
+    repositories: (codeStats.value?.totals.repositories ?? 0) + lunarCodebaseSnapshot.repositories,
+    ownedRepositories: (codeStats.value?.totals.ownedRepositories ?? 0) + lunarCodebaseSnapshot.repositories,
     contributorRepositories: codeStats.value?.totals.contributorRepositories ?? 0,
     stars: codeStats.value?.totals.stars ?? 0,
     forks: codeStats.value?.totals.forks ?? 0
@@ -305,6 +289,7 @@ export function usePortfolioPage() {
     .map((language) => ({
       name: language.language,
       logo: technologyLogo(language.language),
+      color: languageAccent(language.language),
       lines: language.lines,
       files: language.files,
       characters: language.characters,
@@ -376,21 +361,7 @@ export function usePortfolioPage() {
     if (spotify.value.artist && (spotify.value.configured || spotify.value.isPlaying)) return spotify.value.artist;
     return live.value.artist || spotify.value.artist || "Spotify and Last.fm";
   });
-  const lastFmArtistPlaycount = computed(() => {
-    const artistName = (live.value.artist ?? "").trim().toLocaleLowerCase();
-    const profileCount = live.value.topArtists?.find((item) =>
-      item.name.trim().toLocaleLowerCase() === artistName
-    )?.playcount;
-    return live.value.artistPlaycount ?? profileCount;
-  });
   const listeningAlbum = computed(() => spotify.value.album || lastFmAlbum.value || "Album unavailable");
-  const listeningStatsMatch = computed(() => {
-    if (!spotify.value.configured || !spotify.value.track) return true;
-    const sameTrack = spotify.value.track.trim().toLocaleLowerCase() === (live.value.track ?? "").trim().toLocaleLowerCase();
-    const sameArtist = !spotify.value.artist ||
-      spotify.value.artist.trim().toLocaleLowerCase() === (live.value.artist ?? "").trim().toLocaleLowerCase();
-    return sameTrack && sameArtist;
-  });
   const listeningStatus = computed(() => {
     if (spotify.value.configured && spotify.value.track) return spotify.value.isPlaying ? "SPOTIFY / NOW PLAYING" : "SPOTIFY / PAUSED";
     if (live.value.playing) return "LAST.FM / NOW PLAYING";
@@ -405,82 +376,16 @@ export function usePortfolioPage() {
     if (spotify.value.url) return spotify.value.url;
     return live.value.trackUrl || null;
   });
-  const spotifyProgressMs = computed(() => {
-    const base = Math.max(0, spotify.value.progressMs ?? 0);
-    if (!spotify.value.isPlaying || !spotify.value.updatedAtMs) return base;
-    const elapsed = Math.max(0, playbackClock.value - spotify.value.updatedAtMs);
-    const progress = base + elapsed;
-    return spotify.value.durationMs ? Math.min(progress, spotify.value.durationMs) : progress;
-  });
-  const spotifyProgressPercent = computed(() => {
-    const duration = spotify.value.durationMs ?? 0;
-    return duration > 0 ? Math.min(100, Math.max(0, (spotifyProgressMs.value / duration) * 100)) : 0;
-  });
   function handleArtworkError(event: Event) {
     const image = event.target;
     if (!(image instanceof HTMLImageElement) || image.dataset.fallback === "true") return;
     image.dataset.fallback = "true";
     image.src = "/brands/lastfm.svg";
   }
-  function formatPlaybackTime(milliseconds: number | null | undefined): string {
-    if (typeof milliseconds !== "number" || !Number.isFinite(milliseconds) || milliseconds <= 0) return "0:00";
-    const seconds = Math.floor(milliseconds / 1000);
-    const minutes = Math.floor(seconds / 60);
-    const remainder = String(seconds % 60).padStart(2, "0");
-    const hours = Math.floor(minutes / 60);
-    return hours > 0
-      ? hours + ":" + String(minutes % 60).padStart(2, "0") + ":" + remainder
-      : minutes + ":" + remainder;
-  }
   function genreWidth(items: GenreItem[] | undefined, count: number): number {
     const max = Math.max(1, ...(items ?? []).map((item) => item.count));
     return Math.max(3, Math.round((count / max) * 100));
   }
-  function updateProgress() {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    scrollProgress.value = max > 0 ? window.scrollY / max : 0;
-  }
-  function onScroll() {
-    if (!scrollFrame) scrollFrame = window.requestAnimationFrame(() => {
-      updateProgress();
-      scrollFrame = 0;
-    });
-  }
-  function handleInternalNavigation(event: MouseEvent) {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const source = event.target;
-    if (!(source instanceof Element)) return;
-    const anchor = source.closest<HTMLAnchorElement>('a[href^="#"]');
-    const href = anchor?.getAttribute("href");
-    if (!href || href === "#") return;
-    const destination = document.getElementById(href.slice(1));
-    if (!destination) return;
-  
-    event.preventDefault();
-    if (window.location.hash !== href) window.history.pushState(null, "", href);
-    const moved = scrollTo(destination, -24);
-    if (!moved) {
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      destination.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-    }
-  }
-  
-  onMounted(() => {
-    updateProgress();
-    playbackClockTimer = window.setInterval(() => { playbackClock.value = Date.now(); }, 1000);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", updateProgress, { passive: true });
-  });
-  onBeforeUnmount(() => {
-    if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
-    if (playbackClockTimer) window.clearInterval(playbackClockTimer);
-    window.removeEventListener("scroll", onScroll);
-    window.removeEventListener("resize", updateProgress);
-    genreObserver?.disconnect();
-    genreObserver = null;
-  });
-  
-
   function setGenreListElement(node: unknown) {
     genreListElement.value = node instanceof HTMLElement ? node : null;
   }
@@ -491,11 +396,9 @@ export function usePortfolioPage() {
     portfolioTotals, languageCards, frameworkCards, codeStatsStatus, codeStatsGeneratedAt,
     githubStatus, githubActivity, githubRepositories, live, spotify, socials, projects,
     selectedFavoriteCategory, favoriteCategories, favoriteItems,
-    hasFavoriteCollection, genreListElement, genreBarsVisible, scrollProgress, year,
-    playbackWaveBars, listeningTrack, listeningArtist, lastFmArtistPlaycount,
-    listeningAlbum, listeningStatsMatch, listeningStatus, listeningArtwork,
-    listeningTrackUrl, spotifyProgressMs, spotifyProgressPercent,
-    handleArtworkError, formatPlaybackTime, genreWidth, handleInternalNavigation,
+    hasFavoriteCollection, genreListElement, genreBarsVisible, year,
+    listeningTrack, listeningArtist, listeningAlbum, listeningStatus, listeningArtwork,
+    listeningTrackUrl, handleArtworkError, genreWidth,
     setGenreListElement, selectFavoriteCategory
   };
 }

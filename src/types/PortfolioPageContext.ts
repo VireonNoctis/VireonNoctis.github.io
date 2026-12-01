@@ -1,6 +1,7 @@
 export interface TechnologyLanguage {
   name: string;
   logo: string;
+  color: string;
   lines: number;
   files: number;
   characters: number;
@@ -54,7 +55,6 @@ export interface PortfolioPageContext {
     streakBasis: string;
   } | null;
   githubRepositories: GitHubRepositoryCard[];
-  playbackWaveBars: number[];
   favoriteCategories: any[];
   favoriteItems: any[];
   socials: any[];

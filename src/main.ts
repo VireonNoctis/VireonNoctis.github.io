@@ -11,6 +11,7 @@ import "./styles/responsive.css";
 import "./styles/portfolio-flow.css";
 import "./styles/chapters.css";
 import "./styles/portfolio-rest.css";
+import "./styles/portfolio-overrides.css";
 
 document.documentElement.dataset.theme = "nothing";
 document.documentElement.style.colorScheme = "dark";

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { proxyRefs } from "vue";
-import SiteHeader from "./components/portfolio/SiteHeader.vue";
 import HeroSection from "./components/portfolio/HeroSection.vue";
 import ShowcaseSection from "./components/portfolio/ShowcaseSection.vue";
 import BusinessSection from "./components/portfolio/BusinessSection.vue";
@@ -16,10 +15,8 @@ const page = proxyRefs(usePortfolioPage());
 </script>
 
 <template>
-  <SiteHeader />
-  <main id="main-content" tabindex="-1" @click.capture="page.handleInternalNavigation">
+  <main id="main-content">
     <a class="skip-link" href="#work">Skip to content</a>
-    <div class="reading-progress" :style="{ transform: 'scaleX(' + page.scrollProgress + ')' }" aria-hidden="true"></div>
     <HeroSection />
     <ShowcaseSection :context="page" />
     <BusinessSection />
