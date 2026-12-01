@@ -21,12 +21,12 @@ const context = props.context;
             <img v-if="language.logo" :src="'/brands/tech-' + language.logo + '.svg'" alt="" width="34" height="34" loading="lazy" />
             <span v-else aria-hidden="true">{{ language.name.slice(0, 2).toUpperCase() }}</span>
           </span>
-          <span class="technology-card-files">{{ language.files.toLocaleString() }} files</span>
+          <span class="technology-card-files">{{ language.files.toLocaleString() }} {{ language.files === 1 ? "file" : "files" }}</span>
         </div>
         <h3>{{ language.name }}</h3>
         <div class="technology-card-metric">
           <strong><AnimatedNumber :value="language.lines" immediate /></strong>
-          <span>lines</span>
+          <span>{{ language.lines === 1 ? "line" : "lines" }}</span>
         </div>
         <div class="technology-bar" aria-hidden="true"><i :style="{ width: Math.max(3, language.lines / Math.max(1, context.languageCards[0]?.lines || 1) * 100) + '%' }"></i></div>
       </article>
@@ -43,7 +43,7 @@ const context = props.context;
           </span>
           <span class="framework-card-copy">
             <strong>{{ framework.name }}</strong>
-            <small>{{ framework.repositories }} repos</small>
+            <small>{{ framework.repositories }} {{ framework.repositories === 1 ? "repo" : "repos" }}</small>
           </span>
         </article>
       </div>

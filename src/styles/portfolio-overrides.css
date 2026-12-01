@@ -473,6 +473,7 @@ body { color: var(--paper); }
 .anilist-favorite-card:hover { border-color: rgba(255,255,255,.62); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,.35); }
 .anilist-favorite-image { display: block; aspect-ratio: 3 / 4; overflow: hidden; background: #141414; }
 .anilist-favorite-image img { display: block; width: 100%; height: 100%; object-fit: cover; filter: none !important; transition: transform .5s var(--ease); }
+.anilist-favorite-card.is-webnovel .anilist-favorite-image img { filter: none !important; }
 .anilist-favorite-card:hover img { transform: scale(1.045); }
 .anilist-favorite-title { display: block; padding: 9px; color: #ededed; font-size: 10px; line-height: 1.35; }
 .anilist-favorite-arrow { display: none; }
