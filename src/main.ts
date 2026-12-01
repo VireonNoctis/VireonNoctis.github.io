@@ -1,6 +1,7 @@
 import { createApp } from "vue";
 import App from "./App.vue";
 import { revealDirective, tactileDirective } from "./directives/interaction";
+import "@ui-sdk/core/web.css";
 import "lenis/dist/lenis.css";
 import "./styles/portfolio-base.css";
 import "./styles/system-effects.css";
