@@ -240,34 +240,47 @@ export function usePortfolioData() {
         cache: "no-store",
         signal
       });
-      if (!response.ok) throw new Error("Last.fm snapshot unavailable");
+      if (!response.ok) throw new Error("Last.fm data unavailable");
       const payload = await response.json() as {
         generatedAt?: unknown;
         profile?: { scrobbles?: unknown; artists?: unknown; lovedTracks?: unknown };
         recentTrack?: {
           name?: unknown; artist?: unknown; album?: unknown; url?: unknown;
-          image?: unknown; nowPlaying?: unknown;
+          image?: unknown; nowPlaying?: unknown; timestamp?: unknown;
         } | null;
-        topArtists?: Array<{ name?: unknown; playcount?: unknown; url?: unknown }>;
+        recentTracks?: unknown; topArtists?: unknown; topAlbums?: unknown; topTracks?: unknown;
       };
       const count = (value: unknown) =>
-        typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+        typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value
+          : typeof value === "string" && /^\d+$/.test(value) ? Number(value) : undefined;
       const stringValue = (value: unknown) =>
         typeof value === "string" && value.trim() ? value.trim() : undefined;
-      const profile = payload.profile;
-      const track = payload.recentTrack;
-      const topArtists = Array.isArray(payload.topArtists)
-        ? payload.topArtists.flatMap((item) => {
+      const normalizeItems = (items: unknown) => Array.isArray(items)
+        ? items.flatMap((value) => {
+            if (!value || typeof value !== "object") return [];
+            const item = value as Record<string, unknown>;
             const name = stringValue(item.name);
             if (!name) return [];
             const playcount = count(item.playcount);
+            const timestamp = count(item.timestamp);
             return [{
               name,
               ...(playcount !== undefined ? { playcount } : {}),
-              ...(stringValue(item.url) ? { url: stringValue(item.url) } : {})
+              ...(stringValue(item.url) ? { url: stringValue(item.url) } : {}),
+              ...(stringValue(item.artist) ? { artist: stringValue(item.artist) } : {}),
+              ...(stringValue(item.album) ? { album: stringValue(item.album) } : {}),
+              ...(stringValue(item.image) ? { image: stringValue(item.image) } : {}),
+              ...(typeof item.nowPlaying === "boolean" ? { nowPlaying: item.nowPlaying } : {}),
+              ...(timestamp !== undefined ? { timestamp } : {})
             }];
           })
         : undefined;
+      const profile = payload.profile;
+      const track = payload.recentTrack;
+      const recentTracks = normalizeItems(payload.recentTracks);
+      const topArtists = normalizeItems(payload.topArtists);
+      const topAlbums = normalizeItems(payload.topAlbums);
+      const topTracks = normalizeItems(payload.topTracks);
       live.value = {
         ...live.value,
         ...(count(profile?.scrobbles) !== undefined ? { scrobbles: count(profile?.scrobbles) } : {}),
@@ -278,15 +291,17 @@ export function usePortfolioData() {
         ...(stringValue(track?.url) ? { trackUrl: stringValue(track?.url) } : {}),
         ...(stringValue(track?.image) ? { trackImage: stringValue(track?.image) } : {}),
         ...(typeof track?.nowPlaying === "boolean" ? { playing: track.nowPlaying } : {}),
+        ...(recentTracks ? { recentTracks } : {}),
         ...(topArtists ? { topArtists } : {}),
+        ...(topAlbums ? { topAlbums } : {}),
+        ...(topTracks ? { topTracks } : {}),
         ...(stringValue(payload.generatedAt) ? { lastFmUpdatedAt: stringValue(payload.generatedAt) } : {})
       };
       lastFmAlbum.value = stringValue(track?.album) ?? null;
     } catch {
-      // Keep the last known public snapshot visible while a refresh is unavailable.
+      // Keep the last known public data visible while a refresh is unavailable.
     }
   }
-
   onMounted(() => {
     controller = new AbortController();
     const signal = controller.signal;

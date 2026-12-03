@@ -5,7 +5,14 @@ import type { PortfolioPageContext } from "../../types/PortfolioPageContext";
 
 const props = defineProps<{ context: PortfolioPageContext }>();
 const context = props.context;
-const genreTotal = computed(() => (context.live.animeGenres ?? []).reduce((total: number, item: any) => total + item.count, 0));
+const genreTotal = computed(() =>
+  (context.live.animeGenres ?? []).reduce((total: number, item: { count: number }) => total + item.count, 0)
+);
+const lastFmCharts = computed(() => [
+  { id: "tracks", title: "TOP TRACKS", items: context.live.topTracks ?? [] },
+  { id: "albums", title: "TOP ALBUMS", items: context.live.topAlbums ?? [] },
+  { id: "artists", title: "TOP ARTISTS", items: context.live.topArtists ?? [] }
+].filter((chart) => chart.items.length));
 const visibleFavoriteCount = ref(5);
 const visibleFavoriteItems = computed(() => context.favoriteItems.slice(0, visibleFavoriteCount.value));
 watch(() => context.selectedFavoriteCategory, () => { visibleFavoriteCount.value = 5; });
@@ -16,8 +23,7 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
   <section class="archive-section redesign-section section-shell section-space" id="interests" aria-labelledby="interests-title" v-reveal>
     <div class="section-intro interests-intro">
       <span class="section-index">INTERESTS</span>
-      <h2 id="interests-title">The things<br /><em>that stay.</em></h2>
-      <p>Stories, sound and the worlds worth returning to.</p>
+      <h2 id="interests-title">Interests.</h2>
     </div>
 
     <div class="interests-grid">
@@ -41,7 +47,7 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
             </Transition>
           </div>
           <div class="listening-copy">
-            <span class="interest-label">RECENT ROTATION</span>
+            <span class="interest-label">RECENT TRACK</span>
             <h3 :title="context.listeningTrack">{{ context.listeningTrack }}</h3>
             <p>{{ context.listeningArtist }}<template v-if="context.listeningAlbum && context.listeningAlbum !== 'Album unavailable'"> · {{ context.listeningAlbum }}</template></p>
             <a v-if="context.listeningTrackUrl" class="text-arrow" :href="context.listeningTrackUrl" target="_blank" rel="noopener noreferrer">Open track ↗</a>
@@ -66,7 +72,7 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
           <div><strong><AnimatedNumber :value="context.live.mangaChapters ?? 0" immediate /></strong><span>CHAPTERS</span></div>
         </div>
         <div v-if="context.live.animeGenres?.length" :ref="context.setGenreListElement" class="interest-genres" :class="{ 'is-visible': context.genreBarsVisible }">
-          <div class="interest-genres-head"><span>GENRE ROTATION</span><span>{{ genreTotal.toLocaleString() }} entries</span></div>
+          <div class="interest-genres-head"><span>GENRE ROTATION</span><span>{{ genreTotal.toLocaleString() }}</span></div>
           <div v-for="(genre, index) in context.live.animeGenres.slice(0, 5)" :key="genre.genre" class="interest-genre">
             <span>{{ genre.genre }}</span>
             <span class="interest-genre-track"><i :style="{ '--genre-width': context.genreWidth(context.live.animeGenres, genre.count) + '%', transitionDelay: (index * 80) + 'ms' }"></i></span>
@@ -74,6 +80,29 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
         </div>
       </article>
     </div>
+
+    <section v-if="lastFmCharts.length" class="lastfm-charts" aria-label="Last.fm listening history">
+      <article v-for="chart in lastFmCharts" :key="chart.id" class="lastfm-chart glass-panel">
+        <div class="lastfm-chart-heading">
+          <span>{{ chart.title }}</span>
+          <span>{{ chart.items.length }}</span>
+        </div>
+        <a
+          v-for="(item, index) in chart.items.slice(0, 6)"
+          :key="item.name + index"
+          class="lastfm-chart-row"
+          :href="item.url || 'https://www.last.fm/user/reasfeetadmirer'"
+          target="_blank"
+          rel="noopener noreferrer"
+        ><img v-if="item.image" :src="item.image" alt="" loading="lazy" decoding="async" />
+          <span v-else class="lastfm-chart-placeholder" aria-hidden="true"></span>
+          <span class="lastfm-chart-copy">
+            <strong>{{ item.name }}</strong>
+            <small>{{ item.artist || " " }}<template v-if="item.playcount"> · {{ Number(item.playcount).toLocaleString() }} PLAYS</template></small>
+          </span>
+        </a>
+      </article>
+    </section>
 
     <section v-if="context.hasFavoriteCollection" class="favorites-section glass-panel" aria-label="Favourite collections">
       <div class="favorites-heading">

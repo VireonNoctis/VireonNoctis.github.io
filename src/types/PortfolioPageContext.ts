@@ -7,8 +7,6 @@ export interface TechnologyLanguage {
   characters: number;
   words: number;
   nonblankLines?: number;
-  scanned: boolean;
-  estimated: boolean;
 }
 
 export interface TechnologyFramework {
@@ -17,7 +15,6 @@ export interface TechnologyFramework {
   color: string;
   repositories: number;
   lines: number;
-  estimated: boolean;
 }
 
 export interface PortfolioTotals {
@@ -25,6 +22,10 @@ export interface PortfolioTotals {
   characters: number;
   files: number;
   words: number;
+  repositories: number;
+  stars: number;
+  forks: number;
+  commits: number;
 }
 
 export interface PortfolioPageContext {

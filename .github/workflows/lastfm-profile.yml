@@ -1,4 +1,4 @@
-name: Refresh Last.fm profile snapshot
+name: Refresh Last.fm profile
 
 on:
   schedule:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: lastfm-profile-snapshot
+  group: lastfm-profile
   cancel-in-progress: true
 
 jobs:
@@ -27,18 +27,39 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Test Last.fm data normalization
+        run: python -m unittest discover -s tests -v
+
+      - name: Check Last.fm API configuration
+        id: lastfm
+        env:
+          LASTFM_API_KEY: \${{ secrets.LASTFM_API_KEY }}
+        run: |
+          if [ -n "$LASTFM_API_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Refresh public Last.fm data
+        if: steps.lastfm.outputs.configured == 'true'
+        env:
+          LASTFM_API_KEY: \${{ secrets.LASTFM_API_KEY }}
         run: python scripts/refresh-lastfm.py
 
-      - name: Publish changed snapshot
+      - name: Keep the current profile when API access is not configured
+        if: steps.lastfm.outputs.configured != 'true'
+        run: echo "LASTFM_API_KEY is not configured; keeping current profile data."
+
+      - name: Publish changed data
         run: |
           if git diff --quiet -- public/lastfm-profile.json; then
-            echo "Last.fm profile snapshot is unchanged."
+            echo "Last.fm data is unchanged."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/lastfm-profile.json
-          git commit -m "chore: refresh Last.fm profile snapshot"
+          git commit -m "chore: refresh Last.fm data"
           git push origin main

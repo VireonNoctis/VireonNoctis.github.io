@@ -18,6 +18,10 @@ export interface RankedItem {
   playcount?: number;
   url?: string;
   artist?: string;
+  album?: string;
+  image?: string;
+  nowPlaying?: boolean;
+  timestamp?: number;
 }
 export interface GenreItem {
   genre: string;
@@ -61,7 +65,9 @@ export interface Live {
   mangaGenres?: GenreItem[];
   anilistFavorites?: AniListFavorites;
   topArtists?: RankedItem[];
+  topAlbums?: RankedItem[];
   topTracks?: RankedItem[];
+  recentTracks?: RankedItem[];
 }
 export interface CodeStatsLanguage {
   language: string;

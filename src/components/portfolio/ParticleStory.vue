@@ -6,13 +6,13 @@ const canvas = ref<HTMLCanvasElement | null>(null);
 const webglEnabled = ref(false);
 const introReady = ref(false);
 const activeChapter = ref(0);
-const stageReadout = ref("SIGNAL");
+const stageReadout = ref("VIREON");
 
 const chapters = [
-  { id: "opening", label: "An idea" },
-  { id: "chapter-cloud", label: "Signals" },
-  { id: "chapter-disc", label: "Structure" },
-  { id: "chapter-worlds", label: "Systems" }
+  { id: "opening", label: "Vireon" },
+  { id: "chapter-cloud", label: "Build" },
+  { id: "chapter-disc", label: "Approach" },
+  { id: "chapter-worlds", label: "Principles" }
 ];
 
 const vertexShader = [
@@ -44,18 +44,18 @@ const vertexShader = [
   "vec3 rotateY(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);}",
   "vec3 rotateX(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(p.x,c*p.y-s*p.z,s*p.y+c*p.z);}",
   "vec2 rotate2(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}",
-  "vec3 titleColor(){return mix(vec3(1.0,.95,.84),vec3(1.0,.43,.16),aSeed.y*.72);}",
+  "vec3 titleColor(){return mix(vec3(1.0),vec3(.58),aSeed.y*.32);}",
   "vec3 cloudColor(){",
-  "  vec3 c=mix(vec3(.56,.59,.63),vec3(1.0,.69,.43),aSeed.y*.72);",
+  "  vec3 c=mix(vec3(.48,.52,.57),vec3(.96,.96,.96),aSeed.y*.72);",
   "  return aSeed.z<.055?vec3(.91,.91,.87):c;",
   "}",
   "vec3 discColor(vec3 p){",
   "  float grid=step(.94,fract(abs(p.x)*4.0))*.22+step(.94,fract(abs(p.y)*4.0))*.22;",
-  "  return mix(vec3(.39,.43,.48),vec3(1.0,.68,.4),clamp(grid+aSeed.y*.32,0.0,1.0));",
+  "  return mix(vec3(.36,.39,.43),vec3(.94,.94,.94),clamp(grid+aSeed.y*.32,0.0,1.0));",
   "}",
   "vec3 planetColor(vec3 p){",
   "  float edge=smoothstep(.72,.99,max(max(abs(p.x),abs(p.y)),abs(p.z)));",
-  "  return mix(vec3(.62,.67,.71),vec3(1.0,.75,.49),clamp(edge*.38+aSeed.y*.34,0.0,1.0));",
+  "  return mix(vec3(.56,.60,.65),vec3(.98,.98,.98),clamp(edge*.38+aSeed.y*.34,0.0,1.0));",
   "}",
   "void main(){",
   "  float section=min(floor(min(uProgress,2.9999)),2.0);",
@@ -155,8 +155,18 @@ let slowFrames = 0;
 let frameSamples = 0;
 let drawOnceQueued = false;
 let introTimer = 0;
-const fallbackCount = 70000;
 const desktopCount = 150000;
+
+function particleBudget() {
+  if (window.innerWidth >= 760) return desktopCount;
+  const device = navigator as Navigator & { deviceMemory?: number };
+  const memoryFactor = device.deviceMemory !== undefined && device.deviceMemory <= 2 ? .72
+    : device.deviceMemory !== undefined && device.deviceMemory <= 4 ? .88 : 1;
+  const coreFactor = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4 ? .88 : 1;
+  const pixels = window.innerWidth * window.innerHeight;
+  const estimate = Math.round(pixels * .22 * memoryFactor * coreFactor / 1000) * 1000;
+  return Math.max(36000, Math.min(100000, estimate));
+}
 
 function randomGenerator(seed: number) {
   let state = seed >>> 0;
@@ -216,8 +226,8 @@ function sampleTitle(count: number, aspect: number) {
   const result = new Float32Array(count * 3);
   if (!context) return result;
 
-  const lines = ["BUILT TO", "CONNECT"];
-  let size = portrait ? 420 : 208;
+  const lines = ["VIREON"];
+  let size = portrait ? 360 : 320;
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillStyle = "#fff";
@@ -246,7 +256,7 @@ function sampleTitle(count: number, aspect: number) {
   const random = randomGenerator(0x5eed + Math.round(aspect * 1000));
   const visibleHeight = 2 * 4.4 * Math.tan(20 * Math.PI / 180);
   const visibleWidth = visibleHeight * aspect;
-  const titleScale = portrait ? .9 : .8;
+  const titleScale = portrait ? .92 : .94;
   let minX = surface.width;
   let maxX = 0;
   let minY = surface.height;
@@ -404,7 +414,7 @@ function resize() {
   }
   if (webglEnabled.value && gl) {
     const aspect = canvas.value.clientWidth / Math.max(1, canvas.value.clientHeight);
-    const nextCount = window.innerWidth < 760 ? fallbackCount : desktopCount;
+    const nextCount = particleBudget();
     if (nextCount !== particleCount) {
       particleCount = nextCount;
       baseCount = nextCount;
@@ -428,8 +438,8 @@ function updateScrollProgress() {
   const range = Math.max(1, bounds.height - window.innerHeight);
   const raw = Math.max(0, Math.min(3, (-bounds.top / range) * 3));
   targetProgress = reduced ? Math.round(raw) : raw;
-  const stages = ["SIGNAL", "STRUCTURE", "SYSTEM"];
-  const nextReadout = stages[Math.min(2, Math.floor(raw))] ?? "SIGNAL";
+  const stages = ["VIREON", "BUILD", "APPROACH", "SYSTEMS"];
+  const nextReadout = stages[Math.min(3, Math.floor(raw))] ?? "VIREON";
   if (stageReadout.value !== nextReadout) stageReadout.value = nextReadout;
   if (reduced) {
     progress = targetProgress;
@@ -527,7 +537,7 @@ function initialize() {
   }
 
   context.useProgram(program);
-  context.clearColor(5 / 255, 5 / 255, 5 / 255, 1);
+  context.clearColor(0, 0, 0, 1);
   context.disable(context.DEPTH_TEST);
   context.enable(context.BLEND);
   context.blendFunc(context.ONE, context.ONE);
@@ -537,7 +547,7 @@ function initialize() {
     if (location) uniforms.set(name, location);
   }
 
-  particleCount = window.innerWidth < 760 ? fallbackCount : desktopCount;
+  particleCount = particleBudget();
   baseCount = particleCount;
   drawCount = particleCount;
   const geometry = generateGeometry(particleCount, window.innerWidth / Math.max(1, window.innerHeight));
@@ -572,7 +582,7 @@ function observeChapters() {
       const next = Number((entry.target as HTMLElement).dataset.chapter ?? 0);
       if (Number.isFinite(next)) activeChapter.value = next;
     }
-  }, { threshold: .35 });
+  }, { threshold: .55 });
   chapterNodes.forEach((node) => chapterObserver?.observe(node));
 }
 
@@ -625,58 +635,47 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="root" id="top" class="cosmic-story" aria-label="How ideas become working systems">
+  <section ref="root" id="top" class="cosmic-story" aria-label="Vireon">
     <div class="cosmic-stage" :class="{ 'is-ready': introReady }">
       <canvas ref="canvas" class="particle-canvas" aria-hidden="true"></canvas>
       <div class="cosmic-vignette"></div>
-      <div class="cosmic-nav">
-        <span>VIREON <i>/</i> SOFTWARE &amp; SYSTEMS</span>
-        <a href="#work">Explore the work <span aria-hidden="true">↗</span></a>
-      </div>
-      <nav class="cosmic-rail" aria-label="Story chapters">
-        <a v-for="(chapter, index) in chapters" :key="chapter.id" :href="'#' + chapter.id" class="cosmic-rail-link"
-          :class="{ 'is-active': activeChapter === index }"
-          :aria-current="activeChapter === index ? 'location' : undefined"
-          :aria-label="chapter.label">
-          <span class="cosmic-rail-line"></span>
-          <span class="cosmic-rail-label">{{ chapter.label }}</span>
+      <div class="cosmic-nav"><span>VIREON</span></div>
+      <nav class="cosmic-rail" aria-label="Story stages">
+        <a v-for="(chapter, index) in chapters" :key="chapter.id" :href="'#' + chapter.id"
+          class="cosmic-rail-link" :class="{ 'is-active': activeChapter === index }"
+          :aria-current="activeChapter === index ? 'location' : undefined" :aria-label="chapter.label">
+          <span class="cosmic-rail-line"></span><span class="cosmic-rail-label">{{ chapter.label }}</span>
         </a>
       </nav>
       <span class="cosmic-readout" :class="{ 'is-visible': activeChapter > 0 }">{{ stageReadout }}</span>
     </div>
-
     <div class="cosmic-scroll">
       <section id="opening" class="cosmic-opening story-screen" data-chapter="0" aria-labelledby="cosmic-title">
         <div class="cosmic-opening-copy">
-          <h1 id="cosmic-title" :class="webglEnabled ? 'visually-hidden' : 'cosmic-fallback-title'">Built to connect</h1>
-          <p>From an early signal to a complete experience, 150,000 particles trace how ideas become working systems.</p>
-          <a class="cosmic-start" href="#chapter-cloud">Explore the process <span aria-hidden="true">↘</span></a>
-          <span class="cosmic-scroll-hint">or keep scrolling</span>
+          <h1 id="cosmic-title" :class="webglEnabled ? 'visually-hidden' : 'cosmic-fallback-title'">Vireon</h1>
+          <h2>Who is Vireon?</h2>
+          <p>A multidisciplinary builder working across business, software and property.</p>
         </div>
       </section>
-
       <section id="chapter-cloud" class="cosmic-chapter story-screen" data-chapter="1" aria-labelledby="cloud-title">
         <div class="cosmic-chapter-copy">
-          <span class="cosmic-eyebrow">SIGNALS</span>
-          <h2 id="cloud-title">Start with a question.</h2>
-          <p>Every useful system begins with a real need. Ideas, constraints and feedback arrive from different directions before the shape of the problem becomes clear.</p>
+          <span class="cosmic-eyebrow">BUILD</span>
+          <h2 id="cloud-title">What do you build?</h2>
+          <p>Independent products, developer tools and connected experiences—from architecture through interaction.</p>
         </div>
       </section>
-
       <section id="chapter-disc" class="cosmic-chapter story-screen" data-chapter="2" aria-labelledby="disc-title">
         <div class="cosmic-chapter-copy">
-          <span class="cosmic-eyebrow">STRUCTURE</span>
-          <h2 id="disc-title">Give it a shape.</h2>
-          <p>Architecture connects the parts: data models, services, interfaces and the tools that carry information between them. The right structure makes complexity easier to understand.</p>
+          <span class="cosmic-eyebrow">APPROACH</span>
+          <h2 id="disc-title">How do you approach a problem?</h2>
+          <p>Understand the problem, map the system, establish clear boundaries and refine the experience.</p>
         </div>
       </section>
-
       <section id="chapter-worlds" class="cosmic-chapter story-screen" data-chapter="3" aria-labelledby="worlds-title">
         <div class="cosmic-chapter-copy">
-          <span class="cosmic-eyebrow">SYSTEMS</span>
-          <h2 id="worlds-title">Make it feel whole.</h2>
-          <p>Engineering becomes a product when the details work together. Reliability, performance, accessibility and interaction all contribute to one coherent experience.</p>
-          <a class="cosmic-end-link" href="#work">Explore the work <span aria-hidden="true">↗</span></a>
+          <span class="cosmic-eyebrow">PRINCIPLES</span>
+          <h2 id="worlds-title">What matters most?</h2>
+          <p>Useful systems. Deliberate interfaces. Performance, accessibility and reliability built in from the start.</p>
         </div>
       </section>
     </div>

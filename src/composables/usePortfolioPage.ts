@@ -121,7 +121,7 @@ export function usePortfolioPage() {
   function isFormatLanguage(name: string): boolean {
     return formatLanguages.has(name.trim().toLowerCase());
   }
-  const lunarXSnapshot = {
+  const lunarX = {
     files: 1_026,
     lines: 864_000,
     characters: 69_000_000,
@@ -141,14 +141,19 @@ export function usePortfolioPage() {
     ]
   };
   const portfolioTotals = computed(() => ({
-    lines: (codeStats.value?.totals.lines ?? 0) + lunarXSnapshot.lines,
-    characters: (codeStats.value?.totals.characters ?? 0) + lunarXSnapshot.characters,
-    files: (codeStats.value?.totals.files ?? 0) + lunarXSnapshot.files,
-    words: (codeStats.value?.totals.words ?? 0) + lunarXSnapshot.words
-  }));  const languageCards = computed(() => {
+    lines: (codeStats.value?.totals.lines ?? 0) + lunarX.lines,
+    characters: (codeStats.value?.totals.characters ?? 0) + lunarX.characters,
+    files: (codeStats.value?.totals.files ?? 0) + lunarX.files,
+    words: (codeStats.value?.totals.words ?? 0) + lunarX.words,
+    repositories: (codeStats.value?.totals.repositories ?? 0) + lunarX.repositories,
+    stars: codeStats.value?.totals.stars ?? 0,
+    forks: codeStats.value?.totals.forks ?? 0,
+    commits: codeStats.value?.githubActivity?.totalCommits ?? 0
+  }));
+  const languageCards = computed(() => {
     const combined = new Map<string, {
       name: string; logo: string; color: string; lines: number; files: number;
-      nonblankLines: number; characters: number; words: number; scanned: boolean; estimated: boolean;
+      nonblankLines: number; characters: number; words: number;
     }>();
     for (const language of codeStats.value?.languages ?? []) {
       if (isFormatLanguage(language.language) || language.lines <= 0) continue;
@@ -161,15 +166,14 @@ export function usePortfolioPage() {
         nonblankLines: language.nonblankLines,
         characters: language.characters,
         words: language.words,
-        scanned: true,
-        estimated: false
+
       });
     }
-    for (const estimate of lunarXSnapshot.languages) {
+    for (const estimate of lunarX.languages) {
       const current = combined.get(estimate.name);
       if (current) {
         current.lines += estimate.lines;
-        current.estimated = true;
+
       } else {
         combined.set(estimate.name, {
           name: estimate.name,
@@ -180,8 +184,7 @@ export function usePortfolioPage() {
           nonblankLines: 0,
           characters: 0,
           words: 0,
-          scanned: false,
-          estimated: true
+
         });
       }
     }
@@ -189,21 +192,21 @@ export function usePortfolioPage() {
   });
   const frameworkCards = computed(() => {
     const byFramework = new Map<string, {
-      repositories: Set<string>; lines: number; estimated: boolean;
+      repositories: Set<string>; lines: number;
     }>();
     for (const repository of codeStats.value?.repositories ?? []) {
       for (const framework of repository.frameworks ?? []) {
         const name = framework.trim();
         if (!name) continue;
-        const entry = byFramework.get(name) ?? { repositories: new Set<string>(), lines: 0, estimated: false };
+        const entry = byFramework.get(name) ?? { repositories: new Set<string>(), lines: 0 };
         entry.repositories.add(repository.fullName || repository.name);
         byFramework.set(name, entry);
       }
     }
-    for (const estimate of lunarXSnapshot.frameworks) {
-      const entry = byFramework.get(estimate.name) ?? { repositories: new Set<string>(), lines: 0, estimated: false };
+    for (const estimate of lunarX.frameworks) {
+      const entry = byFramework.get(estimate.name) ?? { repositories: new Set<string>(), lines: 0 };
       entry.lines += estimate.lines;
-      entry.estimated = true;
+
       byFramework.set(estimate.name, entry);
     }
     return [...byFramework.entries()]
@@ -213,7 +216,7 @@ export function usePortfolioPage() {
         color: languageAccent(name),
         repositories: entry.repositories.size,
         lines: entry.lines,
-        estimated: entry.estimated
+
       }))
       .sort((left, right) => right.lines - left.lines || right.repositories - left.repositories || left.name.localeCompare(right.name));
   });
