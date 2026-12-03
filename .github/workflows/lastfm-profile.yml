@@ -1,6 +1,13 @@
 name: Refresh Last.fm profile
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/lastfm-profile.yml"
+      - "scripts/refresh-lastfm.py"
+      - "tests/test_refresh_lastfm.py"
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
