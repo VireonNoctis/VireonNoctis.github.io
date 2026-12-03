@@ -277,6 +277,10 @@ export function usePortfolioData() {
         : undefined;
       const profile = payload.profile;
       const track = payload.recentTrack;
+      const profileUpdatedAt = stringValue(payload.generatedAt);
+      const profileTimestamp = profileUpdatedAt ? Date.parse(profileUpdatedAt) : Number.NaN;
+      const profileIsFresh = Number.isFinite(profileTimestamp) &&
+        Date.now() >= profileTimestamp && Date.now() - profileTimestamp < 5 * 60 * 1000;
       const recentTracks = normalizeItems(payload.recentTracks);
       const topArtists = normalizeItems(payload.topArtists);
       const topAlbums = normalizeItems(payload.topAlbums);
@@ -290,12 +294,12 @@ export function usePortfolioData() {
         ...(stringValue(track?.artist) ? { artist: stringValue(track?.artist) } : {}),
         ...(stringValue(track?.url) ? { trackUrl: stringValue(track?.url) } : {}),
         ...(stringValue(track?.image) ? { trackImage: stringValue(track?.image) } : {}),
-        ...(typeof track?.nowPlaying === "boolean" ? { playing: track.nowPlaying } : {}),
+        ...(typeof track?.nowPlaying === "boolean" ? { playing: track.nowPlaying && profileIsFresh } : {}),
         ...(recentTracks ? { recentTracks } : {}),
         ...(topArtists ? { topArtists } : {}),
         ...(topAlbums ? { topAlbums } : {}),
         ...(topTracks ? { topTracks } : {}),
-        ...(stringValue(payload.generatedAt) ? { lastFmUpdatedAt: stringValue(payload.generatedAt) } : {})
+        ...(profileUpdatedAt ? { lastFmUpdatedAt: profileUpdatedAt } : {})
       };
       lastFmAlbum.value = stringValue(track?.album) ?? null;
     } catch {

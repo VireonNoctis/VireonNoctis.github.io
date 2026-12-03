@@ -52,6 +52,11 @@ class LastFmProfileTests(unittest.TestCase):
         self.assertEqual(result["topAlbums"][0]["image"], "https://img.example/album.jpg")
         self.assertEqual(result["topArtists"][0]["name"], "Artist")
 
+    def test_pro_read_restriction_is_detected(self):
+        self.assertTrue(MODULE.is_pro_read_restriction(403, b'{"error":33,"message":"Pro Required"}'))
+        self.assertFalse(MODULE.is_pro_read_restriction(403, b'{"error":17,"message":"Login required"}'))
+        self.assertFalse(MODULE.is_pro_read_restriction(429, b'{"error":29}'))
+
     def test_existing_profile_totals_survive_missing_optional_totals(self):
         result = build_profile_data(
             self.profile,

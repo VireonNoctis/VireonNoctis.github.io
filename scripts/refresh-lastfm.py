@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -198,6 +199,13 @@ def read_existing_profile() -> dict[str, Any]:
     return profile if isinstance(profile, dict) else {}
 
 
+def is_pro_read_restriction(status_code: int, response_body: bytes) -> bool:
+    if status_code != 403:
+        return False
+    message = response_body.decode("utf-8", errors="replace").lower()
+    return "pro required" in message or '"error":33' in message or '"error": 33' in message
+
+
 def main() -> int:
     if not API_KEY:
         print("Last.fm refresh skipped: LASTFM_API_KEY is not configured.", file=sys.stderr)
@@ -229,6 +237,22 @@ def main() -> int:
             f"{len(profile['topArtists'])} artists in the charts"
         )
         return 0
+    except urllib.error.HTTPError as error:
+        response_body = error.read(4096)
+        if error.code == 403:
+            if is_pro_read_restriction(error.code, response_body):
+                print(
+                    "Last.fm read access requires Pro for this API key; keeping the last valid profile.",
+                    file=sys.stderr,
+                )
+            else:
+                print(
+                    "Last.fm denied profile reads (HTTP 403); keeping the last valid profile.",
+                    file=sys.stderr,
+                )
+            return 0
+        print(f"Last.fm refresh failed: HTTP {error.code}", file=sys.stderr)
+        return 1
     except Exception as error:
         print(f"Last.fm refresh failed: {error}", file=sys.stderr)
         return 1
