@@ -1,17 +1,27 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import AnimatedNumber from "../AnimatedNumber.vue";
-import GlowButton from "../ui/GlowButton.vue";
 import type { PortfolioPageContext } from "../../types/PortfolioPageContext";
 
 const props = defineProps<{ context: PortfolioPageContext }>();
 const context = props.context;
+const genreTotal = computed(() => (context.live.animeGenres ?? []).reduce((total: number, item: any) => total + item.count, 0));
 </script>
 
 <template>
-  <section class="archive-section section-shell section-space" id="interests" aria-labelledby="interests-title" v-reveal>
-    <h2 id="interests-title" class="chapter-title">Interests.</h2>
-    <div class="archive-grid">
-      <article class="archive-card listening-card">
+  <section class="archive-section redesign-section section-shell section-space" id="interests" aria-labelledby="interests-title" v-reveal>
+    <div class="section-intro interests-intro">
+      <span class="section-index">03 / INTERESTS</span>
+      <h2 id="interests-title">The things<br /><em>that stay.</em></h2>
+      <p>Stories, sound and the worlds worth returning to.</p>
+    </div>
+
+    <div class="interests-grid">
+      <article class="interest-panel listening-panel glass-panel">
+        <div class="interest-panel-head">
+          <span class="interest-overline"><i class="live-dot"></i> {{ context.listeningStatus }}</span>
+          <a href="https://www.last.fm/user/reasfeetadmirer" target="_blank" rel="noopener noreferrer">LAST.FM ↗</a>
+        </div>
         <div class="listening-main">
           <div class="album-art">
             <Transition name="track-art" mode="out-in">
@@ -27,42 +37,45 @@ const context = props.context;
             </Transition>
           </div>
           <div class="listening-copy">
-            <span class="listening-status">{{ context.listeningStatus }}</span>
+            <span class="interest-label">RECENT ROTATION</span>
             <h3 :title="context.listeningTrack">{{ context.listeningTrack }}</h3>
             <p>{{ context.listeningArtist }}<template v-if="context.listeningAlbum && context.listeningAlbum !== 'Album unavailable'"> · {{ context.listeningAlbum }}</template></p>
-            <GlowButton v-if="context.listeningTrackUrl" :href="context.listeningTrackUrl" external variant="quiet">Open track</GlowButton>
+            <a v-if="context.listeningTrackUrl" class="text-arrow" :href="context.listeningTrackUrl" target="_blank" rel="noopener noreferrer">Open track ↗</a>
           </div>
         </div>
-        <div class="lastfm-stats" aria-label="Last.fm profile statistics">
-          <div><strong v-if="context.live.scrobbles !== undefined"><AnimatedNumber :value="context.live.scrobbles" immediate /></strong><strong v-else>—</strong><span>Scrobbles</span></div>
-          <div><strong v-if="context.live.lastFmArtists !== undefined"><AnimatedNumber :value="context.live.lastFmArtists" immediate /></strong><strong v-else>—</strong><span>Artists</span></div>
-          <div><strong v-if="context.live.lastFmLovedTracks !== undefined"><AnimatedNumber :value="context.live.lastFmLovedTracks" immediate /></strong><strong v-else>—</strong><span>Loved</span></div>
+        <div class="listening-metrics">
+          <div><strong v-if="context.live.scrobbles !== undefined"><AnimatedNumber :value="context.live.scrobbles" immediate /></strong><strong v-else>—</strong><span>SCROBBLES</span></div>
+          <div><strong v-if="context.live.lastFmArtists !== undefined"><AnimatedNumber :value="context.live.lastFmArtists" immediate /></strong><strong v-else>—</strong><span>ARTISTS</span></div>
+          <div><strong v-if="context.live.lastFmLovedTracks !== undefined"><AnimatedNumber :value="context.live.lastFmLovedTracks" immediate /></strong><strong v-else>—</strong><span>LOVED</span></div>
         </div>
-        <a class="archive-profile-link" href="https://www.last.fm/user/reasfeetadmirer" target="_blank" rel="noopener noreferrer">Last.fm ↗</a>
       </article>
 
-      <article class="archive-card media-card">
-        <div class="media-card-heading">
-          <h3>Anime & manga</h3>
-          <a href="https://anilist.co/user/Vireon" target="_blank" rel="noopener noreferrer">AniList ↗</a>
+      <article class="interest-panel media-panel glass-panel">
+        <div class="interest-panel-head">
+          <span class="interest-overline">ANIME / MANGA</span>
+          <a href="https://anilist.co/user/Vireon" target="_blank" rel="noopener noreferrer">ANILIST ↗</a>
         </div>
-        <div class="media-stats">
-          <div><strong><AnimatedNumber :value="context.live.anime ?? 0" immediate /></strong><span>Anime</span></div>
-          <div><strong><AnimatedNumber :value="context.live.animeEpisodes ?? 0" immediate /></strong><span>Episodes</span></div>
-          <div><strong><AnimatedNumber :value="context.live.manga ?? 0" immediate /></strong><span>Manga</span></div>
-          <div><strong><AnimatedNumber :value="context.live.mangaChapters ?? 0" immediate /></strong><span>Chapters</span></div>
+        <div class="media-overview">
+          <div><strong><AnimatedNumber :value="context.live.anime ?? 0" immediate /></strong><span>ANIME</span></div>
+          <div><strong><AnimatedNumber :value="context.live.animeEpisodes ?? 0" immediate /></strong><span>EPISODES</span></div>
+          <div><strong><AnimatedNumber :value="context.live.manga ?? 0" immediate /></strong><span>MANGA</span></div>
+          <div><strong><AnimatedNumber :value="context.live.mangaChapters ?? 0" immediate /></strong><span>CHAPTERS</span></div>
         </div>
-        <div v-if="context.live.animeGenres?.length" :ref="context.setGenreListElement" class="genre-list" :class="{ 'is-visible': context.genreBarsVisible }">
-          <div v-for="(genre, index) in context.live.animeGenres.slice(0, 5)" :key="genre.genre" class="genre-row">
+        <div v-if="context.live.animeGenres?.length" :ref="context.setGenreListElement" class="interest-genres" :class="{ 'is-visible': context.genreBarsVisible }">
+          <div class="interest-genres-head"><span>GENRE ROTATION</span><span>{{ genreTotal.toLocaleString() }} entries</span></div>
+          <div v-for="(genre, index) in context.live.animeGenres.slice(0, 5)" :key="genre.genre" class="interest-genre">
             <span>{{ genre.genre }}</span>
-            <span class="genre-bar"><i :style="{ '--genre-width': context.genreWidth(context.live.animeGenres, genre.count) + '%', transitionDelay: (index * 90) + 'ms' }"></i></span>
+            <span class="interest-genre-track"><i :style="{ '--genre-width': context.genreWidth(context.live.animeGenres, genre.count) + '%', transitionDelay: (index * 80) + 'ms' }"></i></span>
           </div>
         </div>
       </article>
     </div>
 
-    <section v-if="context.hasFavoriteCollection" class="favorites-section" aria-label="Favourite collections">
-      <div class="favorites-heading"><h3>Favourites</h3></div>
+    <section v-if="context.hasFavoriteCollection" class="favorites-section glass-panel" aria-label="Favourite collections">
+      <div class="favorites-heading">
+        <div><span class="interest-label">PERSONAL INDEX</span><h3>Favourites.</h3></div>
+        <span>{{ String(context.favoriteItems.length).padStart(2, "0") }} ITEMS</span>
+      </div>
       <div class="favorites-controls" role="group" aria-label="Favourite category">
         <button
           v-for="category in context.favoriteCategories"
@@ -78,7 +91,7 @@ const context = props.context;
       <Transition name="favorite-switch" mode="out-in">
         <div :key="context.selectedFavoriteCategory" class="anilist-favorite-grid" aria-live="polite">
           <a
-            v-for="item in context.favoriteItems"
+            v-for="(item, index) in context.favoriteItems"
             :key="item.id"
             class="anilist-favorite-card"
             :class="{ 'is-webnovel': context.selectedFavoriteCategory === 'webnovels' }"
@@ -90,10 +103,11 @@ const context = props.context;
             <span class="anilist-favorite-image">
               <img v-if="item.image" :src="item.image" :alt="item.title" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
               <span v-else>{{ item.title.slice(0, 1) }}</span>
+              <span class="favorite-item-index">{{ String(index + 1).padStart(2, "0") }}</span>
             </span>
             <span class="anilist-favorite-title">{{ item.title }}</span>
           </a>
-          <p v-if="!context.favoriteItems.length" class="favorites-empty">No favourites</p>
+          <p v-if="!context.favoriteItems.length" class="favorites-empty">No favourites in this collection.</p>
         </div>
       </Transition>
     </section>

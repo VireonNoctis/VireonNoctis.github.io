@@ -72,14 +72,6 @@ export function usePortfolioPage() {
 
   
   
-  const socials = [
-    { name: "GitHub", logo: "github", handle: "@VireonNoctis", href: "https://github.com/VireonNoctis" },
-    { name: "AniList", logo: "anilist", handle: "Vireon", href: "https://anilist.co/user/Vireon" },
-    { name: "Last.fm", logo: "lastfm", handle: "reasfeetadmirer", href: "https://last.fm/user/reasfeetadmirer" },
-    { name: "Spotify", logo: "spotify", handle: "Vireon", href: "https://open.spotify.com/user/313455ps4aa6ouotajxcn34mwh4a" },
-    { name: "Telegram", logo: "telegram", handle: "@Imperialism12", href: "https://t.me/Imperialism12" },
-    { name: "Discord", logo: "discord", handle: "Find me there", href: "https://discord.com/users/1419744000977403994" }
-  ];
   const projects = [
     {
       name: "Lunar X", index: "02", logo: "lunarx", mark: "", type: "PLATFORM / COMMUNITY",
@@ -273,29 +265,82 @@ export function usePortfolioPage() {
     return formatLanguages.has(name.trim().toLowerCase());
   }
   const lunarCodebaseSnapshot = { files: 54, lines: 49323, repositories: 1 };
+  const lunarCharactersPerLine: Record<string, number> = {
+    Rust: 60,
+    "Next.js": 90,
+    React: 90,
+    Python: 48
+  };
+  const lunarEstimateAreas = computed(() => (codeStats.value?.manualProjectEstimates ?? [])
+    .filter((project) => /lunar\s*x|lunarx/i.test(project.name + " " + project.id))
+    .flatMap((project) => project.areas));
+  const estimateLunarCharacters = (area: { stack: string; lines: number; characters?: number; estimatedCharactersPerLine?: number }) => {
+    if (typeof area.characters === "number" && Number.isFinite(area.characters) && area.characters >= 0) return Math.round(area.characters);
+    const rate = area.estimatedCharactersPerLine ?? lunarCharactersPerLine[area.stack.trim()] ?? 60;
+    return typeof rate === "number" && Number.isFinite(rate) && rate >= 0 ? Math.round(area.lines * rate) : 0;
+  };
+  const lunarEstimatedCharacters = computed(() => lunarEstimateAreas.value.length
+    ? lunarEstimateAreas.value.reduce((sum, area) => sum + estimateLunarCharacters(area), 0)
+    : lunarCodebaseSnapshot.lines * 60);
+  const lunarEstimatedWords = computed(() => Math.round(lunarEstimatedCharacters.value / 6));
   const portfolioTotals = computed(() => ({
     lines: (codeStats.value?.totals.lines ?? 0) + lunarCodebaseSnapshot.lines,
-    characters: codeStats.value?.totals.characters ?? 0,
+    nonblankLines: codeStats.value?.totals.nonblankLines ?? 0,
+    blankLines: Math.max(0, (codeStats.value?.totals.lines ?? 0) - (codeStats.value?.totals.nonblankLines ?? 0)),
+    failedRepositories: codeStats.value?.totals.failedRepositories ?? 0,
+    characters: (codeStats.value?.totals.characters ?? 0) + lunarEstimatedCharacters.value,
     files: (codeStats.value?.totals.files ?? 0) + lunarCodebaseSnapshot.files,
-    words: codeStats.value?.totals.words ?? 0,
+    words: (codeStats.value?.totals.words ?? 0) + lunarEstimatedWords.value,
     repositories: (codeStats.value?.totals.repositories ?? 0) + lunarCodebaseSnapshot.repositories,
     ownedRepositories: (codeStats.value?.totals.ownedRepositories ?? 0) + lunarCodebaseSnapshot.repositories,
     contributorRepositories: codeStats.value?.totals.contributorRepositories ?? 0,
     stars: codeStats.value?.totals.stars ?? 0,
-    forks: codeStats.value?.totals.forks ?? 0
+    forks: codeStats.value?.totals.forks ?? 0,
+    lunarXEstimatedCharacters: lunarEstimatedCharacters.value,
+    lunarXEstimatedWords: lunarEstimatedWords.value
   }));
-  const languageCards = computed(() => (codeStats.value?.languages ?? [])
-    .filter((language) => !isFormatLanguage(language.language) && language.lines > 0)
-    .map((language) => ({
-      name: language.language,
-      logo: technologyLogo(language.language),
-      color: languageAccent(language.language),
-      lines: language.lines,
-      files: language.files,
-      characters: language.characters,
-      words: language.words
-    }))
-    .sort((left, right) => right.lines - left.lines));
+  const languageCards = computed(() => {
+    const combined = new Map<string, {
+      name: string; logo: string; color: string; lines: number; files: number;
+      nonblankLines?: number; characters: number; words: number; estimated?: boolean;
+    }>();
+    for (const language of codeStats.value?.languages ?? []) {
+      if (isFormatLanguage(language.language) || language.lines <= 0) continue;
+      combined.set(language.language, {
+        name: language.language,
+        logo: technologyLogo(language.language),
+        color: languageAccent(language.language),
+        lines: language.lines,
+        files: language.files,
+        nonblankLines: language.nonblankLines,
+        characters: language.characters,
+        words: language.words
+      });
+    }
+    for (const area of lunarEstimateAreas.value) {
+      if (isFormatLanguage(area.stack) || area.lines <= 0) continue;
+      const existing = combined.get(area.stack);
+      const characters = estimateLunarCharacters(area);
+      if (existing) {
+        existing.lines += area.lines;
+        existing.characters += characters;
+        existing.words += Math.round(characters / 6);
+        existing.estimated = true;
+      } else {
+        combined.set(area.stack, {
+          name: area.stack,
+          logo: technologyLogo(area.stack),
+          color: languageAccent(area.stack),
+          lines: area.lines,
+          files: 0,
+          characters,
+          words: Math.round(characters / 6),
+          estimated: true
+        });
+      }
+    }
+    return [...combined.values()].sort((left, right) => right.lines - left.lines);
+  });
   const frameworkCards = computed(() => {
     const byFramework = new Map<string, Set<string>>();
     for (const repository of codeStats.value?.repositories ?? []) {
@@ -311,6 +356,7 @@ export function usePortfolioPage() {
       .map(([name, repositories]) => ({
         name,
         logo: technologyLogo(name),
+        color: languageAccent(name),
         repositories: repositories.size
       }))
       .sort((left, right) => right.repositories - left.repositories || left.name.localeCompare(right.name));
@@ -394,7 +440,7 @@ export function usePortfolioPage() {
   }
   return {
     portfolioTotals, languageCards, frameworkCards, codeStatsStatus, codeStatsGeneratedAt,
-    githubStatus, githubActivity, githubRepositories, live, spotify, socials, projects,
+    githubStatus, githubActivity, githubRepositories, live, spotify, projects,
     selectedFavoriteCategory, favoriteCategories, favoriteItems,
     hasFavoriteCollection, genreListElement, genreBarsVisible, year,
     listeningTrack, listeningArtist, listeningAlbum, listeningStatus, listeningArtwork,

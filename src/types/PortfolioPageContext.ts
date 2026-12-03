@@ -6,16 +6,22 @@ export interface TechnologyLanguage {
   files: number;
   characters: number;
   words: number;
+  nonblankLines?: number;
+  estimated?: boolean;
 }
 
 export interface TechnologyFramework {
   name: string;
   logo: string;
+  color: string;
   repositories: number;
 }
 
 export interface PortfolioTotals {
   lines: number;
+  nonblankLines: number;
+  blankLines: number;
+  failedRepositories: number;
   characters: number;
   files: number;
   words: number;
@@ -24,6 +30,8 @@ export interface PortfolioTotals {
   contributorRepositories: number;
   stars: number;
   forks: number;
+  lunarXEstimatedCharacters: number;
+  lunarXEstimatedWords: number;
 }
 
 export interface GitHubRepositoryCard {
@@ -57,7 +65,6 @@ export interface PortfolioPageContext {
   githubRepositories: GitHubRepositoryCard[];
   favoriteCategories: any[];
   favoriteItems: any[];
-  socials: any[];
   live: {
     animeGenres?: any[];
     [key: string]: any;
