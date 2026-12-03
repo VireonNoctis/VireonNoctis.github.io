@@ -609,7 +609,7 @@ body::before, body::after { display: none !important; background: none !importan
 html,body,#app,#main-content { width:100%; min-width:320px; max-width:100%; background:#000!important; color:#fff; }
 body::before,body::after { display:none!important; }
 #main-content { overflow-x:clip; }
-.cosmic-story { min-height:500svh; background:#000; color:#fff; }
+.cosmic-story { min-height:400svh; background:#000; color:#fff; }
 .cosmic-stage { background:#000; }
 .cosmic-vignette { background:none; }
 .cosmic-opening,.cosmic-chapter { min-height:100svh; height:100svh; scroll-snap-align:start; scroll-snap-stop:always; }
