@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PortfolioPageContext } from "../../types/PortfolioPageContext";
-import ScriptedEvidenceDemo from "./ScriptedEvidenceDemo.vue";
+import PortfolioAssistant from "./PortfolioAssistant.vue";
 
 const props = defineProps<{ context: PortfolioPageContext }>();
 const context = props.context;

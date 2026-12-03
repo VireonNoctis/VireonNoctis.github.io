@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="architecture-title architecture-desc">
   <title id="architecture-title">Vireon portfolio architecture</title>
-  <desc id="architecture-desc">Runtime data moves from GitHub and connected media sources into the Vue application, which presents the WebGL particle story and portfolio sections. Source files move through Vite and an inlining step into GitHub Pages.</desc>
+  <desc id="architecture-desc">GitHub and connected media data flow into the Vue application, which presents an abstract WebGL2 particle story, question-led portfolio assistant and interests. Source files move through Vite and an inlining step into a Pages deployment artifact.</desc>
   <defs>
     <pattern id="grid-dots" width="22" height="22" patternUnits="userSpaceOnUse">
       <circle cx="1" cy="1" r="0.8" fill="#F4EFE6" opacity=".14"/>
@@ -41,13 +41,13 @@
   <text x="564" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">EXPERIENCE</text>
   <text x="564" y="177" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Particle story</text>
   <text x="564" y="194" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Raw WebGL2 · 150k grains</text>
-  <text x="564" y="210" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Projects · technology · interests</text>
+  <text x="564" y="210" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Assistant · stack · interests</text>
 
   <rect x="866" y="126" width="252" height="100" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
-  <text x="882" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">OPEN SOURCE</text>
-  <text x="882" y="177" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Unified metrics</text>
-  <text x="882" y="194" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Repository scans + LunarX</text>
-  <text x="882" y="210" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Scripts stay local to the demo</text>
+  <text x="882" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">PORTFOLIO DATA</text>
+  <text x="882" y="177" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Assistant context</text>
+  <text x="882" y="194" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">GitHub scan + LunarX</text>
+  <text x="882" y="210" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Totals, stack and contacts</text>
 
   <path d="M220 418H280" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
   <path d="M448 418H508" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
@@ -66,13 +66,13 @@
 
   <rect x="508" y="374" width="198" height="88" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
   <text x="524" y="398" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">OUTPUT</text>
-  <text x="524" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Inline pages</text>
+  <text x="524" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Inline bundles</text>
   <text x="524" y="444" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">inline-pages.mjs</text>
 
   <rect x="766" y="374" width="180" height="88" rx="6" fill="#1A1716" stroke="#FFC08A" stroke-width="1.3"/>
   <text x="782" y="398" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">HOSTING</text>
   <text x="782" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">GitHub Pages</text>
-  <text x="782" y="444" fill="#C5C0BA" font-family="ui-monospace,monospace" font-size="9">Root index.html</text>
+  <text x="782" y="444" fill="#C5C0BA" font-family="ui-monospace,monospace" font-size="9">Pages artifact</text>
 
   <rect x="1006" y="374" width="112" height="88" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
   <text x="1022" y="398" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">VISIT</text>
@@ -80,5 +80,5 @@
   <text x="1022" y="444" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Static page</text>
 
   <text x="36" y="544" fill="#777B84" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.1">VIREON / SYSTEM MAP / 2026.12</text>
-  <text x="1164" y="544" fill="#777B84" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.1" text-anchor="end">01 — 01</text>
+  <text x="1164" y="544" fill="#777B84" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.1" text-anchor="end">WEBGL2 · ASSISTANT · PAGES</text>
 </svg>

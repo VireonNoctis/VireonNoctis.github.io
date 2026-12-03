@@ -1,17 +1,21 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
 import AnimatedNumber from "../AnimatedNumber.vue";
 import type { PortfolioPageContext } from "../../types/PortfolioPageContext";
 
 const props = defineProps<{ context: PortfolioPageContext }>();
 const context = props.context;
 const genreTotal = computed(() => (context.live.animeGenres ?? []).reduce((total: number, item: any) => total + item.count, 0));
+const visibleFavoriteCount = ref(5);
+const visibleFavoriteItems = computed(() => context.favoriteItems.slice(0, visibleFavoriteCount.value));
+watch(() => context.selectedFavoriteCategory, () => { visibleFavoriteCount.value = 5; });
+watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5; });
 </script>
 
 <template>
   <section class="archive-section redesign-section section-shell section-space" id="interests" aria-labelledby="interests-title" v-reveal>
     <div class="section-intro interests-intro">
-      <span class="section-index">03 / INTERESTS</span>
+      <span class="section-index">INTERESTS</span>
       <h2 id="interests-title">The things<br /><em>that stay.</em></h2>
       <p>Stories, sound and the worlds worth returning to.</p>
     </div>
@@ -74,7 +78,7 @@ const genreTotal = computed(() => (context.live.animeGenres ?? []).reduce((total
     <section v-if="context.hasFavoriteCollection" class="favorites-section glass-panel" aria-label="Favourite collections">
       <div class="favorites-heading">
         <div><span class="interest-label">PERSONAL INDEX</span><h3>Favourites.</h3></div>
-        <span>{{ String(context.favoriteItems.length).padStart(2, "0") }} ITEMS</span>
+        <span>{{ context.favoriteItems.length }} ITEMS</span>
       </div>
       <div class="favorites-controls" role="group" aria-label="Favourite category">
         <button
@@ -91,7 +95,7 @@ const genreTotal = computed(() => (context.live.animeGenres ?? []).reduce((total
       <Transition name="favorite-switch" mode="out-in">
         <div :key="context.selectedFavoriteCategory" class="anilist-favorite-grid" aria-live="polite">
           <a
-            v-for="(item, index) in context.favoriteItems"
+            v-for="item in visibleFavoriteItems"
             :key="item.id"
             class="anilist-favorite-card"
             :class="{ 'is-webnovel': context.selectedFavoriteCategory === 'webnovels' }"
@@ -103,13 +107,15 @@ const genreTotal = computed(() => (context.live.animeGenres ?? []).reduce((total
             <span class="anilist-favorite-image">
               <img v-if="item.image" :src="item.image" :alt="item.title" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
               <span v-else>{{ item.title.slice(0, 1) }}</span>
-              <span class="favorite-item-index">{{ String(index + 1).padStart(2, "0") }}</span>
             </span>
             <span class="anilist-favorite-title">{{ item.title }}</span>
           </a>
           <p v-if="!context.favoriteItems.length" class="favorites-empty">No favourites in this collection.</p>
         </div>
       </Transition>
+      <button v-if="visibleFavoriteItems.length < context.favoriteItems.length" type="button" class="favorites-more" @click="visibleFavoriteCount += 5">
+        Show 5 more <span aria-hidden="true">＋</span>
+      </button>
     </section>
   </section>
 </template>

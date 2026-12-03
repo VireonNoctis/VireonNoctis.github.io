@@ -6,19 +6,19 @@ A motion-led portfolio for software systems, product work and personal interests
 
 ## Experience
 
-- **From dust** — scroll-driven planetary formation rendered with raw WebGL2
-- **Selected work** — expandable project studies and a scripted, source-linked chat demo
-- **Technology** — language, framework and rendering-stack metrics
+- **Built to connect** — an abstract, scroll-driven system-formation story rendered with raw WebGL2
+- **Assistant** — question-led answers for the portfolio, language stack, project metrics and contact
+- **Stack detail** — language, framework and rendering metrics inside the assistant
 - **Interests** — live listening data, AniList collections and favourites
-- **Open source** — one combined GitHub and LunarX project-footprint view
+- **Project footprint** — combined GitHub and LunarX totals inside the assistant
 
 ## Architecture
 
 ![Vireon portfolio architecture](docs/architecture.svg)
 
-The application is a Vue 3 + TypeScript + Vite single-page app. Composables load the GitHub code snapshot and connected media data; typed page context feeds the presentation components. The planetary story uses a dedicated WebGL2 point renderer rather than a scene-graph library. The chat demo is scripted locally and makes no network requests.
+The application is a Vue 3 + TypeScript + Vite single-page app. Composables load the GitHub code snapshot and connected media data; typed page context feeds the presentation components. The opening story uses a dedicated WebGL2 point renderer to transform particles from an idea into an abstract system. The portfolio assistant surfaces portfolio context and connected project totals.
 
-The publication path builds the Vue app with Vite, inlines its CSS and JavaScript with \`scripts/inline-pages.mjs\`, and publishes the generated root \`index.html\` through GitHub Pages.
+The publication path builds the Vue app with Vite, inlines its CSS and JavaScript with `scripts/inline-pages.mjs`, and deploys the `dist/` artifact through GitHub Pages. Generated HTML is never committed back into the source branch.
 
 ## Open-source metric basis
 
@@ -59,9 +59,9 @@ npm run typecheck
 npm run build
 \`\`\`
 
-The Vite source entry is \`src/index.html\`. Edit \`src/\` and \`public/\`; root \`index.html\` and copied \`brands/\` are generated publication output.
+The Vite source entry is `src/index.html`. Edit `src/` and `public/`; built HTML and bundled assets live in `dist/` and are uploaded as a Pages artifact.
 
-The Pages workflow is deployment-only: it builds, inlines and publishes the site. Type-checking remains available as the manual \`npm run typecheck\` command.
+The Pages workflow builds and uploads the deployment artifact without writing generated HTML or assets back to `main`. Type-checking remains available as the manual `npm run typecheck` command.
 
 ## Spotify utilities
 

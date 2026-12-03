@@ -6,13 +6,13 @@ const canvas = ref<HTMLCanvasElement | null>(null);
 const webglEnabled = ref(false);
 const introReady = ref(false);
 const activeChapter = ref(0);
-const timeReadout = ref("4,600 million years ago");
+const stageReadout = ref("SIGNAL");
 
 const chapters = [
-  { id: "opening", label: "From dust" },
-  { id: "chapter-cloud", label: "A cloud" },
-  { id: "chapter-disc", label: "A disc" },
-  { id: "chapter-worlds", label: "Worlds" }
+  { id: "opening", label: "An idea" },
+  { id: "chapter-cloud", label: "Signals" },
+  { id: "chapter-disc", label: "Structure" },
+  { id: "chapter-worlds", label: "Systems" }
 ];
 
 const vertexShader = [
@@ -46,21 +46,16 @@ const vertexShader = [
   "vec2 rotate2(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}",
   "vec3 titleColor(){return mix(vec3(1.0,.95,.84),vec3(1.0,.43,.16),aSeed.y*.72);}",
   "vec3 cloudColor(){",
-  "  vec3 c=mix(vec3(.53,.36,.91),vec3(1.0,.39,.69),aSeed.y);",
-  "  return aSeed.z<.055?vec3(.28,.78,.76):c;",
+  "  vec3 c=mix(vec3(.56,.59,.63),vec3(1.0,.69,.43),aSeed.y*.72);",
+  "  return aSeed.z<.055?vec3(.91,.91,.87):c;",
   "}",
   "vec3 discColor(vec3 p){",
-  "  float r=length(p.xy);",
-  "  vec3 c=mix(vec3(1.0,.92,.72),vec3(1.0,.39,.16),smoothstep(.12,.95,r));",
-  "  c=mix(c,vec3(.42,.27,.25),smoothstep(1.0,1.72,r));",
-  "  return mix(c,vec3(.24,.36,.48),smoothstep(1.72,2.25,r));",
+  "  float grid=step(.94,fract(abs(p.x)*4.0))*.22+step(.94,fract(abs(p.y)*4.0))*.22;",
+  "  return mix(vec3(.39,.43,.48),vec3(1.0,.68,.4),clamp(grid+aSeed.y*.32,0.0,1.0));",
   "}",
   "vec3 planetColor(vec3 p){",
-  "  float r=length(p.xy);",
-  "  if(r>1.15){float band=sin(r*86.0+aSeed.y*5.0)*.5+.5;return mix(vec3(.43,.64,.76),vec3(.87,.94,.92),band*.48+.28);}",
-  "  vec3 n=normalize(p);",
-  "  float band=sin(asin(clamp(n.y,-1.0,1.0))*21.0+aSeed.z*2.0)*.5+.5;",
-  "  return mix(vec3(.56,.39,.25),vec3(.91,.76,.53),band*.54+.2);",
+  "  float edge=smoothstep(.72,.99,max(max(abs(p.x),abs(p.y)),abs(p.z)));",
+  "  return mix(vec3(.62,.67,.71),vec3(1.0,.75,.49),clamp(edge*.38+aSeed.y*.34,0.0,1.0));",
   "}",
   "void main(){",
   "  float section=min(floor(min(uProgress,2.9999)),2.0);",
@@ -86,8 +81,8 @@ const vertexShader = [
   "  float discWeight=1.0-smoothstep(.0,.85,abs(uProgress-2.0));",
   "  float radial=max(length(pos.xy),.2);",
   "  pos.xy=rotate2(pos.xy,uTime*.12*pow(radial,-1.5)*discWeight*uMotion);",
-  "  float planetWeight=smoothstep(1.75,2.35,uProgress);",
-  "  pos=rotateY(pos,uTime*.12*planetWeight*uMotion);",
+  "  float systemWeight=smoothstep(1.75,2.35,uProgress);",
+  "  pos=rotateY(pos,uTime*.12*systemWeight*uMotion);",
   "  float other=smoothstep(.04,.3,uProgress);",
   "  float wide=step(1.0,uAspect);",
   "  float narrowScale=min(1.0,uAspect*.62);",
@@ -106,18 +101,14 @@ const vertexShader = [
   "  float reach=exp(-16.0*dot(delta,delta));",
   "  ndc+=normalize(delta+vec2(.00001))*reach*.17;",
   "  float solid=smoothstep(2.55,3.0,uProgress);",
-  "  float sphere=1.0-step(1.12,length(aPlanet));",
-  "  float facing=dot(normalize(pos),vec3(0.0,0.0,1.0));",
-  "  float lambert=max(0.0,dot(normalize(pos),normalize(vec3(-.6,.8,1.0))));",
-  "  vec3 lit=toColor*(.24+.92*pow(lambert,1.3));",
-  "  toColor=mix(toColor,lit,solid*sphere);",
-  "  float alpha=mix(1.0,smoothstep(-.12,.18,facing),solid*sphere);",
-  "  float ringBehind=(1.0-sphere)*solid*step(.0,-pos.z)*step(1.1,length(pos.xy));",
-  "  alpha*=1.0-ringBehind*.82;",
+  "  float light=max(0.0,dot(normalize(pos+vec3(.001)),normalize(vec3(-.55,.8,1.0))));",
+  "  vec3 lit=toColor*(.56+.58*pow(light,1.25));",
+  "  toColor=mix(toColor,lit,solid);",
+  "  float alpha=1.0;",
   "  vec3 color=mix(fromColor,toColor,grainT);",
   "  color=mix(color,titleColor(),titleWeight*(1.0-arrival));",
   "  alpha*=mix(1.0,arrival,titleWeight);",
-  "  float dprSize=focalSize*uDpr*(1.0+reach*.22)*mix(1.0,2.0,solid*sphere);",
+  "  float dprSize=focalSize*uDpr*(1.0+reach*.22)*mix(1.0,1.45,solid);",
   "  gl_PointSize=clamp(dprSize,1.0,9.0);",
   "  gl_Position=vec4(ndc,clamp((distance-2.0)/8.0,-.8,.8),1.0);",
   "  vColor=color;",
@@ -225,7 +216,7 @@ function sampleTitle(count: number, aspect: number) {
   const result = new Float32Array(count * 3);
   if (!context) return result;
 
-  const lines = portrait ? ["FROM", "DUST"] : ["FROM DUST"];
+  const lines = ["BUILT TO", "CONNECT"];
   let size = portrait ? 420 : 208;
   context.textAlign = "center";
   context.textBaseline = "middle";
@@ -294,7 +285,7 @@ function generateGeometry(count: number, aspect: number) {
       Math.cos(t * Math.PI * 2.0) * .16
     ];
   });
-  const starStart = Math.floor(count * .98);
+  const gridWidth = Math.ceil(Math.sqrt(count));
 
   for (let index = 0; index < count; index += 1) {
     const offset = index * 3;
@@ -304,95 +295,51 @@ function generateGeometry(count: number, aspect: number) {
     seeds[seedOffset + 2] = random();
     seeds[seedOffset + 3] = random();
 
-    if (index >= starStart) {
-      const z = random() * 2 - 1;
-      const angle = random() * Math.PI * 2;
-      const radius = 4.8 + random() * 1.4;
-      const planar = Math.sqrt(1 - z * z);
-      const star = [radius * planar * Math.cos(angle), radius * z, radius * planar * Math.sin(angle)];
-      for (const shape of [cloud, disc, planet]) {
-        shape[offset] = star[0];
-        shape[offset + 1] = star[1];
-        shape[offset + 2] = star[2];
-      }
-      title[offset] = star[0];
-      title[offset + 1] = star[1];
-      title[offset + 2] = star[2];
-      continue;
-    }
-
-    if (random() < .88) {
-      const center = clumps[Math.floor(random() * clumps.length)];
-      const spread = .12 + random() * .12;
-      let x = center[0] + gaussian(random) * spread;
-      let y = center[1] + gaussian(random) * spread * .78;
-      let z = center[2] + gaussian(random) * spread * .92;
-      cloud[offset] = x;
-      cloud[offset + 1] = y;
-      cloud[offset + 2] = z;
+    const center = clumps[Math.floor(random() * clumps.length)];
+    const spread = .12 + random() * .12;
+    if (random() < .9) {
+      cloud[offset] = center[0] + gaussian(random) * spread;
+      cloud[offset + 1] = center[1] + gaussian(random) * spread * .78;
+      cloud[offset + 2] = center[2] + gaussian(random) * spread * .92;
     } else {
       cloud[offset] = (random() - .5) * 3.6;
       cloud[offset + 1] = (random() - .5) * 2.0;
       cloud[offset + 2] = (random() - .5) * 1.4;
     }
-    const field = (x: number, y: number, z: number, octave: number) => [
-      Math.sin(y * octave + z * 1.4) * .075,
-      Math.sin(z * octave - x * 1.2) * .07,
-      Math.cos(x * octave + y * .8) * .06
-    ];
-    let cloudX = cloud[offset];
-    let cloudY = cloud[offset + 1];
-    let cloudZ = cloud[offset + 2];
-    for (const octave of [1.0, 2.0]) {
-      const flow = field(cloudX, cloudY, cloudZ, octave);
-      cloudX += flow[0];
-      cloudY += flow[1];
-      cloudZ += flow[2];
-    }
-    cloud[offset] = cloudX;
-    cloud[offset + 1] = cloudY;
-    cloud[offset + 2] = cloudZ;
 
-    const core = random() < .13;
-    if (core) {
-      disc[offset] = gaussian(random) * .1;
-      disc[offset + 1] = gaussian(random) * .1;
-      disc[offset + 2] = gaussian(random) * .09;
-    } else {
-      let radius = .16;
-      let angle = random() * Math.PI * 2;
-      for (let attempt = 0; attempt < 18; attempt += 1) {
-        const unit = random();
-        radius = .16 + 2.1 * Math.pow(unit, .62);
-        angle = random() * Math.PI * 2;
-        const probability = .3 + .7 * (.5 + .5 * Math.cos(2 * (angle - 3.1 * Math.log(radius + .3))));
-        if (random() < probability) break;
-      }
-      const thickness = .018 + radius * .035;
-      disc[offset] = Math.cos(angle) * radius;
-      disc[offset + 1] = Math.sin(angle) * radius;
-      disc[offset + 2] = gaussian(random) * thickness;
-    }
+    const gridX = (index % gridWidth) / Math.max(1, gridWidth - 1) - .5;
+    const gridY = Math.floor(index / gridWidth) / Math.max(1, gridWidth - 1) - .5;
+    disc[offset] = gridX * 2.65;
+    disc[offset + 1] = gridY * 2.0;
+    disc[offset + 2] = Math.sin(gridX * 12.0) * .035 + Math.cos(gridY * 10.0) * .035 + gaussian(random) * .008;
 
-    if (random() < .56) {
-      const y = random() * 2 - 1;
-      const angle = random() * Math.PI * 2;
-      const radius = .92 * Math.sqrt(1 - y * y);
-      planet[offset] = Math.cos(angle) * radius;
-      planet[offset + 1] = y * .92;
-      planet[offset + 2] = Math.sin(angle) * radius;
+    const face = Math.floor(random() * 6);
+    const u = (random() - .5) * 2;
+    const v = (random() - .5) * 2;
+    if (face === 0) {
+      planet[offset] = 1;
+      planet[offset + 1] = u;
+      planet[offset + 2] = v;
+    } else if (face === 1) {
+      planet[offset] = -1;
+      planet[offset + 1] = u;
+      planet[offset + 2] = v;
+    } else if (face === 2) {
+      planet[offset] = u;
+      planet[offset + 1] = 1;
+      planet[offset + 2] = v;
+    } else if (face === 3) {
+      planet[offset] = u;
+      planet[offset + 1] = -1;
+      planet[offset + 2] = v;
+    } else if (face === 4) {
+      planet[offset] = u;
+      planet[offset + 1] = v;
+      planet[offset + 2] = 1;
     } else {
-      let angle = random() * Math.PI * 2;
-      for (let attempt = 0; attempt < 18; attempt += 1) {
-        angle = random() * Math.PI * 2;
-        const gapOne = Math.abs(Math.atan2(Math.sin(angle - .72), Math.cos(angle - .72)));
-        const gapTwo = Math.abs(Math.atan2(Math.sin(angle - 2.55), Math.cos(angle - 2.55)));
-        if (gapOne > .17 && gapTwo > .14) break;
-      }
-      const radius = 1.26 + random() * .92;
-      planet[offset] = Math.cos(angle) * radius;
-      planet[offset + 1] = Math.sin(angle) * radius;
-      planet[offset + 2] = gaussian(random) * .018;
+      planet[offset] = u;
+      planet[offset + 1] = v;
+      planet[offset + 2] = -1;
     }
   }
 
@@ -481,9 +428,9 @@ function updateScrollProgress() {
   const range = Math.max(1, bounds.height - window.innerHeight);
   const raw = Math.max(0, Math.min(3, (-bounds.top / range) * 3));
   targetProgress = reduced ? Math.round(raw) : raw;
-  const years = raw < 1 ? 4600 - raw : raw < 2 ? 4599 - (raw - 1) * 59 : 4540;
-  const nextReadout = Math.round(years).toLocaleString("en-US") + " million years ago";
-  if (timeReadout.value !== nextReadout) timeReadout.value = nextReadout;
+  const stages = ["SIGNAL", "STRUCTURE", "SYSTEM"];
+  const nextReadout = stages[Math.min(2, Math.floor(raw))] ?? "SIGNAL";
+  if (stageReadout.value !== nextReadout) stageReadout.value = nextReadout;
   if (reduced) {
     progress = targetProgress;
     introProgress = 1;
@@ -580,7 +527,7 @@ function initialize() {
   }
 
   context.useProgram(program);
-  context.clearColor(.016, .02, .039, 1);
+  context.clearColor(5 / 255, 5 / 255, 5 / 255, 1);
   context.disable(context.DEPTH_TEST);
   context.enable(context.BLEND);
   context.blendFunc(context.ONE, context.ONE);
@@ -678,64 +625,58 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="root" id="top" class="cosmic-story" aria-label="From dust: how planets are made">
+  <section ref="root" id="top" class="cosmic-story" aria-label="How ideas become working systems">
     <div class="cosmic-stage" :class="{ 'is-ready': introReady }">
       <canvas ref="canvas" class="particle-canvas" aria-hidden="true"></canvas>
       <div class="cosmic-vignette"></div>
       <div class="cosmic-nav">
-        <span>Hall of Planetary Science <i>/</i> Gallery 04</span>
+        <span>VIREON <i>/</i> SOFTWARE &amp; SYSTEMS</span>
         <a href="#work">Explore the work <span aria-hidden="true">↗</span></a>
       </div>
       <nav class="cosmic-rail" aria-label="Story chapters">
-        <a
-          v-for="(chapter, index) in chapters"
-          :key="chapter.id"
-          :href="'#' + chapter.id"
-          class="cosmic-rail-link"
+        <a v-for="(chapter, index) in chapters" :key="chapter.id" :href="'#' + chapter.id" class="cosmic-rail-link"
           :class="{ 'is-active': activeChapter === index }"
           :aria-current="activeChapter === index ? 'location' : undefined"
-          :aria-label="chapter.label"
-        >
+          :aria-label="chapter.label">
           <span class="cosmic-rail-line"></span>
           <span class="cosmic-rail-label">{{ chapter.label }}</span>
         </a>
       </nav>
-      <span class="cosmic-readout" :class="{ 'is-visible': activeChapter > 0 }">{{ timeReadout }}</span>
+      <span class="cosmic-readout" :class="{ 'is-visible': activeChapter > 0 }">{{ stageReadout }}</span>
     </div>
 
     <div class="cosmic-scroll">
       <section id="opening" class="cosmic-opening story-screen" data-chapter="0" aria-labelledby="cosmic-title">
         <div class="cosmic-opening-copy">
-          <h1 id="cosmic-title" :class="webglEnabled ? 'visually-hidden' : 'cosmic-fallback-title'">From dust</h1>
-          <p>How planets are made, told with 150,000 grains. A new permanent gallery, open from 14 February.</p>
-          <a class="cosmic-start" href="#chapter-cloud">Begin 4.6 billion years ago <span aria-hidden="true">↘</span></a>
-          <span class="cosmic-scroll-hint">or just scroll</span>
+          <h1 id="cosmic-title" :class="webglEnabled ? 'visually-hidden' : 'cosmic-fallback-title'">Built to connect</h1>
+          <p>From an early signal to a complete experience, 150,000 particles trace how ideas become working systems.</p>
+          <a class="cosmic-start" href="#chapter-cloud">Explore the process <span aria-hidden="true">↘</span></a>
+          <span class="cosmic-scroll-hint">or keep scrolling</span>
         </div>
-        <span class="cosmic-index">01 / 04</span>
       </section>
 
       <section id="chapter-cloud" class="cosmic-chapter story-screen" data-chapter="1" aria-labelledby="cloud-title">
         <div class="cosmic-chapter-copy">
-          <span class="cosmic-eyebrow">01 — ORIGIN</span>
-          <h2 id="cloud-title">First, a cloud.</h2>
-          <p>Long before a world had a surface, there was only a wide, cold cloud of gas and dust. Gravity gathered the smallest grains into denser knots, and turbulence drew them into filaments.</p>
+          <span class="cosmic-eyebrow">SIGNALS</span>
+          <h2 id="cloud-title">Start with a question.</h2>
+          <p>Every useful system begins with a real need. Ideas, constraints and feedback arrive from different directions before the shape of the problem becomes clear.</p>
         </div>
       </section>
 
       <section id="chapter-disc" class="cosmic-chapter story-screen" data-chapter="2" aria-labelledby="disc-title">
         <div class="cosmic-chapter-copy">
-          <span class="cosmic-eyebrow">02 — ACCRETION</span>
-          <h2 id="disc-title">Then a disc.</h2>
-          <p>As the cloud collapsed, rotation flattened it. Material spiralled inward, collisions changed the grains, and a bright young star took shape at the centre.</p>
+          <span class="cosmic-eyebrow">STRUCTURE</span>
+          <h2 id="disc-title">Give it a shape.</h2>
+          <p>Architecture connects the parts: data models, services, interfaces and the tools that carry information between them. The right structure makes complexity easier to understand.</p>
         </div>
       </section>
 
       <section id="chapter-worlds" class="cosmic-chapter story-screen" data-chapter="3" aria-labelledby="worlds-title">
         <div class="cosmic-chapter-copy">
-          <span class="cosmic-eyebrow">03 — FORMATION</span>
-          <h2 id="worlds-title">Then worlds.</h2>
-          <p>Dust became pebbles, pebbles became planetesimals, and repeated collisions built planets. A ring of leftover material still traces the path from which worlds emerged.</p>
-          <a class="cosmic-end-link" href="#work">Book a visit <span aria-hidden="true">↗</span></a>
+          <span class="cosmic-eyebrow">SYSTEMS</span>
+          <h2 id="worlds-title">Make it feel whole.</h2>
+          <p>Engineering becomes a product when the details work together. Reliability, performance, accessibility and interaction all contribute to one coherent experience.</p>
+          <a class="cosmic-end-link" href="#work">Explore the work <span aria-hidden="true">↗</span></a>
         </div>
       </section>
     </div>
