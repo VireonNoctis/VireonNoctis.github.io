@@ -683,7 +683,7 @@ onBeforeUnmount(() => {
       <canvas ref="canvas" class="particle-canvas" aria-hidden="true"></canvas>
       <div class="cosmic-vignette"></div>
       <div class="cosmic-nav">
-        <span>Vireon Noctis <i>/</i> Gallery 04</span>
+        <span>Hall of Planetary Science <i>/</i> Gallery 04</span>
         <a href="#work">Explore the work <span aria-hidden="true">↗</span></a>
       </div>
       <nav class="cosmic-rail" aria-label="Story chapters">
@@ -735,7 +735,7 @@ onBeforeUnmount(() => {
           <span class="cosmic-eyebrow">03 — FORMATION</span>
           <h2 id="worlds-title">Then worlds.</h2>
           <p>Dust became pebbles, pebbles became planetesimals, and repeated collisions built planets. A ring of leftover material still traces the path from which worlds emerged.</p>
-          <a class="cosmic-end-link" href="#work">Explore what takes shape <span aria-hidden="true">↗</span></a>
+          <a class="cosmic-end-link" href="#work">Book a visit <span aria-hidden="true">↗</span></a>
         </div>
       </section>
     </div>

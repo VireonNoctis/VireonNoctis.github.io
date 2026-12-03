@@ -14,7 +14,7 @@ const maxLines = computed(() => Math.max(1, context.languageCards[0]?.lines ?? 1
     <div class="section-intro">
       <span class="section-index">02 / TECHNOLOGY</span>
       <h2 id="technology-title">Built with<br /><em>intent.</em></h2>
-      <p>Languages and frameworks, measured across the tracked codebase.</p>
+      <p>Programming languages, frameworks and rendering stacks.</p>
     </div>
 
     <div v-if="context.languageCards.length" class="technology-grid">
@@ -33,22 +33,23 @@ const maxLines = computed(() => Math.max(1, context.languageCards[0]?.lines ?? 1
             <img v-if="language.logo" :src="'/brands/tech-' + language.logo + '.svg'" alt="" width="34" height="34" loading="lazy" />
             <span v-else aria-hidden="true">{{ language.name.slice(0, 2).toUpperCase() }}</span>
           </span>
-          <span class="technology-card-files">{{ language.files ? language.files.toLocaleString() + " SCANNED FILES" : language.estimated ? "LUNAR X ESTIMATE" : "FILES UNAVAILABLE" }}</span>
+          <span class="technology-card-files">{{ language.scanned ? language.files.toLocaleString() + " SCANNED FILES" : "LUNAR X ONLY" }}</span>
         </span>
         <span class="technology-card-name">{{ language.name }}</span>
-        <span class="technology-card-stat"><strong><AnimatedNumber :value="language.lines" immediate /></strong><small>LINES</small></span>
+        <span class="technology-card-stat"><strong><AnimatedNumber :value="language.lines" immediate /></strong><small>{{ language.estimated ? "LINES · SCAN + LUNAR X" : "SCANNED LINES" }}</small></span>
         <span class="technology-card-bar" aria-hidden="true"><i :style="{ width: Math.max(2, language.lines / maxLines * 100) + '%' }"></i></span>
         <span v-if="selectedLanguage === language.name" class="technology-card-detail">
-          <span><b><AnimatedNumber :value="language.characters" immediate /></b> {{ language.estimated ? "CHARACTERS*" : "CHARACTERS" }}</span>
-          <span><b><AnimatedNumber :value="language.words" immediate /></b> {{ language.estimated ? "WORDS*" : "WORDS" }}</span>
-          <span><b>{{ language.nonblankLines?.toLocaleString?.() ?? "—" }}</b> SCANNED NONBLANK</span>
+          <span><b>{{ language.scanned ? language.files.toLocaleString() : "—" }}</b> SCANNED FILES</span>
+          <span><b>{{ language.scanned ? language.characters.toLocaleString() : "—" }}</b> GITHUB CHARACTERS</span>
+          <span><b>{{ language.scanned ? language.words.toLocaleString() : "—" }}</b> GITHUB WORDS</span>
+          <span><b>{{ language.scanned ? language.nonblankLines?.toLocaleString?.() ?? '—' : "—" }}</b> GITHUB NONBLANK</span>
         </span>
       </button>
     </div>
     <p v-else class="technology-empty">{{ context.codeStatsStatus === "loading" ? "Reading the codebase" : "Language data unavailable" }}</p>
 
     <p v-if="context.portfolioTotals.lunarXEstimatedCharacters > 0" class="technology-footnote">
-      LunarX adds 54 files and 49,323 lines. Character and word totals are estimates (60 characters per line; 6 characters per word); language cards show repository scans.
+      LunarX figures: 864,000 lines / 1,026 files. Stack breakdown includes 14k Python and 10k PyTorch. Characters (69M) and words (4M) are approximate project totals; language detail metrics remain GitHub-scan-only.
     </p>
 
     <div v-if="context.frameworkCards.length" class="technology-frameworks glass-panel">
@@ -59,7 +60,8 @@ const maxLines = computed(() => Math.max(1, context.languageCards[0]?.lines ?? 1
             <img v-if="framework.logo" :src="'/brands/tech-' + framework.logo + '.svg'" alt="" width="24" height="24" loading="lazy" />
             <span v-else aria-hidden="true">{{ framework.name.slice(0, 2).toUpperCase() }}</span>
           </span>
-          <span class="framework-card-copy"><strong>{{ framework.name }}</strong><small>{{ framework.repositories }} {{ framework.repositories === 1 ? "repository" : "repositories" }}</small></span>
+          <span class="framework-card-copy"><strong>{{ framework.name }}</strong><small v-if="framework.lines"><AnimatedNumber :value="framework.lines" immediate /> PROJECT LINES</small>
+            <small>{{ framework.repositories }} {{ framework.repositories === 1 ? "repository" : "repositories" }}</small></span>
         </article>
       </div>
     </div>

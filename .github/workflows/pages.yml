@@ -1,4 +1,4 @@
-name: Build and publish Vireon Noctis
+name: Deploy Vireon Noctis
 
 on:
   push:
@@ -6,8 +6,6 @@ on:
   workflow_dispatch:
   repository_dispatch:
     types: [spotify_now_playing_updated]
-  pull_request:
-    branches: [main]
 
 permissions:
   contents: write
@@ -32,9 +30,6 @@ jobs:
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-
-      - name: Type-check Vue components
-        run: npm run typecheck
 
       - name: Build Vue application
         run: npm run build

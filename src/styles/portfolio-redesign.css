@@ -118,6 +118,7 @@ body::after{right:-22vw;bottom:-24vw;background:#ffc08a;animation-duration:34s;a
 .evidence-answer-label{color:var(--quiet);font:9px var(--mono);letter-spacing:.14em}
 .evidence-answer p{margin:13px 0 0;color:rgba(244,239,230,.82);font-size:13px;line-height:1.85}
 .evidence-word{display:inline;animation:word-enter .36s ease both}
+.evidence-word.is-quoted{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
 .evidence-citation{display:inline-grid;place-items:center;animation:citation-pop .48s cubic-bezier(.16,1.3,.3,1) both;width:17px;height:17px;margin:0 2px;border:1px solid rgba(255,192,138,.4);border-radius:50%;background:rgba(255,192,138,.13);color:var(--accent);font:9px var(--mono);vertical-align:1px;cursor:pointer;transition:background .2s,box-shadow .2s}
 .evidence-citation.is-lit,.evidence-citation:hover{background:var(--accent);color:var(--ink);box-shadow:0 0 18px rgba(255,192,138,.35)}
 .evidence-caret{display:inline-block;width:5px;height:14px;margin-left:2px;background:var(--accent);vertical-align:-2px;animation:status-blink .8s steps(2) infinite}
@@ -180,6 +181,7 @@ body::after{right:-22vw;bottom:-24vw;background:#ffc08a;animation-duration:34s;a
 .framework-card-copy{display:grid;gap:4px;min-width:0}
 .framework-card-copy strong{overflow:hidden;color:var(--paper);font-size:11px;font-weight:580;text-overflow:ellipsis;white-space:nowrap}
 .framework-card-copy small{color:var(--muted);font-size:9px}
+.framework-card-copy small:first-of-type{color:var(--framework-accent);font:8px var(--mono);letter-spacing:.04em}
 /* Interests and favorites */
 .archive-section{padding-top:clamp(80px,9vw,132px)}
 .interests-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}

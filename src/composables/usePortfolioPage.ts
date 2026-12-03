@@ -221,7 +221,7 @@ export function usePortfolioPage() {
     Ruby: "ruby", YAML: "yaml", Svelte: "svelte", HTML: "html5", Shell: "terminal",
     "Environment config": "terminal", "Git config": "git", Config: "terminal",
     Dockerfile: "docker", "Docker config": "docker", "Go module": "go",
-    "Next.js": "nextdotjs", React: "react", WebGL: "webgl", "Three.js": "threejs",
+    "Next.js": "nextdotjs", React: "react", WebGL: "webgl", "Three.js": "threejs", PyTorch: "pytorch",
     "Vue.js": "vuedotjs", Vue: "vuedotjs", Lua: "lua",
     Markdown: "markdown", JSON: "json", SQL: "postgresql", "C++": "cplusplus",
     "Plain text": "plaintext", SVG: "svg", XML: "xml", Swift: "swift",
@@ -251,7 +251,7 @@ export function usePortfolioPage() {
     html: "#E34F26", shell: "#4EAA25", "environment config": "#9CA3AF",
     "git config": "#F05032", config: "#9CA3AF", dockerfile: "#2496ED",
     "docker config": "#2496ED", "go module": "#00ADD8", "next.js": "#EDEDED",
-    react: "#61DAFB", webgl: "#990000", "three.js": "#FFFFFF", "vue.js": "#42B883",
+    react: "#61DAFB", webgl: "#990000", "three.js": "#FFFFFF", pytorch: "#EE4C2C", "vue.js": "#42B883",
     vue: "#42B883", lua: "#000080", markdown: "#5190CB", json: "#F5A623",
     sql: "#4169E1", "c++": "#00599C", "plain text": "#A1A1AA", plaintext: "#A1A1AA",
     svg: "#FFB13B", xml: "#F16529", swift: "#F05138",
@@ -264,45 +264,45 @@ export function usePortfolioPage() {
   function isFormatLanguage(name: string): boolean {
     return formatLanguages.has(name.trim().toLowerCase());
   }
-  const lunarCodebaseSnapshot = { files: 54, lines: 49323, repositories: 1 };
-  const lunarCharactersPerLine: Record<string, number> = {
-    Rust: 60,
-    "Next.js": 90,
-    React: 90,
-    Python: 48
+  const lunarXSnapshot = {
+    files: 1_026,
+    lines: 864_000,
+    characters: 69_000_000,
+    words: 4_000_000,
+    repositories: 1,
+    languages: [
+      { name: "TypeScript", lines: 100_000 },
+      { name: "Rust", lines: 350_000 },
+      { name: "Python", lines: 14_000 },
+      { name: "PyTorch", lines: 10_000 }
+    ],
+    frameworks: [
+      { name: "Next.js", lines: 250_000 },
+      { name: "React", lines: 100_000 },
+      { name: "Three.js", lines: 30_000 },
+      { name: "WebGL", lines: 10_000 }
+    ]
   };
-  const lunarEstimateAreas = computed(() => (codeStats.value?.manualProjectEstimates ?? [])
-    .filter((project) => /lunar\s*x|lunarx/i.test(project.name + " " + project.id))
-    .flatMap((project) => project.areas));
-  const estimateLunarCharacters = (area: { stack: string; lines: number; characters?: number; estimatedCharactersPerLine?: number }) => {
-    if (typeof area.characters === "number" && Number.isFinite(area.characters) && area.characters >= 0) return Math.round(area.characters);
-    const rate = area.estimatedCharactersPerLine ?? lunarCharactersPerLine[area.stack.trim()] ?? 60;
-    return typeof rate === "number" && Number.isFinite(rate) && rate >= 0 ? Math.round(area.lines * rate) : 0;
-  };
-  const lunarEstimatedCharacters = computed(() => lunarEstimateAreas.value.length
-    ? lunarEstimateAreas.value.reduce((sum, area) => sum + estimateLunarCharacters(area), 0)
-    : lunarCodebaseSnapshot.lines * 60);
-  const lunarEstimatedWords = computed(() => Math.round(lunarEstimatedCharacters.value / 6));
   const portfolioTotals = computed(() => ({
-    lines: (codeStats.value?.totals.lines ?? 0) + lunarCodebaseSnapshot.lines,
+    lines: (codeStats.value?.totals.lines ?? 0) + lunarXSnapshot.lines,
     nonblankLines: codeStats.value?.totals.nonblankLines ?? 0,
     blankLines: Math.max(0, (codeStats.value?.totals.lines ?? 0) - (codeStats.value?.totals.nonblankLines ?? 0)),
     failedRepositories: codeStats.value?.totals.failedRepositories ?? 0,
-    characters: (codeStats.value?.totals.characters ?? 0) + lunarEstimatedCharacters.value,
-    files: (codeStats.value?.totals.files ?? 0) + lunarCodebaseSnapshot.files,
-    words: (codeStats.value?.totals.words ?? 0) + lunarEstimatedWords.value,
-    repositories: (codeStats.value?.totals.repositories ?? 0) + lunarCodebaseSnapshot.repositories,
-    ownedRepositories: (codeStats.value?.totals.ownedRepositories ?? 0) + lunarCodebaseSnapshot.repositories,
+    characters: (codeStats.value?.totals.characters ?? 0) + lunarXSnapshot.characters,
+    files: (codeStats.value?.totals.files ?? 0) + lunarXSnapshot.files,
+    words: (codeStats.value?.totals.words ?? 0) + lunarXSnapshot.words,
+    repositories: (codeStats.value?.totals.repositories ?? 0) + lunarXSnapshot.repositories,
+    ownedRepositories: (codeStats.value?.totals.ownedRepositories ?? 0) + lunarXSnapshot.repositories,
     contributorRepositories: codeStats.value?.totals.contributorRepositories ?? 0,
     stars: codeStats.value?.totals.stars ?? 0,
     forks: codeStats.value?.totals.forks ?? 0,
-    lunarXEstimatedCharacters: lunarEstimatedCharacters.value,
-    lunarXEstimatedWords: lunarEstimatedWords.value
+    lunarXEstimatedCharacters: lunarXSnapshot.characters,
+    lunarXEstimatedWords: lunarXSnapshot.words
   }));
   const languageCards = computed(() => {
     const combined = new Map<string, {
       name: string; logo: string; color: string; lines: number; files: number;
-      nonblankLines?: number; characters: number; words: number; estimated?: boolean;
+      nonblankLines: number; characters: number; words: number; scanned: boolean; estimated: boolean;
     }>();
     for (const language of codeStats.value?.languages ?? []) {
       if (isFormatLanguage(language.language) || language.lines <= 0) continue;
@@ -314,52 +314,62 @@ export function usePortfolioPage() {
         files: language.files,
         nonblankLines: language.nonblankLines,
         characters: language.characters,
-        words: language.words
+        words: language.words,
+        scanned: true,
+        estimated: false
       });
     }
-    for (const area of lunarEstimateAreas.value) {
-      if (isFormatLanguage(area.stack) || area.lines <= 0) continue;
-      const existing = combined.get(area.stack);
-      const characters = estimateLunarCharacters(area);
-      if (existing) {
-        existing.lines += area.lines;
-        existing.characters += characters;
-        existing.words += Math.round(characters / 6);
-        existing.estimated = true;
+    for (const estimate of lunarXSnapshot.languages) {
+      const current = combined.get(estimate.name);
+      if (current) {
+        current.lines += estimate.lines;
+        current.estimated = true;
       } else {
-        combined.set(area.stack, {
-          name: area.stack,
-          logo: technologyLogo(area.stack),
-          color: languageAccent(area.stack),
-          lines: area.lines,
+        combined.set(estimate.name, {
+          name: estimate.name,
+          logo: technologyLogo(estimate.name),
+          color: languageAccent(estimate.name),
+          lines: estimate.lines,
           files: 0,
-          characters,
-          words: Math.round(characters / 6),
+          nonblankLines: 0,
+          characters: 0,
+          words: 0,
+          scanned: false,
           estimated: true
         });
       }
     }
-    return [...combined.values()].sort((left, right) => right.lines - left.lines);
+    return [...combined.values()].sort((left, right) => right.lines - left.lines || left.name.localeCompare(right.name));
   });
   const frameworkCards = computed(() => {
-    const byFramework = new Map<string, Set<string>>();
+    const byFramework = new Map<string, {
+      repositories: Set<string>; lines: number; estimated: boolean;
+    }>();
     for (const repository of codeStats.value?.repositories ?? []) {
       for (const framework of repository.frameworks ?? []) {
         const name = framework.trim();
         if (!name) continue;
-        const repositories = byFramework.get(name) ?? new Set<string>();
-        repositories.add(repository.fullName || repository.name);
-        byFramework.set(name, repositories);
+        const entry = byFramework.get(name) ?? { repositories: new Set<string>(), lines: 0, estimated: false };
+        entry.repositories.add(repository.fullName || repository.name);
+        byFramework.set(name, entry);
       }
     }
+    for (const estimate of lunarXSnapshot.frameworks) {
+      const entry = byFramework.get(estimate.name) ?? { repositories: new Set<string>(), lines: 0, estimated: false };
+      entry.lines += estimate.lines;
+      entry.estimated = true;
+      byFramework.set(estimate.name, entry);
+    }
     return [...byFramework.entries()]
-      .map(([name, repositories]) => ({
+      .map(([name, entry]) => ({
         name,
         logo: technologyLogo(name),
         color: languageAccent(name),
-        repositories: repositories.size
+        repositories: entry.repositories.size,
+        lines: entry.lines,
+        estimated: entry.estimated
       }))
-      .sort((left, right) => right.repositories - left.repositories || left.name.localeCompare(right.name));
+      .sort((left, right) => right.lines - left.lines || right.repositories - left.repositories || left.name.localeCompare(right.name));
   });
   const codeStatsGeneratedAt = computed(() => codeStats.value?.generatedAt
     ? new Date(codeStats.value.generatedAt).toLocaleDateString(undefined, {

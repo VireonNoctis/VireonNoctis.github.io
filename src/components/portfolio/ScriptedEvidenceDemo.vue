@@ -134,16 +134,15 @@ function markerSource(wordIndex: number) {
   return current.value.markers.filter((marker) => marker.at === wordIndex);
 }
 
-function focusSource(index: number | null) {
-  hoveredSource.value = index;
+function isQuotedWord(wordIndex: number) {
+  return current.value.markers.some((marker) => {
+    const length = marker.quote.split(/\\s+/).length;
+    return wordIndex >= marker.at && wordIndex < marker.at + length;
+  });
 }
 
-function moveLight(event: PointerEvent) {
-  const panel = event.currentTarget;
-  if (!(panel instanceof HTMLElement)) return;
-  const bounds = panel.getBoundingClientRect();
-  panel.style.setProperty("--light-x", ((event.clientX - bounds.left) / Math.max(1, bounds.width) * 100) + "%");
-  panel.style.setProperty("--light-y", ((event.clientY - bounds.top) / Math.max(1, bounds.height) * 100) + "%");
+function focusSource(index: number | null) {
+  hoveredSource.value = index;
 }
 
 onMounted(() => {
@@ -191,13 +190,13 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div class="evidence-console lit-panel" @pointermove="moveLight">
+    <div class="evidence-console lit-panel">
       <div class="evidence-console-head">
         <span><i class="live-dot"></i> LOCAL DEMO</span>
         <span>NO NETWORK / SCRIPTED</span>
       </div>
       <div class="evidence-question-bubble">{{ current.question }}</div>
-      <div class="evidence-status" :class="{ 'is-active': isRunning }" role="status" aria-live="polite">
+      <div class="evidence-status" role="status" aria-live="polite">
         <span v-if="isRunning" class="status-pulse"></span>{{ status }}
       </div>
       <div class="evidence-workspace">
@@ -225,7 +224,7 @@ onBeforeUnmount(() => {
           <span class="evidence-answer-label">ANSWER</span>
           <p aria-live="off">
             <template v-for="(word, index) in words" :key="index">
-              <span v-if="index < visibleWords" class="evidence-word">{{ word }}</span><span v-if="index < visibleWords" class="evidence-space"> </span>
+              <span v-if="index < visibleWords" class="evidence-word" :class="{ 'is-quoted': isQuotedWord(index) }">{{ word }}</span><span v-if="index < visibleWords" class="evidence-space"> </span>
               <template v-for="marker in markerSource(index)" :key="marker.source">
                 <button
                   v-if="index < visibleWords"

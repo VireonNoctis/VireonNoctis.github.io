@@ -6,7 +6,7 @@ import type { PortfolioPageContext } from "../../types/PortfolioPageContext";
 const props = defineProps<{ context: PortfolioPageContext }>();
 const context = props.context;
 const metrics = computed(() => [
-  { label: "Lines", value: context.portfolioTotals.lines },
+  { label: "Total lines", value: context.portfolioTotals.lines },
   { label: "Nonblank lines · scan", value: context.portfolioTotals.nonblankLines },
   { label: "Blank lines · scan", value: context.portfolioTotals.blankLines },
   { label: "Files", value: context.portfolioTotals.files },
@@ -31,7 +31,7 @@ const snapshotReady = computed(() => context.codeStatsStatus === "ready");
     <div class="section-intro stats-intro">
       <span class="section-index">04 / OPEN SOURCE</span>
       <h2 id="github-title">Work in<br /><em>the open.</em></h2>
-      <p>One combined view of tracked repositories and the LunarX project snapshot.</p>
+      <p>GitHub repository scans combined with the supplied LunarX project figures.</p>
     </div>
 
     <div class="github-metrics-grid" role="group" aria-label="Combined GitHub and LunarX statistics">
@@ -54,7 +54,7 @@ const snapshotReady = computed(() => context.codeStatsStatus === "ready");
     <p v-else class="github-repositories-empty">{{ context.githubStatus === "loading" || context.codeStatsStatus === "loading" ? "Loading repositories" : "Repository data unavailable" }}</p>
 
     <p class="github-source-note">
-      GitHub scans and the 54-file / 49,323-line LunarX snapshot are merged into these totals. Character and word totals include labelled LunarX estimates where source-level scans are unavailable; blank and nonblank line counts remain scan-only because the LunarX snapshot records total lines. Repository totals measure tracked content, not individual authorship.
+      GitHub baseline: 832,657 lines / 3,854 files. LunarX adds 864,000 lines / 1,026 files across Next.js (250k), TypeScript (100k), Rust (350k), WebGL (10k), Three.js (30k), React (100k), Python (14k) and PyTorch (10k). The combined character and word totals include your approximate LunarX figures (69M characters / 4M words). Blank and nonblank line counts remain GitHub-scan-only. These are project-footprint figures, not individual authorship attribution.
     </p>
   </section>
 </template>

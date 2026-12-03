@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="architecture-title architecture-desc">
+  <title id="architecture-title">Vireon portfolio architecture</title>
+  <desc id="architecture-desc">Runtime data moves from GitHub and connected media sources into the Vue application, which presents the WebGL particle story and portfolio sections. Source files move through Vite and an inlining step into GitHub Pages.</desc>
+  <defs>
+    <pattern id="grid-dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#F4EFE6" opacity=".14"/>
+    </pattern>
+    <marker id="arrow-muted" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7Z" fill="#92959D"/>
+    </marker>
+    <marker id="arrow-accent" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7Z" fill="#FFC08A"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="560" fill="#08090D"/>
+  <rect width="1200" height="560" fill="url(#grid-dots)"/>
+  <rect x="34" y="52" width="1132" height="232" rx="8" fill="#F4EFE6" fill-opacity=".018" stroke="#F4EFE6" stroke-opacity=".13"/>
+  <rect x="52" y="56" width="102" height="14" rx="2" fill="#08090D"/>
+  <text x="58" y="67" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.8">RUNTIME</text>
+  <rect x="34" y="318" width="1132" height="198" rx="8" fill="#F4EFE6" fill-opacity=".018" stroke="#F4EFE6" stroke-opacity=".13"/>
+  <rect x="52" y="322" width="112" height="14" rx="2" fill="#08090D"/>
+  <text x="58" y="333" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.8">DELIVERY</text>
+
+  <path d="M220 176H280" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+  <path d="M480 176H548" fill="none" stroke="#FFC08A" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+  <path d="M800 176H866" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+
+  <rect x="66" y="126" width="154" height="100" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
+  <text x="82" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">INPUTS</text>
+  <text x="82" y="178" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="15" font-weight="600">Live sources</text>
+  <text x="82" y="197" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">GitHub · AniList</text>
+  <text x="82" y="211" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Spotify · Last.fm</text>
+
+  <rect x="280" y="126" width="200" height="100" rx="6" fill="#1A1716" stroke="#FFC08A" stroke-width="1.3"/>
+  <text x="296" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">APPLICATION</text>
+  <text x="296" y="178" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="16" font-weight="600">Vue 3</text>
+  <text x="296" y="198" fill="#C5C0BA" font-family="ui-monospace,monospace" font-size="9">TypeScript · composables</text>
+  <text x="296" y="212" fill="#C5C0BA" font-family="ui-monospace,monospace" font-size="9">typed portfolio context</text>
+
+  <rect x="548" y="126" width="252" height="100" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
+  <text x="564" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">EXPERIENCE</text>
+  <text x="564" y="177" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Particle story</text>
+  <text x="564" y="194" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Raw WebGL2 · 150k grains</text>
+  <text x="564" y="210" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Projects · technology · interests</text>
+
+  <rect x="866" y="126" width="252" height="100" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
+  <text x="882" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">OPEN SOURCE</text>
+  <text x="882" y="177" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Unified metrics</text>
+  <text x="882" y="194" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Repository scans + LunarX</text>
+  <text x="882" y="210" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Scripts stay local to the demo</text>
+
+  <path d="M220 418H280" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+  <path d="M448 418H508" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+  <path d="M706 418H766" fill="none" stroke="#FFC08A" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
+  <path d="M946 418H1006" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+
+  <rect x="66" y="374" width="154" height="88" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
+  <text x="82" y="398" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">SOURCE</text>
+  <text x="82" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">src / public</text>
+  <text x="82" y="444" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Vue · CSS · SVG</text>
+
+  <rect x="280" y="374" width="168" height="88" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
+  <text x="296" y="398" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">BUILD</text>
+  <text x="296" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Vite</text>
+  <text x="296" y="444" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Production bundle</text>
+
+  <rect x="508" y="374" width="198" height="88" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
+  <text x="524" y="398" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">OUTPUT</text>
+  <text x="524" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Inline pages</text>
+  <text x="524" y="444" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">inline-pages.mjs</text>
+
+  <rect x="766" y="374" width="180" height="88" rx="6" fill="#1A1716" stroke="#FFC08A" stroke-width="1.3"/>
+  <text x="782" y="398" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">HOSTING</text>
+  <text x="782" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">GitHub Pages</text>
+  <text x="782" y="444" fill="#C5C0BA" font-family="ui-monospace,monospace" font-size="9">Root index.html</text>
+
+  <rect x="1006" y="374" width="112" height="88" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
+  <text x="1022" y="398" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">VISIT</text>
+  <text x="1022" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Browser</text>
+  <text x="1022" y="444" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Static page</text>
+
+  <text x="36" y="544" fill="#777B84" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.1">VIREON / SYSTEM MAP / 2026.12</text>
+  <text x="1164" y="544" fill="#777B84" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.1" text-anchor="end">01 — 01</text>
+</svg>
