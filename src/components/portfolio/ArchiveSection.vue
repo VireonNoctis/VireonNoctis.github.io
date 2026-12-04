@@ -10,6 +10,22 @@ const genreTotal = computed(() =>
 );
 const albumArtElement = ref<HTMLDivElement | null>(null);
 const currentTrackPlays = computed(() => context.live.lastFmCurrentTrackPlays);
+const artworkFailed = ref(false);
+const lastFmUpdatedLabel = computed(() => {
+  const status = context.live.lastFmStatus ?? "loading";
+  if (status === "loading") return "SYNCING";
+  if (status === "unavailable") return "UNAVAILABLE";
+  const timestamp = Date.parse(String(context.live.lastFmUpdatedAt ?? ""));
+  if (!Number.isFinite(timestamp)) return status === "stale" ? "STALE" : "WAITING";
+  const time = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" })
+    .format(new Date(timestamp));
+  return `${status === "stale" ? "STALE" : "UPDATED"} ${time}`;
+});
+watch(() => context.listeningArtwork, () => { artworkFailed.value = false; });
+function handleArtworkError(event: Event) {
+  artworkFailed.value = true;
+  context.handleArtworkError(event);
+}
 let shatterTimeout = 0;
 
 function shatterArtwork(element: Element) {
@@ -77,29 +93,37 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
 <template>
   <section class="archive-section redesign-section section-shell section-space" id="interests" aria-labelledby="interests-title" v-reveal>
     <div class="section-intro interests-intro">
-      <span class="section-index">INTERESTS</span>
       <h2 id="interests-title">Interests.</h2>
     </div>
 
     <div class="interests-grid">
       <article class="interest-panel listening-panel glass-panel">
         <div class="interest-panel-head">
-          <span class="interest-overline"><i class="live-dot"></i> {{ context.listeningStatus }}</span>
-          <a href="https://www.last.fm/user/reasfeetadmirer" target="_blank" rel="noopener noreferrer">LAST.FM ↗</a>
+          <span class="interest-overline">
+            <svg class="lastfm-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.1 10.1c0-3.5 1.8-5.8 5-5.8 3.5 0 4.5 2.1 5.8 5.5l1.5 4c.8 2.1 1.5 3 3.1 3 1.5 0 2.4-.8 2.4-2.1 0-1.4-.9-2.2-2.6-2.2h-1.2v-3.1h1.5c3.4 0 5.1 2.1 5.1 5.1 0 3.1-2.1 5.3-5.2 5.3-3.2 0-4.5-1.9-5.6-4.8l-1.7-4.5c-.9-2.3-1.6-3.2-3-3.2-1.6 0-2.5 1.1-2.5 3 0 2.1 1 3.4 2.7 3.4.8 0 1.4-.2 1.9-.6v3.1c-.7.4-1.6.6-2.5.6-3.9 0-6.7-2.8-6.7-6.7Z" /></svg>
+            <i class="live-dot"></i> {{ context.listeningStatus }}
+          </span>
+          <a class="lastfm-profile-link" href="https://www.last.fm/user/reasfeetadmirer" target="_blank" rel="noopener noreferrer">
+            <span>LAST.FM ↗</span>
+            <small class="lastfm-sync-label" :data-state="context.live.lastFmStatus">{{ lastFmUpdatedLabel }}</small>
+          </a>
         </div>
         <div class="listening-main">
           <div class="listening-current">
-            <div ref="albumArtElement" class="album-art">
+            <div ref="albumArtElement" class="album-art" :class="{ 'is-fallback': !context.listeningArtwork || artworkFailed }">
               <Transition name="track-art" mode="out-in" @before-leave="shatterArtwork">
                 <img
-                  v-if="context.listeningArtwork"
+                  v-if="context.listeningArtwork && !artworkFailed"
                   :key="context.listeningArtwork"
                   :src="context.listeningArtwork"
                   :alt="context.listeningTrack + ' by ' + context.listeningArtist"
                   loading="lazy"
-                  @error="context.handleArtworkError"
+                  decoding="async"
+                  @error="handleArtworkError"
                 />
-                <img v-else key="lastfm-fallback" src="/brands/lastfm.svg" alt="Last.fm" />
+                <div v-else key="lastfm-fallback" class="lastfm-art-fallback" role="img" aria-label="Last.fm">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.1 10.1c0-3.5 1.8-5.8 5-5.8 3.5 0 4.5 1.9 5.6 4.8l1.7 4.5c.9 2.3 1.6 3.2 3 3.2 1.6 0 2.5-1.1 2.5-3 0-2.1-1-3.4-2.7-3.4-.8 0-1.4.2-1.9.6v-3.1c.7-.4 1.6-.6 2.5-.6 3.9 0 6.7 2.8 6.7 6.7 0 3.5-1.8 5.8-5 5.8-3.5 0-4.5-2.1-5.8-5.5l-1.5-4c-.8-2.1-1.5-3-3.1-3-1.5 0-2.4.8-2.4 2.1 0 1.4.9 2.2 2.6 2.2h1.2v3.1H8.9c-3.4 0-5.1-2.1-5.1-5.1Z" /></svg>
+                </div>
               </Transition>
             </div>
             <div class="listening-copy">

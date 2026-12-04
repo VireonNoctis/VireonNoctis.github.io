@@ -52,6 +52,7 @@ export interface Live {
   lastFmArtists?: number;
   lastFmLovedTracks?: number;
   lastFmUpdatedAt?: string;
+  lastFmStatus?: "loading" | "ready" | "stale" | "unavailable";
   lastFmCurrentTrackPlays?: LastFmCurrentTrackPlays;
   track?: string;
   trackUrl?: string;

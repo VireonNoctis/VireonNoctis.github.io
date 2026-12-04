@@ -9,7 +9,6 @@ const context = props.context;
 <template>
   <section class="showcase-section redesign-section section-shell section-space" id="work" aria-labelledby="showcase-title" v-reveal>
     <div class="section-intro">
-      <span class="section-index">SELECTED WORK</span>
       <h2 id="showcase-title">Selected work.</h2>
     </div>
 

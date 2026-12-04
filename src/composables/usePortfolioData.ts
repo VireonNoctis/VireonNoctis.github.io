@@ -241,11 +241,15 @@ export function usePortfolioData() {
   async function loadLastFm(signal: AbortSignal) {
     if (lastFmLoading || signal.aborted) return;
     lastFmLoading = true;
+    if (!live.value.lastFmUpdatedAt) live.value = { ...live.value, lastFmStatus: "loading" };
     try {
-      const response = await fetch(
-        "https://raw.githubusercontent.com/VireonNoctis/VireonNoctis.github.io/main/public/lastfm-profile.json?ts=" + Date.now(),
-        { cache: "no-store", signal }
-      );
+      const url = new URL("/lastfm-profile.json", window.location.origin);
+      url.searchParams.set("ts", String(Date.now()));
+      const response = await fetch(url, {
+        cache: "no-store",
+        signal,
+        headers: { "Cache-Control": "no-cache" }
+      });
       if (!response.ok) throw new Error("Last.fm data unavailable");
       const payload = await response.json() as {
         generatedAt?: unknown;
@@ -271,8 +275,9 @@ export function usePortfolioData() {
       const track = payload.recentTrack;
       const profileUpdatedAt = stringValue(payload.generatedAt);
       const profileTimestamp = profileUpdatedAt ? Date.parse(profileUpdatedAt) : Number.NaN;
-      const profileIsFresh = Number.isFinite(profileTimestamp) &&
-        Date.now() >= profileTimestamp && Date.now() - profileTimestamp < 20 * 60 * 1000;
+      if (!Number.isFinite(profileTimestamp)) throw new Error("Last.fm snapshot has no valid update timestamp");
+      const profileIsFresh = Date.now() >= profileTimestamp &&
+        Date.now() - profileTimestamp < 20 * 60 * 1000;
       const rawCurrentTrackPlays = payload.currentTrackPlays;
       const nullableCount = (value: unknown): number | null | undefined =>
         value === null ? null : count(value);
@@ -292,17 +297,23 @@ export function usePortfolioData() {
         ...(count(profile?.scrobbles) !== undefined ? { scrobbles: count(profile?.scrobbles) } : {}),
         ...(count(profile?.artists) !== undefined ? { lastFmArtists: count(profile?.artists) } : {}),
         ...(count(profile?.lovedTracks) !== undefined ? { lastFmLovedTracks: count(profile?.lovedTracks) } : {}),
-        ...(stringValue(track?.name) ? { track: stringValue(track?.name) } : {}),
-        ...(stringValue(track?.artist) ? { artist: stringValue(track?.artist) } : {}),
-        ...(stringValue(track?.url) ? { trackUrl: stringValue(track?.url) } : {}),
-        ...(stringValue(track?.image) ? { trackImage: stringValue(track?.image) } : {}),
-        ...(typeof track?.nowPlaying === "boolean" ? { playing: track.nowPlaying && profileIsFresh } : {}),
-        ...(lastFmCurrentTrackPlays ? { lastFmCurrentTrackPlays } : {}),
-        ...(profileUpdatedAt ? { lastFmUpdatedAt: profileUpdatedAt } : {})
+        track: stringValue(track?.name),
+        artist: stringValue(track?.artist),
+        trackUrl: stringValue(track?.url),
+        trackImage: stringValue(track?.image),
+        playing: track?.nowPlaying === true && profileIsFresh,
+        lastFmCurrentTrackPlays,
+        lastFmUpdatedAt: profileUpdatedAt,
+        lastFmStatus: profileIsFresh ? "ready" : "stale"
       };
       lastFmAlbum.value = stringValue(track?.album) ?? null;
     } catch {
-      // Keep the last known public data visible while a refresh is unavailable.
+      if (!signal.aborted) {
+        live.value = {
+          ...live.value,
+          lastFmStatus: live.value.lastFmUpdatedAt ? "stale" : "unavailable"
+        };
+      }
     } finally { lastFmLoading = false; }
   }
   const refreshVisibleMedia = () => {
