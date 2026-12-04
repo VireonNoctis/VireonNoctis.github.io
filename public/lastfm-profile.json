@@ -1,26 +1,25 @@
 {
   "schemaVersion": 5,
-  "generatedAt": "2026-12-04T17:22:42Z",
+  "generatedAt": "2026-12-04T17:25:03Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 92739,
+    "scrobbles": 92743,
     "artists": 4191,
     "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "Run",
-    "artist": "killages",
-    "album": "Run",
-    "url": "https://www.last.fm/music/killages/_/Run",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/40c8003ae7580a0aa1ee0d16094b7136.jpg",
+    "name": "飞(FEY)1999",
+    "artist": "99 God",
+    "album": "飞(FEY)1999",
+    "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
     "nowPlaying": false
   },
   "currentTrackPlays": {
-    "artist": 5,
+    "artist": 9,
     "artistScope": "LAST_50_SCROBBLES",
-    "albumRecent": 5,
-    "track": 5,
+    "albumRecent": 9,
+    "track": 9,
     "trackScope": "LAST_50_SCROBBLES"
   }
-}\n
+}
