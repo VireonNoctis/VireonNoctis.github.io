@@ -105,7 +105,7 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
           </span>
           <a class="lastfm-profile-link" href="https://www.last.fm/user/reasfeetadmirer" target="_blank" rel="noopener noreferrer">
             <span>LAST.FM ↗</span>
-            <small class="lastfm-sync-label" :data-state="context.live.lastFmStatus">{{ lastFmUpdatedLabel }}</small>
+            <small class="lastfm-sync-label" :class="{ 'is-stale': context.live.lastFmStatus === 'stale', 'is-unavailable': context.live.lastFmStatus === 'unavailable' }">{{ lastFmUpdatedLabel }}</small>
           </a>
         </div>
         <div class="listening-main">
