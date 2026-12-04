@@ -475,6 +475,15 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     return snapshot
 
 
+def snapshot_data_changed(
+    current: dict[str, Any],
+    previous: dict[str, Any],
+) -> bool:
+    current_data = {key: value for key, value in current.items() if key != "generatedAt"}
+    previous_data = {key: value for key, value in previous.items() if key != "generatedAt"}
+    return current_data != previous_data
+
+
 def serialize_snapshot(snapshot: dict[str, Any]) -> str:
     return json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n"
 
@@ -482,6 +491,14 @@ def serialize_snapshot(snapshot: dict[str, Any]) -> str:
 def main() -> int:
     try:
         snapshot = build_snapshot(fetch_profile())
+        if OUTPUT.is_file():
+            try:
+                previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                previous = None
+            if isinstance(previous, dict) and not snapshot_data_changed(snapshot, previous):
+                print("Public Last.fm data is unchanged; keeping its existing freshness timestamp.")
+                return 0
         OUTPUT.parent.mkdir(parents=True, exist_ok=True)
         OUTPUT.write_text(serialize_snapshot(snapshot), encoding="utf-8")
         plays = snapshot["currentTrackPlays"]

@@ -126,6 +126,23 @@ class LastFmRssTests(unittest.TestCase):
         self.assertEqual(result["recentTrack"]["image"], "https://img.example/a.jpg")
         self.assertEqual(len(result["recentTracks"]), 2)
 
+
+    def test_generated_timestamp_alone_does_not_count_as_a_data_change(self):
+        snapshot = MODULE.build_snapshot(self.feeds)
+        previous = {**snapshot, "generatedAt": "2026-01-01T00:00:00Z"}
+        current = {**snapshot, "generatedAt": "2026-12-04T00:05:00Z"}
+        self.assertFalse(MODULE.snapshot_data_changed(current, previous))
+
+    def test_changed_profile_data_is_published(self):
+        snapshot = MODULE.build_snapshot(self.feeds)
+        previous = {**snapshot, "generatedAt": "2026-01-01T00:00:00Z"}
+        current = {
+            **snapshot,
+            "generatedAt": "2026-12-04T00:05:00Z",
+            "profile": {**snapshot["profile"], "scrobbles": 92740},
+        }
+        self.assertTrue(MODULE.snapshot_data_changed(current, previous))
+
     def test_serialized_snapshot_is_valid_json_with_a_trailing_newline(self):
         snapshot = MODULE.build_snapshot(self.feeds)
         serialized = MODULE.serialize_snapshot(snapshot)

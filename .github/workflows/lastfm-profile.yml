@@ -40,6 +40,8 @@ jobs:
         run: python scripts/refresh-lastfm.py
 
       - name: Publish changed profile data
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           if git diff --quiet -- public/lastfm-profile.json; then
             echo "Last.fm data is unchanged."
@@ -55,6 +57,7 @@ jobs:
             git fetch origin main
             git rebase origin/main
             if git push origin HEAD:main; then
+              gh api --method POST "repos/${GITHUB_REPOSITORY}/dispatches" -f event_type=lastfm_profile_updated
               exit 0
             fi
             sleep "$((attempt * 2))"

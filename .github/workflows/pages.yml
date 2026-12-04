@@ -5,7 +5,7 @@ on:
     branches: [main]
   workflow_dispatch:
   repository_dispatch:
-    types: [spotify_now_playing_updated]
+    types: [spotify_now_playing_updated, lastfm_profile_updated]
 
 permissions:
   contents: read
