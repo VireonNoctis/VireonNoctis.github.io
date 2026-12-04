@@ -35,8 +35,7 @@ export function usePortfolioData() {
   const lastFmAlbum = ref<string | null>(null);
   const spotify = ref<SpotifyPlaybackSnapshot>({ ...EMPTY_SPOTIFY });
   let controller: AbortController | null = null;
-  let spotifyRefresh = 0;
-  let lastFmRefresh = 0;
+  let mediaRefresh = 0;
   let spotifyLoading = false;
   let lastFmLoading = false;
 
@@ -245,9 +244,8 @@ export function usePortfolioData() {
     try {
       const response = await fetch(
         "https://raw.githubusercontent.com/VireonNoctis/VireonNoctis.github.io/main/public/lastfm-profile.json?ts=" + Date.now(),
-        cache: "no-store",
-        signal
-      });
+        { cache: "no-store", signal }
+      );
       if (!response.ok) throw new Error("Last.fm data unavailable");
       const payload = await response.json() as {
         generatedAt?: unknown;
@@ -329,16 +327,14 @@ export function usePortfolioData() {
     void loadLastFm(signal);
     document.addEventListener("visibilitychange", refreshVisibleMedia);
     window.addEventListener("focus", refreshVisibleMedia);
-    spotifyRefresh = window.setInterval(refreshVisibleMedia, 15_000);
-    lastFmRefresh = window.setInterval(refreshVisibleMedia, 15_000);
+    mediaRefresh = window.setInterval(refreshVisibleMedia, 15_000);
   });
 
   onBeforeUnmount(() => {
     controller?.abort();
     document.removeEventListener("visibilitychange", refreshVisibleMedia);
     window.removeEventListener("focus", refreshVisibleMedia);
-    if (spotifyRefresh) window.clearInterval(spotifyRefresh);
-    if (lastFmRefresh) window.clearInterval(lastFmRefresh);
+    if (mediaRefresh) window.clearInterval(mediaRefresh);
   });
 
   return { repos, codeStats, codeStatsStatus, githubStatus, live, spotify, lastFmAlbum };
