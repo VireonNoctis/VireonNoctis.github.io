@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import unittest
 from pathlib import Path
 
@@ -58,6 +59,12 @@ class LastFmRssTests(unittest.TestCase):
                 14195,
             ),
         }
+
+    def test_serialized_snapshot_is_valid_json_with_a_trailing_newline(self):
+        snapshot = MODULE.build_snapshot(self.feeds)
+        serialized = MODULE.serialize_snapshot(snapshot)
+        self.assertTrue(serialized.endswith("\\n"))
+        self.assertEqual(json.loads(serialized), snapshot)
 
     def test_profile_and_current_track_counts_are_matched(self):
         result = MODULE.build_snapshot(self.feeds)

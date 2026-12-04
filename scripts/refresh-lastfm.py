@@ -236,14 +236,15 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     }
 
 
+def serialize_snapshot(snapshot: dict[str, Any]) -> str:
+    return json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n"
+
+
 def main() -> int:
     try:
         snapshot = build_snapshot(fetch_profile())
         OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        OUTPUT.write_text(
-            json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n",
-            encoding="utf-8",
-        )
+        OUTPUT.write_text(serialize_snapshot(snapshot), encoding="utf-8")
         plays = snapshot["currentTrackPlays"]
         print(
             "Updated Last.fm snapshot: "
