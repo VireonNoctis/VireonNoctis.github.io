@@ -27,14 +27,20 @@ const selectedTopic = ref<Topic | null>(null);
 const expanded = ref(false);
 const stackExpanded = ref(false);
 const thinking = ref(false);
+const thoughtText = ref("READY");
 let thinkingTimer = 0;
+let thoughtInterval = 0;
+const thoughtMessages = [
+  "READING THE QUESTION", "CHECKING THE PROJECTS", "MAPPING THE STACK",
+  "FOLLOWING THE SYSTEM", "CROSS-CHECKING DETAILS", "FORMING A RESPONSE"
+];
 
 const currentQuestion = computed(() => questions.find((item) => item.id === selectedQuestion.value) ?? questions[0]);
 const currentPrompt = computed(() => {
   if (!selectedTopic.value) return currentQuestion.value.prompt;
   return topics.find((topic) => topic.id === selectedTopic.value)?.label + " — show me the breakdown.";
 });
-const status = computed(() => thinking.value ? "FORMING A RESPONSE" : "READY");
+const status = computed(() => thinking.value ? thoughtText.value : "READY");
 
 const answer = computed(() => {
   if (selectedQuestion.value === "overview") return "Independent software products, developer tools, privacy-focused utilities and interactive experiences. The focus is on complete systems: how they are structured, how their parts connect, and how the finished experience feels to use.";
@@ -85,35 +91,57 @@ const metrics = computed(() => [
   { label: "Words", value: context.portfolioTotals.words, note: "approximate" }
 ]);
 
+function beginThinking() {
+  if (thinkingTimer) window.clearTimeout(thinkingTimer);
+  if (thoughtInterval) window.clearInterval(thoughtInterval);
+  thinkingTimer = 0;
+  thoughtInterval = 0;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    thinking.value = false;
+    thoughtText.value = "READY";
+    return;
+  }
+
+  thinking.value = true;
+  let previous = "";
+  const updateThought = () => {
+    const choices = thoughtMessages.filter((message) => message !== previous);
+    const next = choices[Math.floor(Math.random() * choices.length)] ?? "FORMING A RESPONSE";
+    thoughtText.value = next;
+    previous = next;
+  };
+
+  updateThought();
+  thoughtInterval = window.setInterval(updateThought, 340);
+  const duration = 1600 + Math.floor(Math.random() * 501);
+  thinkingTimer = window.setTimeout(() => {
+    if (thoughtInterval) window.clearInterval(thoughtInterval);
+    thoughtInterval = 0;
+    thinkingTimer = 0;
+    thinking.value = false;
+    thoughtText.value = "READY";
+  }, duration);
+}
+
 function answerQuestion(id: string) {
   selectedQuestion.value = id;
   selectedTopic.value = null;
   expanded.value = false;
   stackExpanded.value = false;
-  if (thinkingTimer) window.clearTimeout(thinkingTimer);
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    thinking.value = false;
-    return;
-  }
-  thinking.value = true;
-  thinkingTimer = window.setTimeout(() => { thinking.value = false; }, 260);
+  beginThinking();
 }
 
 function chooseTopic(topic: Topic) {
   selectedTopic.value = topic;
   stackExpanded.value = false;
   expanded.value = false;
-  if (thinkingTimer) window.clearTimeout(thinkingTimer);
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    thinking.value = false;
-    return;
-  }
-  thinking.value = true;
-  thinkingTimer = window.setTimeout(() => { thinking.value = false; }, 220);
+  beginThinking();
 }
 
 onBeforeUnmount(() => {
   if (thinkingTimer) window.clearTimeout(thinkingTimer);
+  if (thoughtInterval) window.clearInterval(thoughtInterval);
 });
 </script>
 
@@ -153,59 +181,65 @@ onBeforeUnmount(() => {
             <span><strong>Vireon</strong><small>ASSISTANT</small></span>
             <span v-if="thinking" class="assistant-thinking" aria-label="Composing response"><i></i><i></i><i></i></span>
           </div>
-          <p class="assistant-answer">{{ answer }}</p>
-          <div v-if="expanded && expandedAnswer && !selectedTopic" class="assistant-expanded">{{ expandedAnswer }}</div>
-          <button v-if="expandedAnswer && !selectedTopic && !['metrics', 'contact', 'stack'].includes(selectedQuestion)" class="assistant-more" type="button" @click="expanded = !expanded">
-            {{ expanded ? "Show less" : "Read more" }} <span aria-hidden="true">{{ expanded ? "−" : "+" }}</span>
-          </button>
-
-          <div v-if="selectedQuestion === 'stack' && !selectedTopic" class="assistant-followups" aria-label="Stack breakdown">
-            <button v-for="topic in topics" :key="topic.id" type="button" class="assistant-followup" @click="chooseTopic(topic.id)">
-              {{ topic.label }} <span aria-hidden="true">↗</span>
-            </button>
+          <div v-if="thinking" class="assistant-thinking-state" role="status" aria-live="polite">
+            <span>{{ thoughtText }}</span>
+            <span class="assistant-thinking-progress"><i></i><i></i><i></i></span>
           </div>
-
-          <div v-if="selectedQuestion === 'stack' && selectedTopic" class="assistant-stack">
-            <div class="assistant-stack-heading">
-              <strong>{{ topics.find((topic) => topic.id === selectedTopic)?.label }}</strong>
-              <span>{{ stackItems.length }} ITEMS</span>
+          <template v-else>
+            <p class="assistant-answer">{{ answer }}</p>
+            <div v-if="expanded && expandedAnswer && !selectedTopic" class="assistant-expanded">{{ expandedAnswer }}</div>
+            <button v-if="expandedAnswer && !selectedTopic && !['metrics', 'contact', 'stack'].includes(selectedQuestion)" class="assistant-more" type="button" @click="expanded = !expanded">
+              {{ expanded ? "Show less" : "Read more" }} <span aria-hidden="true">{{ expanded ? "−" : "+" }}</span>
+            </button>
+  
+            <div v-if="selectedQuestion === 'stack' && !selectedTopic" class="assistant-followups" aria-label="Stack breakdown">
+              <button v-for="topic in topics" :key="topic.id" type="button" class="assistant-followup" @click="chooseTopic(topic.id)">
+                {{ topic.label }} <span aria-hidden="true">↗</span>
+              </button>
             </div>
-            <div class="assistant-stack-list">
-              <div v-for="item in visibleStackItems" :key="item.group + item.name" class="assistant-stack-row">
-                <span class="assistant-stack-name">
-                  <strong>{{ item.name }}</strong>
-                  <small>{{ item.group }}</small>
-                </span>
-                <span class="assistant-stack-count"><AnimatedNumber :value="item.lines" immediate /><small>LINES</small></span>
+  
+            <div v-if="selectedQuestion === 'stack' && selectedTopic" class="assistant-stack">
+              <div class="assistant-stack-heading">
+                <strong>{{ topics.find((topic) => topic.id === selectedTopic)?.label }}</strong>
+                <span>{{ stackItems.length }} ITEMS</span>
+              </div>
+              <div class="assistant-stack-list">
+                <div v-for="item in visibleStackItems" :key="item.group + item.name" class="assistant-stack-row">
+                  <span class="assistant-stack-name">
+                    <strong>{{ item.name }}</strong>
+                    <small>{{ item.group }}</small>
+                  </span>
+                  <span class="assistant-stack-count"><AnimatedNumber :value="item.lines" immediate /><small>LINES</small></span>
+                </div>
+              </div>
+              <button v-if="canExpandStack" class="assistant-more" type="button" @click="stackExpanded = !stackExpanded">
+                {{ stackExpanded ? "Show less" : "Show all " + stackItems.length }} <span aria-hidden="true">{{ stackExpanded ? "−" : "+" }}</span>
+              </button>
+              <button class="assistant-back" type="button" @click="selectedTopic = null; stackExpanded = false">← All stack layers</button>
+            </div>
+  
+            <div v-if="selectedQuestion === 'metrics'" class="assistant-metrics">
+              <div v-for="metric in metrics" :key="metric.label" class="assistant-metric">
+                <span>{{ metric.label }}</span>
+                <strong v-if="context.codeStatsStatus === 'ready'"><AnimatedNumber :value="metric.value" immediate /></strong>
+                <strong v-else>—</strong>
+                <small>{{ metric.note }}</small>
               </div>
             </div>
-            <button v-if="canExpandStack" class="assistant-more" type="button" @click="stackExpanded = !stackExpanded">
-              {{ stackExpanded ? "Show less" : "Show all " + stackItems.length }} <span aria-hidden="true">{{ stackExpanded ? "−" : "+" }}</span>
-            </button>
-            <button class="assistant-back" type="button" @click="selectedTopic = null; stackExpanded = false">← All stack layers</button>
-          </div>
-
-          <div v-if="selectedQuestion === 'metrics'" class="assistant-metrics">
-            <div v-for="metric in metrics" :key="metric.label" class="assistant-metric">
-              <span>{{ metric.label }}</span>
-              <strong v-if="context.codeStatsStatus === 'ready'"><AnimatedNumber :value="metric.value" immediate /></strong>
-              <strong v-else>—</strong>
-              <small>{{ metric.note }}</small>
+  
+            <div v-if="selectedQuestion === 'contact'" class="assistant-contact">
+              <a href="https://discord.com/users/1419744000977403994" target="_blank" rel="noopener noreferrer" class="assistant-contact-link">
+                <img src="/brands/discord.svg" width="25" height="25" alt="" />
+                <span><strong>Discord</strong><small>Open profile</small></span>
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="https://t.me/Imperialism12" target="_blank" rel="noopener noreferrer" class="assistant-contact-link">
+                <img src="/brands/telegram.svg" width="25" height="25" alt="" />
+                <span><strong>Telegram</strong><small>Open profile</small></span>
+                <span aria-hidden="true">↗</span>
+              </a>
             </div>
-          </div>
-
-          <div v-if="selectedQuestion === 'contact'" class="assistant-contact">
-            <a href="https://discord.com/users/1419744000977403994" target="_blank" rel="noopener noreferrer" class="assistant-contact-link">
-              <img src="/brands/discord.svg" width="25" height="25" alt="" />
-              <span><strong>Discord</strong><small>Open profile</small></span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <a href="https://t.me/Imperialism12" target="_blank" rel="noopener noreferrer" class="assistant-contact-link">
-              <img src="/brands/telegram.svg" width="25" height="25" alt="" />
-              <span><strong>Telegram</strong><small>Open profile</small></span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
+          </template>
         </article>
       </div>
       

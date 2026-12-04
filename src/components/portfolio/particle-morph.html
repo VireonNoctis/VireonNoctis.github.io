@@ -43,8 +43,8 @@
   .bar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(16px, 2.2vw, 30px) clamp(18px, 3.4vw, 52px); }
   .mark { font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; } .mark span { color: var(--dim); font-weight: 400; }
   .pill { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 23px; background: var(--ink); color: #07080d; font-weight: 600; white-space: nowrap; transition: scale var(--snap-t) var(--spring-snap); } .pill:hover { scale: 1.05; } .pill:active { scale: .96; }
-  .rail { position: absolute; z-index: 2; right: clamp(14px, 2.6vw, 40px); top: 50%; translate: 0 -50%; display: grid; gap: 4px; font-size: 13.5px; }
-  .rail a { display: flex; align-items: center; justify-content: end; gap: 12px; height: 30px; color: var(--dim); transition: color 300ms; }
+  .rail { position: absolute; z-index: 2; right: clamp(14px, 2.6vw, 40px); top: 50%; translate: 0 -50%; display: grid; gap: 18px; font-size: 13.5px; }
+  .rail a { display: flex; align-items: center; justify-content: end; gap: 12px; height: 36px; color: var(--dim); transition: color 300ms; }
   .rail a::after { content: ""; width: 18px; height: 1.5px; background: currentColor; transition: width var(--soft-t) var(--spring-soft); }
   .rail a span { opacity: 0; translate: 8px 0; transition: opacity 300ms, translate var(--soft-t) var(--spring-soft); }
   .rail a:hover span, .rail a:focus-visible span, .rail a[aria-current] span { opacity: 1; translate: 0 0; } .rail a[aria-current] { color: var(--ink); } .rail a[aria-current]::after { width: 40px; }
@@ -74,11 +74,10 @@
   <div class="stage">
     <canvas id="dust" aria-hidden="true"></canvas>
     <header class="bar" data-rise style="--i:14">
-      <a class="mark" href="#">Hall of Planetary Science <span>/ Gallery 4</span></a>
-      <a class="pill" href="#visit">Book a visit</a>
+      <a class="mark" href="#">VIREON</a>
     </header>
     <nav class="rail" aria-label="Chapters" data-rise style="--i:16">
-      <a href="#c0" aria-current="true"><span>Vireon</span></a><a href="#c1"><span>A cloud</span></a><a href="#c2"><span>A disc</span></a><a href="#c3"><span>Worlds</span></a>
+      <a href="#c0" aria-current="true"><span>Vireon</span></a><a href="#c1"><span>What do I build?</span></a><a href="#c2"><span>How do I work?</span></a><a href="#c3"><span>What is my stack?</span></a>
     </nav>
     <p class="when" id="when" aria-hidden="true"><b id="mya">4,600</b>million years ago</p>
   </div>
@@ -86,14 +85,11 @@
   <section class="ch first" id="c0">
     <div data-rise style="--i:18">
       <h1 class="vh" id="title">Vireon</h1>
-      <p>How planets are made, told with 150,000 grains. A new permanent gallery, open from 14 February.</p>
-      <a class="pill" href="#c1">Begin 4.6 billion years ago</a>
-      <small>or just scroll</small>
     </div>
   </section>
-  <section class="ch" id="c1"><div class="cap"><h2>First, a cloud.</h2><p>Cold gas and dust, light-years across, drifting for millions of years. Then something nudges it, perhaps a dying star nearby, and it begins to fall in on itself.</p></div></section>
-  <section class="ch" id="c2"><div class="cap"><h2>Then a disc.</h2><p>As the cloud collapses it spins faster and flattens, like dough thrown in the air. At the center a star switches on. Around it, grains begin to stick together.</p></div></section>
-  <section class="ch last" id="c3"><div class="cap"><h2>Then worlds.</h2><p>Grains become pebbles, pebbles become boulders, and within a few million years the disc has swept itself into planets. One of them is the one you are standing on.</p><a class="pill" href="#" id="visit">Book a visit</a></div></section>
+  <section class="ch" id="c1"><div class="cap"><h2>What do I build?</h2><p>Independent products, developer tools and connected experiences across business, software and property.</p></div></section>
+  <section class="ch" id="c2"><div class="cap"><h2>How do I work?</h2><p>I start with the problem, map the system and data flow, then build with clear boundaries. Performance, accessibility and maintainability stay in the design from the start.</p></div></section>
+  <section class="ch last" id="c3"><div class="cap"><h2>What is my stack?</h2><p>HTML, TypeScript and Vue are the core languages. Three.js and WebGL support interactive rendering where a project needs them.</p></div></section>
 </main>
 
 <script data-cfasync="false">
