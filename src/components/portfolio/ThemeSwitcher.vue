@@ -62,24 +62,30 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="switcher" class="theme-switcher">
-    <VGlass
-      as="button"
+    <button
       class="theme-trigger"
       type="button"
-      :blur="3"
-      :scale="18"
-      :base-frequency="0.008"
-      :num-octaves="2"
       :aria-expanded="isOpen"
       aria-controls="theme-menu"
       aria-label="Open theme options"
       @click="isOpen = !isOpen"
     >
-      <span class="theme-trigger-label">THEMES</span>
-      <svg viewBox="0 0 16 16" aria-hidden="true">
-        <path d="m3.5 6 4.5 4 4.5-4" />
-      </svg>
-    </VGlass>
+      <VGlass
+        as="span"
+        class="theme-trigger-glass"
+        :blur="3"
+        :scale="18"
+        :base-frequency="0.008"
+        :num-octaves="2"
+        aria-hidden="true"
+      />
+      <span class="theme-trigger-content">
+        <span class="theme-trigger-label">THEMES</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m3.5 6 4.5 4 4.5-4" />
+        </svg>
+      </span>
+    </button>
 
     <div
       v-if="isOpen"

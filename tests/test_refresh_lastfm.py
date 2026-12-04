@@ -146,7 +146,7 @@ class LastFmRssTests(unittest.TestCase):
             "track": 4,
             "trackScope": "ALL_TIME_TOP_50",
         })
-        self.assertEqual(result["schemaVersion"], 5)
+        self.assertEqual(result["schemaVersion"], 6)
         self.assertNotIn("recentTracks", result)
         self.assertNotIn("playTotals", result)
         self.assertNotIn("topArtists", result)
