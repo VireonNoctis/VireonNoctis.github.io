@@ -35,6 +35,15 @@ export interface AniListFavorite {
   url: string;
 }
 export type AniListFavorites = Record<AniListFavoriteCategory, AniListFavorite[]>;
+export interface LastFmPlayTotals {
+  artistPlays: number;
+  albumPlays: number;
+  trackPlays: number;
+  artistEntries: number;
+  albumEntries: number;
+  trackEntries: number;
+  period: "ALL";
+}
 export interface Live {
   repos?: number;
   followers?: number;
@@ -45,6 +54,7 @@ export interface Live {
   lastFmArtists?: number;
   lastFmLovedTracks?: number;
   lastFmUpdatedAt?: string;
+  lastFmPlayTotals?: LastFmPlayTotals;
   track?: string;
   trackUrl?: string;
   trackImage?: string;

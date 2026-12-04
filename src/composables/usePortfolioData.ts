@@ -255,6 +255,10 @@ export function usePortfolioData() {
           image?: unknown; nowPlaying?: unknown; timestamp?: unknown;
         } | null;
         recentTracks?: unknown; topArtists?: unknown; topAlbums?: unknown; topTracks?: unknown;
+        playTotals?: {
+          artistPlays?: unknown; albumPlays?: unknown; trackPlays?: unknown;
+          artistEntries?: unknown; albumEntries?: unknown; trackEntries?: unknown; period?: unknown;
+        } | null;
       };
       const count = (value: unknown) =>
         typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value
@@ -291,6 +295,19 @@ export function usePortfolioData() {
       const topArtists = normalizeItems(payload.topArtists);
       const topAlbums = normalizeItems(payload.topAlbums);
       const topTracks = normalizeItems(payload.topTracks);
+      const rawPlayTotals = payload.playTotals;
+      const artistPlays = count(rawPlayTotals?.artistPlays);
+      const albumPlays = count(rawPlayTotals?.albumPlays);
+      const trackPlays = count(rawPlayTotals?.trackPlays);
+      const lastFmPlayTotals = artistPlays !== undefined && albumPlays !== undefined && trackPlays !== undefined
+        ? {
+            artistPlays, albumPlays, trackPlays,
+            artistEntries: count(rawPlayTotals?.artistEntries) ?? 0,
+            albumEntries: count(rawPlayTotals?.albumEntries) ?? 0,
+            trackEntries: count(rawPlayTotals?.trackEntries) ?? 0,
+            period: "ALL" as const
+          }
+        : undefined;
       live.value = {
         ...live.value,
         ...(count(profile?.scrobbles) !== undefined ? { scrobbles: count(profile?.scrobbles) } : {}),
@@ -305,6 +322,7 @@ export function usePortfolioData() {
         ...(topArtists ? { topArtists } : {}),
         ...(topAlbums ? { topAlbums } : {}),
         ...(topTracks ? { topTracks } : {}),
+        ...(lastFmPlayTotals ? { lastFmPlayTotals } : {}),
         ...(profileUpdatedAt ? { lastFmUpdatedAt: profileUpdatedAt } : {})
       };
       lastFmAlbum.value = stringValue(track?.album) ?? null;
