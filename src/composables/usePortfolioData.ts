@@ -37,6 +37,8 @@ export function usePortfolioData() {
   let controller: AbortController | null = null;
   let spotifyRefresh = 0;
   let lastFmRefresh = 0;
+  let spotifyLoading = false;
+  let lastFmLoading = false;
 
   async function loadCodeStats(signal: AbortSignal) {
     try {
@@ -64,6 +66,8 @@ export function usePortfolioData() {
   }
 
   async function loadSpotify(signal: AbortSignal) {
+    if (spotifyLoading || signal.aborted) return;
+    spotifyLoading = true;
     try {
       const path = new URL("https://raw.githubusercontent.com/VireonNoctis/VireonNoctis.github.io/main/public/spotify-now-playing.json");
       path.searchParams.set("ts", String(Date.now()));
@@ -98,6 +102,7 @@ export function usePortfolioData() {
         albumArtists: stringOrNull(data.albumArtists)
       };
     } catch { /* Live playback is progressive enhancement. */ }
+    finally { spotifyLoading = false; }
   }
 
   async function loadGithub(signal: AbortSignal) {
@@ -235,8 +240,11 @@ export function usePortfolioData() {
   }
 
   async function loadLastFm(signal: AbortSignal) {
+    if (lastFmLoading || signal.aborted) return;
+    lastFmLoading = true;
     try {
-      const response = await fetch("/lastfm-profile.json?ts=" + Date.now(), {
+      const response = await fetch(
+        "https://raw.githubusercontent.com/VireonNoctis/VireonNoctis.github.io/main/public/lastfm-profile.json?ts=" + Date.now(),
         cache: "no-store",
         signal
       });
@@ -304,8 +312,13 @@ export function usePortfolioData() {
       lastFmAlbum.value = stringValue(track?.album) ?? null;
     } catch {
       // Keep the last known public data visible while a refresh is unavailable.
-    }
+    } finally { lastFmLoading = false; }
   }
+  const refreshVisibleMedia = () => {
+    if (!controller || controller.signal.aborted || document.visibilityState !== "visible") return;
+    void loadSpotify(controller.signal);
+    void loadLastFm(controller.signal);
+  };
   onMounted(() => {
     controller = new AbortController();
     const signal = controller.signal;
@@ -314,16 +327,16 @@ export function usePortfolioData() {
     void loadGithub(signal);
     void loadAniList(signal);
     void loadLastFm(signal);
-    spotifyRefresh = window.setInterval(() => {
-      if (controller && !controller.signal.aborted) void loadSpotify(controller.signal);
-    }, 45_000);
-    lastFmRefresh = window.setInterval(() => {
-      if (controller && !controller.signal.aborted) void loadLastFm(controller.signal);
-    }, 10 * 60_000);
+    document.addEventListener("visibilitychange", refreshVisibleMedia);
+    window.addEventListener("focus", refreshVisibleMedia);
+    spotifyRefresh = window.setInterval(refreshVisibleMedia, 15_000);
+    lastFmRefresh = window.setInterval(refreshVisibleMedia, 15_000);
   });
 
   onBeforeUnmount(() => {
     controller?.abort();
+    document.removeEventListener("visibilitychange", refreshVisibleMedia);
+    window.removeEventListener("focus", refreshVisibleMedia);
     if (spotifyRefresh) window.clearInterval(spotifyRefresh);
     if (lastFmRefresh) window.clearInterval(lastFmRefresh);
   });

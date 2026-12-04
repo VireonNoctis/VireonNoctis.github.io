@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import AnimatedNumber from "../AnimatedNumber.vue";
 import type { PortfolioPageContext } from "../../types/PortfolioPageContext";
 
@@ -13,6 +13,56 @@ const lastFmCharts = computed(() => [
   { id: "albums", title: "TOP ALBUMS", items: context.live.topAlbums ?? [] },
   { id: "artists", title: "TOP ARTISTS", items: context.live.topArtists ?? [] }
 ].filter((chart) => chart.items.length));
+const albumArtElement = ref<HTMLDivElement | null>(null);
+let shatterTimeout = 0;
+
+function shatterArtwork(element: Element) {
+  const image = element as HTMLImageElement;
+  const wrapper = albumArtElement.value;
+  const source = image.currentSrc || image.src;
+  if (!wrapper || !source || image.dataset.fallback === "true") return;
+
+  if (shatterTimeout) window.clearTimeout(shatterTimeout);
+  wrapper.querySelector(".album-shatter")?.remove();
+
+  const layer = document.createElement("span");
+  layer.className = "album-shatter";
+  layer.setAttribute("aria-hidden", "true");
+  const triangles = [
+    "polygon(0 0,100% 0,0 100%)",
+    "polygon(100% 0,100% 100%,0 100%)"
+  ];
+
+  for (let row = 0; row < 3; row += 1) {
+    for (let column = 0; column < 3; column += 1) {
+      for (let triangle = 0; triangle < 2; triangle += 1) {
+        const shard = document.createElement("i");
+        shard.className = triangle === 0 ? "album-shard is-odd" : "album-shard is-even";
+        shard.style.left = (column * (100 / 3)) + "%";
+        shard.style.top = (row * (100 / 3)) + "%";
+        shard.style.backgroundImage = 'url("' + source.replaceAll('"', "%22") + '")';
+        shard.style.backgroundPosition = (column * 50) + "% " + (row * 50) + "%";
+        shard.style.clipPath = triangles[triangle];
+        shard.style.setProperty("--shard-x", ((column - 1) * 34 + (triangle ? 12 : -8)) + "px");
+        shard.style.setProperty("--shard-y", ((row - 1) * 38 + (triangle ? -9 : 11)) + "px");
+        shard.style.setProperty("--shard-rotation", ((triangle === 0 ? -1 : 1) * (22 + Math.abs(column - row) * 7)) + "deg");
+        shard.style.setProperty("--shard-delay", ((2 - Math.abs(column - 1) - Math.abs(row - 1)) * 24) + "ms");
+        layer.append(shard);
+      }
+    }
+  }
+
+  wrapper.append(layer);
+  shatterTimeout = window.setTimeout(() => {
+    layer.remove();
+    shatterTimeout = 0;
+  }, 760);
+}
+
+onBeforeUnmount(() => {
+  if (shatterTimeout) window.clearTimeout(shatterTimeout);
+});
+
 const visibleFavoriteCount = ref(5);
 const visibleFavoriteItems = computed(() => context.favoriteItems.slice(0, visibleFavoriteCount.value));
 watch(() => context.selectedFavoriteCategory, () => { visibleFavoriteCount.value = 5; });
@@ -33,8 +83,8 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
           <a href="https://www.last.fm/user/reasfeetadmirer" target="_blank" rel="noopener noreferrer">LAST.FM ↗</a>
         </div>
         <div class="listening-main">
-          <div class="album-art">
-            <Transition name="track-art" mode="out-in">
+          <div ref="albumArtElement" class="album-art">
+            <Transition name="track-art" mode="out-in" @before-leave="shatterArtwork">
               <img
                 v-if="context.listeningArtwork"
                 :key="context.listeningArtwork"

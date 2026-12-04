@@ -715,3 +715,17 @@ img,canvas,svg,video { max-width:100%; }
   .anilist-favorite-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .favorites-section { padding:15px; }
 }
+
+/* Listening artwork shatter */
+.album-art{position:relative;isolation:isolate;overflow:visible}
+.album-art>img{position:relative;z-index:0;border-radius:inherit}
+.album-shatter{position:absolute;inset:0;z-index:3;overflow:visible;pointer-events:none}
+.album-shard{position:absolute;width:33.3334%;height:33.3334%;background-repeat:no-repeat;background-size:300% 300%;transform:translateZ(0);will-change:transform,opacity,filter;animation:album-shatter-out 620ms cubic-bezier(.16,1,.3,1) forwards;animation-delay:var(--shard-delay)}
+.album-shard.is-odd{clip-path:polygon(0 0,100% 0,0 100%)}
+.album-shard.is-even{clip-path:polygon(100% 0,100% 100%,0 100%)}
+@keyframes album-shatter-out{to{opacity:0;transform:translate3d(var(--shard-x),var(--shard-y),0) rotate(var(--shard-rotation)) scale(.48);filter:blur(1.4px)}}
+.track-art-leave-active{transition:opacity 80ms linear}
+.track-art-leave-to{opacity:0}
+.track-art-enter-active{transition:opacity 260ms ease,filter 260ms ease}
+.track-art-enter-from{opacity:0;filter:brightness(.72) blur(2px)}
+@media(prefers-reduced-motion:reduce){.album-shard{animation:none;opacity:0}.track-art-leave-active,.track-art-enter-active{transition:none}}
