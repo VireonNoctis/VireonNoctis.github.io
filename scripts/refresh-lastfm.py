@@ -6,13 +6,16 @@ from __future__ import annotations
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
-PROFILE_URL = "https://www.last.fm/user/reasfeetadmirer"
+BASE_PROFILE_URL = "https://www.last.fm/user/reasfeetadmirer"
+PROFILE_URL = BASE_PROFILE_URL + "?artists_date_preset=ALL&albums_date_preset=ALL&tracks_date_preset=ALL&format=rss"
 OUTPUT = Path("public/lastfm-profile.json")
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
@@ -91,19 +94,120 @@ def absolute_url(value: str | None) -> str | None:
     return None
 
 
-def fetch_profile() -> str:
-    request = urllib.request.Request(
-        PROFILE_URL,
-        headers={
-            "User-Agent": "Mozilla/5.0 (compatible; VireonPortfolioStats/1.0; +https://vireonnoctis.github.io/)",
-            "Accept": "text/html,application/xhtml+xml",
-        },
+
+def parse_top_artists(root: dict[str, Any]) -> list[dict[str, Any]]:
+    section = first(
+        root,
+        lambda node: node["tag"] == "section" and node["attrs"].get("id") == "top-artists",
     )
-    with urllib.request.urlopen(request, timeout=25) as response:
-        if response.status != 200:
-            raise RuntimeError(f"Last.fm returned HTTP {response.status}")
-        raw = response.read(3_000_000)
-    return raw.decode("utf-8", errors="replace")
+    if not section:
+        return []
+
+    items = descendants(
+        section,
+        lambda node: node["tag"] == "li" and "grid-items-item" in classes(node),
+    )
+    result: list[dict[str, Any]] = []
+    for item in items[:8]:
+        name_block = first(
+            item,
+            lambda node: node["tag"] == "p" and "grid-items-item-main-text" in classes(node),
+        )
+        plays_block = first(
+            item,
+            lambda node: node["tag"] == "p" and "grid-items-item-aux-text" in classes(node),
+        )
+        name_link = first(name_block, lambda node: node["tag"] == "a") if name_block else None
+        image = first(item, lambda node: node["tag"] == "img")
+        name = text_content(name_link) if name_link else ""
+        playcount = number_from(text_content(plays_block)) if plays_block else None
+        if not name or playcount is None:
+            continue
+        entry: dict[str, Any] = {
+            "name": name,
+            "playcount": playcount,
+            "url": absolute_url(name_link["attrs"].get("href")) if name_link else None,
+            "image": absolute_url(image["attrs"].get("src")) if image else None,
+        }
+        result.append({key: value for key, value in entry.items() if value is not None})
+    return result
+
+
+def parse_table_chart(root: dict[str, Any], section_id: str) -> list[dict[str, Any]]:
+    section = first(
+        root,
+        lambda node: node["tag"] == "section" and node["attrs"].get("id") == section_id,
+    )
+    if not section:
+        return []
+
+    rows = descendants(
+        section,
+        lambda node: node["tag"] == "tr" and "chartlist-row" in classes(node),
+    )
+    result: list[dict[str, Any]] = []
+    for row in rows[:8]:
+        name_cell = first(row, lambda node: node["tag"] == "td" and "chartlist-name" in classes(node))
+        artist_cell = first(row, lambda node: node["tag"] == "td" and "chartlist-artist" in classes(node))
+        image_cell = first(row, lambda node: node["tag"] == "td" and "chartlist-image" in classes(node))
+        count_cell = first(row, lambda node: node["tag"] == "td" and "chartlist-bar" in classes(node))
+        name_link = first(name_cell, lambda node: node["tag"] == "a") if name_cell else None
+        artist_link = first(artist_cell, lambda node: node["tag"] == "a") if artist_cell else None
+        image = first(image_cell, lambda node: node["tag"] == "img") if image_cell else None
+        count_value = first(count_cell, lambda node: "chartlist-count-bar-value" in classes(node)) if count_cell else None
+        name = text_content(name_link) if name_link else ""
+        playcount = number_from(text_content(count_value or count_cell)) if count_value or count_cell else None
+        if not name or playcount is None:
+            continue
+
+        image_url = image["attrs"].get("src") if image else None
+        if isinstance(image_url, str):
+            image_url = re.sub(r"/64s/", "/300x300/", image_url)
+        entry: dict[str, Any] = {
+            "name": name,
+            "playcount": playcount,
+            "url": absolute_url(name_link["attrs"].get("href")) if name_link else None,
+            "artist": text_content(artist_link) if artist_link else None,
+            "image": absolute_url(image_url),
+        }
+        result.append({key: value for key, value in entry.items() if value is not None})
+    return result
+
+
+def fetch_profile() -> str:
+    urls = [
+        PROFILE_URL,
+        BASE_PROFILE_URL + "?artists_date_preset=ALL&albums_date_preset=ALL&tracks_date_preset=ALL",
+    ]
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+        ),
+        "Accept": (
+            "text/html,application/xhtml+xml,application/xml;q=0.9,"
+            "image/avif,image/webp,*/*;q=0.8"
+        ),
+        "Accept-Language": "en-US,en;q=0.9",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+        "Upgrade-Insecure-Requests": "1",
+    }
+    errors: list[str] = []
+    for url in urls:
+        for attempt in range(2):
+            request = urllib.request.Request(url, headers=headers)
+            try:
+                with urllib.request.urlopen(request, timeout=30) as response:
+                    if response.status != 200:
+                        raise RuntimeError(f"Last.fm returned HTTP {response.status}")
+                    raw = response.read(3_000_000)
+                    return raw.decode("utf-8", errors="replace")
+            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError) as error:
+                errors.append(f"{url}: {error}")
+                if attempt == 0:
+                    time.sleep(1.5)
+    raise RuntimeError("Last.fm public profile could not be fetched: " + " | ".join(errors[-3:]))
 
 
 def build_snapshot(markup: str) -> dict[str, Any]:
@@ -157,6 +261,7 @@ def build_snapshot(markup: str) -> dict[str, Any]:
             recent_track: dict[str, Any] = {
                 "name": track_name,
                 "artist": artist_name,
+                "album": album_image["attrs"].get("alt") if album_image else None,
                 "url": absolute_url(name_link["attrs"].get("href")) if name_link else None,
                 "image": absolute_url(image_url),
                 "nowPlaying": bool(timestamp_cell and "scrobbling now" in text_content(timestamp_cell).lower()),
@@ -164,18 +269,34 @@ def build_snapshot(markup: str) -> dict[str, Any]:
             if timestamp is not None:
                 recent_track["timestamp"] = timestamp
             recent_tracks.append({key: value for key, value in recent_track.items() if value is not None})
-    recent_track = recent_tracks[0] if recent_tracks else None
+
+    top_artists = parse_top_artists(root)
+    top_albums = parse_table_chart(root, "top-albums")
+    top_tracks = parse_table_chart(root, "top-tracks")
 
     if profile.get("scrobbles") is None or profile.get("artists") is None:
         raise RuntimeError("Last.fm profile markup did not contain usable profile totals")
 
+    play_totals = {
+        "artistPlays": sum(item["playcount"] for item in top_artists),
+        "albumPlays": sum(item["playcount"] for item in top_albums),
+        "trackPlays": sum(item["playcount"] for item in top_tracks),
+        "artistEntries": len(top_artists),
+        "albumEntries": len(top_albums),
+        "trackEntries": len(top_tracks),
+        "period": "ALL",
+    }
     return {
-        "schemaVersion": 2,
+        "schemaVersion": 3,
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "sourceUrl": PROFILE_URL,
         "profile": profile,
-        "recentTrack": recent_track,
+        "recentTrack": recent_tracks[0] if recent_tracks else None,
         "recentTracks": recent_tracks,
+        "topArtists": top_artists,
+        "topAlbums": top_albums,
+        "topTracks": top_tracks,
+        "playTotals": play_totals,
     }
 
 
@@ -189,7 +310,10 @@ def main() -> int:
             "Updated Last.fm snapshot: "
             f"{snapshot['profile']['scrobbles']:,} scrobbles, "
             f"{snapshot['profile']['artists']:,} artists, "
-            f"{len(snapshot['recentTracks'])} recent tracks"
+            f"{len(snapshot['recentTracks'])} recent tracks, "
+            f"{snapshot['playTotals']['artistPlays']:,} top-chart artist plays, "
+            f"{snapshot['playTotals']['albumPlays']:,} album plays, "
+            f"{snapshot['playTotals']['trackPlays']:,} track plays"
         )
         return 0
     except Exception as error:
