@@ -14,6 +14,11 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
+try:
+    from curl_cffi import requests as curl_requests
+except ImportError:  # Local parser tests do not need the HTTP client.
+    curl_requests = None
+
 BASE_PROFILE_URL = "https://www.last.fm/user/reasfeetadmirer"
 PROFILE_URL = BASE_PROFILE_URL + "?artists_date_preset=ALL&albums_date_preset=ALL&tracks_date_preset=ALL&format=rss"
 OUTPUT = Path("public/lastfm-profile.json")
@@ -180,10 +185,6 @@ def fetch_profile() -> str:
         BASE_PROFILE_URL + "?artists_date_preset=ALL&albums_date_preset=ALL&tracks_date_preset=ALL",
     ]
     headers = {
-        "User-Agent": (
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-        ),
         "Accept": (
             "text/html,application/xhtml+xml,application/xml;q=0.9,"
             "image/avif,image/webp,*/*;q=0.8"
@@ -196,17 +197,35 @@ def fetch_profile() -> str:
     errors: list[str] = []
     for url in urls:
         for attempt in range(2):
-            request = urllib.request.Request(url, headers=headers)
             try:
+                if curl_requests is not None:
+                    response = curl_requests.get(
+                        url,
+                        impersonate="chrome",
+                        headers=headers,
+                        timeout=30,
+                    )
+                    response.raise_for_status()
+                    return response.content[:3_000_000].decode("utf-8", errors="replace")
+
+                request = urllib.request.Request(
+                    url,
+                    headers={
+                        **headers,
+                        "User-Agent": (
+                            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                            "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                        ),
+                    },
+                )
                 with urllib.request.urlopen(request, timeout=30) as response:
                     if response.status != 200:
                         raise RuntimeError(f"Last.fm returned HTTP {response.status}")
-                    raw = response.read(3_000_000)
-                    return raw.decode("utf-8", errors="replace")
-            except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError) as error:
+                    return response.read(3_000_000).decode("utf-8", errors="replace")
+            except Exception as error:
                 errors.append(f"{url}: {error}")
                 if attempt == 0:
-                    time.sleep(1.5)
+                    time.sleep(2)
     raise RuntimeError("Last.fm public profile could not be fetched: " + " | ".join(errors[-3:]))
 
 
