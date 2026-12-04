@@ -1,60 +1,575 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-12-01T18:46:00Z",
-  "sourceUrl": "https://www.last.fm/user/reasfeetadmirer",
+  "schemaVersion": 4,
+  "generatedAt": "2026-12-04T16:13:47Z",
+  "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
+  "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 91871,
-    "artists": 4181,
-    "lovedTracks": 406
+    "scrobbles": 92739,
+    "artists": 4191,
+    "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "Belly",
-    "artist": "Wale",
-    "album": "everything is a lot.",
-    "url": "https://www.last.fm/music/Wale/_/Belly",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/300x300/d7d65c8737d00d22fdfd1d6b43cbcad9.jpg",
-    "nowPlaying": true
+    "name": "Run",
+    "artist": "killages",
+    "album": "Run",
+    "url": "https://www.last.fm/music/killages/_/Run",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/40c8003ae7580a0aa1ee0d16094b7136.jpg",
+    "nowPlaying": false
   },
+  "recentTracks": [
+    {
+      "name": "Run",
+      "artist": "killages",
+      "album": "Run",
+      "url": "https://www.last.fm/music/killages/_/Run",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/40c8003ae7580a0aa1ee0d16094b7136.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "I Hate Everything About You",
+      "artist": "Three Days Grace",
+      "album": "Three Days Grace",
+      "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "I Hate Everything About You",
+      "artist": "Three Days Grace",
+      "album": "Three Days Grace",
+      "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Scissors",
+      "artist": "Mckayla Twiggs",
+      "album": "Scissors",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Scissors",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f5a7fd6c8c8ebe230c2b22ff5902e8d8.png",
+      "nowPlaying": false
+    },
+    {
+      "name": "Scissors",
+      "artist": "Mckayla Twiggs",
+      "album": "Scissors",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Scissors",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f5a7fd6c8c8ebe230c2b22ff5902e8d8.png",
+      "nowPlaying": false
+    },
+    {
+      "name": "Vicious",
+      "artist": "Connor Kauffman",
+      "album": "Vicious",
+      "url": "https://www.last.fm/music/Connor+Kauffman/_/Vicious",
+      "nowPlaying": false
+    },
+    {
+      "name": "Vicious",
+      "artist": "Connor Kauffman",
+      "album": "Vicious",
+      "url": "https://www.last.fm/music/Connor+Kauffman/_/Vicious",
+      "nowPlaying": false
+    },
+    {
+      "name": "飞(FEY)1999",
+      "artist": "99 God",
+      "album": "飞(FEY)1999",
+      "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
+      "nowPlaying": false
+    },
+    {
+      "name": "飞(FEY)1999",
+      "artist": "99 God",
+      "album": "飞(FEY)1999",
+      "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
+      "nowPlaying": false
+    },
+    {
+      "name": "Maybe",
+      "artist": "Milehin",
+      "album": "Comfort Therapy",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Maybe",
+      "artist": "Milehin",
+      "album": "Comfort Therapy",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Run",
+      "artist": "killages",
+      "album": "Run",
+      "url": "https://www.last.fm/music/killages/_/Run",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/40c8003ae7580a0aa1ee0d16094b7136.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Run",
+      "artist": "killages",
+      "album": "Run",
+      "url": "https://www.last.fm/music/killages/_/Run",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/40c8003ae7580a0aa1ee0d16094b7136.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "I Hate Everything About You",
+      "artist": "Three Days Grace",
+      "album": "Three Days Grace",
+      "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "I Hate Everything About You",
+      "artist": "Three Days Grace",
+      "album": "Three Days Grace",
+      "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Scissors",
+      "artist": "Mckayla Twiggs",
+      "album": "Scissors",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Scissors",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f5a7fd6c8c8ebe230c2b22ff5902e8d8.png",
+      "nowPlaying": false
+    },
+    {
+      "name": "Scissors",
+      "artist": "Mckayla Twiggs",
+      "album": "Scissors",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Scissors",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f5a7fd6c8c8ebe230c2b22ff5902e8d8.png",
+      "nowPlaying": false
+    },
+    {
+      "name": "Vicious",
+      "artist": "Connor Kauffman",
+      "album": "Vicious",
+      "url": "https://www.last.fm/music/Connor+Kauffman/_/Vicious",
+      "nowPlaying": false
+    },
+    {
+      "name": "Vicious",
+      "artist": "Connor Kauffman",
+      "album": "Vicious",
+      "url": "https://www.last.fm/music/Connor+Kauffman/_/Vicious",
+      "nowPlaying": false
+    },
+    {
+      "name": "飞(FEY)1999",
+      "artist": "99 God",
+      "album": "飞(FEY)1999",
+      "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
+      "nowPlaying": false
+    },
+    {
+      "name": "飞(FEY)1999",
+      "artist": "99 God",
+      "album": "飞(FEY)1999",
+      "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
+      "nowPlaying": false
+    },
+    {
+      "name": "Maybe",
+      "artist": "Milehin",
+      "album": "Comfort Therapy",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Maybe",
+      "artist": "Milehin",
+      "album": "Comfort Therapy",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Maybe",
+      "artist": "Milehin",
+      "album": "Comfort Therapy",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Maybe",
+      "artist": "Milehin",
+      "album": "Comfort Therapy",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Scissors",
+      "artist": "Mckayla Twiggs",
+      "album": "Scissors",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Scissors",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f5a7fd6c8c8ebe230c2b22ff5902e8d8.png",
+      "nowPlaying": false
+    },
+    {
+      "name": "I Hate Everything About You",
+      "artist": "Three Days Grace",
+      "album": "Three Days Grace",
+      "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "I Hate Everything About You",
+      "artist": "Three Days Grace",
+      "album": "Three Days Grace",
+      "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Scissors",
+      "artist": "Mckayla Twiggs",
+      "album": "Scissors",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Scissors",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f5a7fd6c8c8ebe230c2b22ff5902e8d8.png",
+      "nowPlaying": false
+    },
+    {
+      "name": "Scissors",
+      "artist": "Mckayla Twiggs",
+      "album": "Scissors",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Scissors",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f5a7fd6c8c8ebe230c2b22ff5902e8d8.png",
+      "nowPlaying": false
+    },
+    {
+      "name": "Vicious",
+      "artist": "Connor Kauffman",
+      "album": "Vicious",
+      "url": "https://www.last.fm/music/Connor+Kauffman/_/Vicious",
+      "nowPlaying": false
+    },
+    {
+      "name": "Vicious",
+      "artist": "Connor Kauffman",
+      "album": "Vicious",
+      "url": "https://www.last.fm/music/Connor+Kauffman/_/Vicious",
+      "nowPlaying": false
+    },
+    {
+      "name": "飞(FEY)1999",
+      "artist": "99 God",
+      "album": "飞(FEY)1999",
+      "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
+      "nowPlaying": false
+    },
+    {
+      "name": "飞(FEY)1999",
+      "artist": "99 God",
+      "album": "飞(FEY)1999",
+      "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
+      "nowPlaying": false
+    },
+    {
+      "name": "Maybe",
+      "artist": "Milehin",
+      "album": "Comfort Therapy",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Maybe",
+      "artist": "Milehin",
+      "album": "Comfort Therapy",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Run",
+      "artist": "killages",
+      "album": "Run",
+      "url": "https://www.last.fm/music/killages/_/Run",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/40c8003ae7580a0aa1ee0d16094b7136.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Run",
+      "artist": "killages",
+      "album": "Run",
+      "url": "https://www.last.fm/music/killages/_/Run",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/40c8003ae7580a0aa1ee0d16094b7136.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "I Hate Everything About You",
+      "artist": "Three Days Grace",
+      "album": "Three Days Grace",
+      "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "I Hate Everything About You",
+      "artist": "Three Days Grace",
+      "album": "Three Days Grace",
+      "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Scissors",
+      "artist": "Mckayla Twiggs",
+      "album": "Scissors",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Scissors",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f5a7fd6c8c8ebe230c2b22ff5902e8d8.png",
+      "nowPlaying": false
+    },
+    {
+      "name": "Scissors",
+      "artist": "Mckayla Twiggs",
+      "album": "Scissors",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Scissors",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f5a7fd6c8c8ebe230c2b22ff5902e8d8.png",
+      "nowPlaying": false
+    },
+    {
+      "name": "Vicious",
+      "artist": "Connor Kauffman",
+      "album": "Vicious",
+      "url": "https://www.last.fm/music/Connor+Kauffman/_/Vicious",
+      "nowPlaying": false
+    },
+    {
+      "name": "Vicious",
+      "artist": "Connor Kauffman",
+      "album": "Vicious",
+      "url": "https://www.last.fm/music/Connor+Kauffman/_/Vicious",
+      "nowPlaying": false
+    },
+    {
+      "name": "飞(FEY)1999",
+      "artist": "99 God",
+      "album": "飞(FEY)1999",
+      "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
+      "nowPlaying": false
+    },
+    {
+      "name": "飞(FEY)1999",
+      "artist": "99 God",
+      "album": "飞(FEY)1999",
+      "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
+      "nowPlaying": false
+    },
+    {
+      "name": "Maybe",
+      "artist": "Milehin",
+      "album": "Comfort Therapy",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Maybe",
+      "artist": "Milehin",
+      "album": "Comfort Therapy",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Golddigger",
+      "artist": "Mckayla Twiggs",
+      "album": "Golddigger",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Golddigger",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/71ea446a2aa86856a89a10629a5155dc.jpg",
+      "nowPlaying": false
+    },
+    {
+      "name": "Golddigger",
+      "artist": "Mckayla Twiggs",
+      "album": "Golddigger",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Golddigger",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/71ea446a2aa86856a89a10629a5155dc.jpg",
+      "nowPlaying": false
+    }
+  ],
   "topArtists": [
     {
-      "name": "beabadoobee",
-      "playcount": 506,
-      "url": "https://www.last.fm/music/beabadoobee"
+      "name": "JPEGMAFIA",
+      "playcount": 2792,
+      "url": "https://www.last.fm/music/JPEGMAFIA",
+      "image": null
     },
     {
-      "name": "Daft Punk",
-      "playcount": 359,
-      "url": "https://www.last.fm/music/Daft+Punk"
+      "name": "Ka",
+      "playcount": 1837,
+      "url": "https://www.last.fm/music/Ka",
+      "image": null
     },
     {
-      "name": "Craig David",
-      "playcount": 348,
-      "url": "https://www.last.fm/music/Craig+David"
+      "name": "Eminem",
+      "playcount": 1762,
+      "url": "https://www.last.fm/music/Eminem",
+      "image": null
     },
     {
-      "name": "Pink Floyd",
-      "playcount": 346,
-      "url": "https://www.last.fm/music/Pink+Floyd"
+      "name": "The Weeknd",
+      "playcount": 1525,
+      "url": "https://www.last.fm/music/The+Weeknd",
+      "image": null
     },
     {
-      "name": "K1aus",
-      "playcount": 261,
-      "url": "https://www.last.fm/music/K1aus"
+      "name": "Nujabes",
+      "playcount": 1387,
+      "url": "https://www.last.fm/music/Nujabes",
+      "image": null
     },
     {
-      "name": "Frank Ocean",
-      "playcount": 186,
-      "url": "https://www.last.fm/music/Frank+Ocean"
+      "name": "Lithe",
+      "playcount": 1373,
+      "url": "https://www.last.fm/music/Lithe",
+      "image": null
     },
     {
-      "name": "LOVELI LORI",
-      "playcount": 129,
-      "url": "https://www.last.fm/music/LOVELI+LORI"
+      "name": "Novectacle",
+      "playcount": 1328,
+      "url": "https://www.last.fm/music/Novectacle",
+      "image": null
     },
     {
-      "name": "Don Toliver",
-      "playcount": 98,
-      "url": "https://www.last.fm/music/Don+Toliver"
+      "name": "Madvillain",
+      "playcount": 1198,
+      "url": "https://www.last.fm/music/Madvillain",
+      "image": null
     }
-  ]
+  ],
+  "topAlbums": [
+    {
+      "name": "Comfort Therapy",
+      "artist": "Milehin",
+      "url": "https://www.last.fm/music/Milehin/_/Maybe",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+      "playcount": 10
+    },
+    {
+      "name": "Scissors",
+      "artist": "Mckayla Twiggs",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Scissors",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f5a7fd6c8c8ebe230c2b22ff5902e8d8.png",
+      "playcount": 9
+    },
+    {
+      "name": "Three Days Grace",
+      "artist": "Three Days Grace",
+      "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
+      "playcount": 8
+    },
+    {
+      "name": "Vicious",
+      "artist": "Connor Kauffman",
+      "url": "https://www.last.fm/music/Connor+Kauffman/_/Vicious",
+      "image": null,
+      "playcount": 8
+    },
+    {
+      "name": "飞(FEY)1999",
+      "artist": "99 God",
+      "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
+      "image": null,
+      "playcount": 8
+    },
+    {
+      "name": "Run",
+      "artist": "killages",
+      "url": "https://www.last.fm/music/killages/_/Run",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/40c8003ae7580a0aa1ee0d16094b7136.jpg",
+      "playcount": 5
+    },
+    {
+      "name": "Golddigger",
+      "artist": "Mckayla Twiggs",
+      "url": "https://www.last.fm/music/Mckayla+Twiggs/_/Golddigger",
+      "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/71ea446a2aa86856a89a10629a5155dc.jpg",
+      "playcount": 2
+    }
+  ],
+  "topTracks": [
+    {
+      "name": "Luv (Sic) Grand Finale (feat. Shing02)",
+      "artist": "Nujabes",
+      "playcount": 397,
+      "url": "https://www.last.fm/music/Nujabes/_/Luv+(Sic)+Grand+Finale+(feat.+Shing02)",
+      "image": null
+    },
+    {
+      "name": "Tell Me (U Want It)",
+      "artist": "underscores",
+      "playcount": 379,
+      "url": "https://www.last.fm/music/underscores/_/Tell+Me+(U+Want+It)",
+      "image": null
+    },
+    {
+      "name": "Hollywood Forever",
+      "artist": "underscores",
+      "playcount": 365,
+      "url": "https://www.last.fm/music/underscores/_/Hollywood+Forever",
+      "image": null
+    },
+    {
+      "name": "Eminem - Smack You (Suge Knight & Ja Rule Diss)",
+      "artist": "I Am Hip-Hop",
+      "playcount": 331,
+      "url": "https://www.last.fm/music/I+Am+Hip-Hop/_/Eminem+-+Smack+You+(Suge+Knight+&+Ja+Rule+Diss)",
+      "image": null
+    },
+    {
+      "name": "Touch Tight",
+      "artist": "Lithe",
+      "playcount": 328,
+      "url": "https://www.last.fm/music/Lithe/_/Touch+Tight",
+      "image": null
+    },
+    {
+      "name": "Honeymoon",
+      "artist": "Don Toliver",
+      "playcount": 322,
+      "url": "https://www.last.fm/music/Don+Toliver/_/Honeymoon",
+      "image": null
+    },
+    {
+      "name": "FW19",
+      "artist": "Kuru",
+      "playcount": 303,
+      "url": "https://www.last.fm/music/Kuru/_/FW19",
+      "image": null
+    },
+    {
+      "name": "Moog City 2",
+      "artist": "C418",
+      "playcount": 295,
+      "url": "https://www.last.fm/music/C418/_/Moog+City+2",
+      "image": null
+    }
+  ],
+  "playTotals": {
+    "artistPlays": 13202,
+    "albumPlays": 50,
+    "trackPlays": 2720,
+    "artistEntries": 8,
+    "albumEntries": 7,
+    "trackEntries": 8,
+    "artistScope": "ALL_TIME_TOP_8",
+    "albumScope": "LATEST_50_SCROBBLES",
+    "trackScope": "ALL_TIME_TOP_8"
+  }
 }
