@@ -4,6 +4,7 @@ import { onBeforeUnmount, onMounted, ref } from "vue";
 const root = ref<HTMLElement | null>(null);
 const canvas = ref<HTMLCanvasElement | null>(null);
 const webglEnabled = ref(false);
+const particleTitleReady = ref(false);
 const introReady = ref(false);
 const activeChapter = ref(0);
 const stageReadout = ref("VIREON");
@@ -400,6 +401,9 @@ function draw(now: number) {
   gl.useProgram(program);
   setUniforms(now);
   gl.drawArrays(gl.POINTS, 0, Math.min(drawCount, particleCount));
+  if (!particleTitleReady.value && introProgress >= 1 && !gl.isContextLost()) {
+    particleTitleReady.value = true;
+  }
 }
 
 function resize() {
@@ -652,7 +656,7 @@ onBeforeUnmount(() => {
     <div class="cosmic-scroll">
       <section id="opening" class="cosmic-opening story-screen" aria-labelledby="cosmic-title">
         <div class="cosmic-opening-copy">
-          <h1 id="cosmic-title" :class="webglEnabled ? 'visually-hidden' : 'cosmic-fallback-title'">Vireon</h1>
+          <h1 id="cosmic-title" :class="particleTitleReady ? 'visually-hidden' : 'cosmic-fallback-title'">Vireon</h1>
           <h2>Who is Vireon?</h2>
           <p>A multidisciplinary builder working across business, software and property.</p>
         </div>
