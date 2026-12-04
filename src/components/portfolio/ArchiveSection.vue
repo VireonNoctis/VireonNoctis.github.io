@@ -8,10 +8,8 @@ const context = props.context;
 const genreTotal = computed(() =>
   (context.live.animeGenres ?? []).reduce((total: number, item: { count: number }) => total + item.count, 0)
 );
-const lastFmCharts = computed(() => [
-  { id: "recent", title: "RECENT TRACKS", items: context.live.recentTracks ?? [] }
-].filter((chart) => chart.items.length));
 const albumArtElement = ref<HTMLDivElement | null>(null);
+const currentTrackPlays = computed(() => context.live.lastFmCurrentTrackPlays);
 let shatterTimeout = 0;
 
 function shatterArtwork(element: Element) {
@@ -90,24 +88,47 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
           <a href="https://www.last.fm/user/reasfeetadmirer" target="_blank" rel="noopener noreferrer">LAST.FM ↗</a>
         </div>
         <div class="listening-main">
-          <div ref="albumArtElement" class="album-art">
-            <Transition name="track-art" mode="out-in" @before-leave="shatterArtwork">
-              <img
-                v-if="context.listeningArtwork"
-                :key="context.listeningArtwork"
-                :src="context.listeningArtwork"
-                :alt="context.listeningTrack + ' by ' + context.listeningArtist"
-                loading="lazy"
-                @error="context.handleArtworkError"
-              />
-              <img v-else key="lastfm-fallback" src="/brands/lastfm.svg" alt="Last.fm" />
-            </Transition>
+          <div class="listening-current">
+            <div ref="albumArtElement" class="album-art">
+              <Transition name="track-art" mode="out-in" @before-leave="shatterArtwork">
+                <img
+                  v-if="context.listeningArtwork"
+                  :key="context.listeningArtwork"
+                  :src="context.listeningArtwork"
+                  :alt="context.listeningTrack + ' by ' + context.listeningArtist"
+                  loading="lazy"
+                  @error="context.handleArtworkError"
+                />
+                <img v-else key="lastfm-fallback" src="/brands/lastfm.svg" alt="Last.fm" />
+              </Transition>
+            </div>
+            <div class="listening-copy">
+              <span class="interest-label">RECENT TRACK</span>
+              <h3 :title="context.listeningTrack">{{ context.listeningTrack }}</h3>
+              <p>{{ context.listeningArtist }}<template v-if="context.listeningAlbum && context.listeningAlbum !== 'Album unavailable'"> · {{ context.listeningAlbum }}</template></p>
+              <a v-if="context.listeningTrackUrl" class="text-arrow" :href="context.listeningTrackUrl" target="_blank" rel="noopener noreferrer">Open track ↗</a>
+            </div>
           </div>
-          <div class="listening-copy">
-            <span class="interest-label">RECENT TRACK</span>
-            <h3 :title="context.listeningTrack">{{ context.listeningTrack }}</h3>
-            <p>{{ context.listeningArtist }}<template v-if="context.listeningAlbum && context.listeningAlbum !== 'Album unavailable'"> · {{ context.listeningAlbum }}</template></p>
-            <a v-if="context.listeningTrackUrl" class="text-arrow" :href="context.listeningTrackUrl" target="_blank" rel="noopener noreferrer">Open track ↗</a>
+          <div class="listening-divider" aria-hidden="true"></div>
+          <div class="listening-play-stats" aria-label="Play counts for the current track">
+            <article class="listening-play-stat">
+              <span>ARTIST PLAYS</span>
+              <strong v-if="currentTrackPlays?.artist != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artist-plays'" :value="currentTrackPlays.artist" immediate /></strong>
+              <strong v-else>—</strong>
+              <small>ALL-TIME TOP 50</small>
+            </article>
+            <article class="listening-play-stat">
+              <span>ALBUM PLAYS</span>
+              <strong v-if="currentTrackPlays?.albumRecent != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-album-plays'" :value="currentTrackPlays.albumRecent" immediate /></strong>
+              <strong v-else>—</strong>
+              <small>LAST 50 SCROBBLES</small>
+            </article>
+            <article class="listening-play-stat">
+              <span>TRACK PLAYS</span>
+              <strong v-if="currentTrackPlays?.track != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-track-plays'" :value="currentTrackPlays.track" immediate /></strong>
+              <strong v-else>—</strong>
+              <small>ALL-TIME TOP 50</small>
+            </article>
           </div>
         </div>
         <div class="listening-metrics">
@@ -137,53 +158,6 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
         </div>
       </article>
     </div>
-
-    <section v-if="context.live.lastFmPlayTotals" class="lastfm-play-counts" aria-label="Last.fm play counts">
-      <div class="lastfm-play-counts-heading">
-        <span>PLAY COUNTS</span>
-        <small>ARTISTS / TRACKS · ALL-TIME TOP 8 · ALBUMS · LATEST 50 SCROBBLES</small>
-      </div>
-      <div class="lastfm-play-counts-grid">
-        <article class="lastfm-play-count">
-          <span>ARTIST PLAYS</span>
-          <strong><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artist-plays'" :value="context.live.lastFmPlayTotals.artistPlays" /></strong>
-          <small>{{ context.live.lastFmPlayTotals.artistEntries }} ARTISTS · ALL-TIME TOP 8</small>
-        </article>
-        <article class="lastfm-play-count">
-          <span>ALBUM PLAYS</span>
-          <strong><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-album-plays'" :value="context.live.lastFmPlayTotals.albumPlays" /></strong>
-          <small>{{ context.live.lastFmPlayTotals.albumEntries }} ALBUMS · LATEST 50 SCROBBLES</small>
-        </article>
-        <article class="lastfm-play-count">
-          <span>TRACK PLAYS</span>
-          <strong><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-track-plays'" :value="context.live.lastFmPlayTotals.trackPlays" /></strong>
-          <small>{{ context.live.lastFmPlayTotals.trackEntries }} TRACKS · ALL-TIME TOP 8</small>
-        </article>
-      </div>
-    </section>
-
-    <section v-if="lastFmCharts.length" class="lastfm-charts" aria-label="Last.fm listening history">
-      <article v-for="chart in lastFmCharts" :key="chart.id" class="lastfm-chart glass-panel">
-        <div class="lastfm-chart-heading">
-          <span>{{ chart.title }}</span>
-          <span>{{ chart.items.length }}</span>
-        </div>
-        <a
-          v-for="(item, index) in chart.items.slice(0, 6)"
-          :key="item.name + index"
-          class="lastfm-chart-row"
-          :href="item.url || 'https://www.last.fm/user/reasfeetadmirer'"
-          target="_blank"
-          rel="noopener noreferrer"
-        ><img v-if="item.image" :src="item.image" alt="" loading="lazy" decoding="async" />
-          <span v-else class="lastfm-chart-placeholder" aria-hidden="true"></span>
-          <span class="lastfm-chart-copy">
-            <strong>{{ item.name }}</strong>
-            <small>{{ item.artist || " " }}<template v-if="item.playcount"> · {{ Number(item.playcount).toLocaleString() }} PLAYS</template></small>
-          </span>
-        </a>
-      </article>
-    </section>
 
     <section v-if="context.hasFavoriteCollection" class="favorites-section glass-panel" aria-label="Favourite collections">
       <div class="favorites-heading">
@@ -224,7 +198,7 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
         </div>
       </Transition>
       <button v-if="visibleFavoriteItems.length < context.favoriteItems.length" type="button" class="favorites-more" @click="showMoreFavorites">
-        Show 5 more <span aria-hidden="true">＋</span>
+        Show more <span aria-hidden="true">＋</span>
       </button>
     </section>
   </section>

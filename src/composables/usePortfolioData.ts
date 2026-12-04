@@ -254,11 +254,10 @@ export function usePortfolioData() {
           name?: unknown; artist?: unknown; album?: unknown; url?: unknown;
           image?: unknown; nowPlaying?: unknown; timestamp?: unknown;
         } | null;
-        recentTracks?: unknown; topArtists?: unknown; topAlbums?: unknown; topTracks?: unknown;
-        playTotals?: {
-          artistPlays?: unknown; albumPlays?: unknown; trackPlays?: unknown;
-          artistEntries?: unknown; albumEntries?: unknown; trackEntries?: unknown;
-          artistScope?: unknown; albumScope?: unknown; trackScope?: unknown;
+        currentTrackPlays?: {
+          artist?: unknown;
+          albumRecent?: unknown;
+          track?: unknown;
         } | null;
       };
       const count = (value: unknown) =>
@@ -266,50 +265,21 @@ export function usePortfolioData() {
           : typeof value === "string" && /^\d+$/.test(value) ? Number(value) : undefined;
       const stringValue = (value: unknown) =>
         typeof value === "string" && value.trim() ? value.trim() : undefined;
-      const normalizeItems = (items: unknown) => Array.isArray(items)
-        ? items.flatMap((value) => {
-            if (!value || typeof value !== "object") return [];
-            const item = value as Record<string, unknown>;
-            const name = stringValue(item.name);
-            if (!name) return [];
-            const playcount = count(item.playcount);
-            const timestamp = count(item.timestamp);
-            return [{
-              name,
-              ...(playcount !== undefined ? { playcount } : {}),
-              ...(stringValue(item.url) ? { url: stringValue(item.url) } : {}),
-              ...(stringValue(item.artist) ? { artist: stringValue(item.artist) } : {}),
-              ...(stringValue(item.album) ? { album: stringValue(item.album) } : {}),
-              ...(stringValue(item.image) ? { image: stringValue(item.image) } : {}),
-              ...(typeof item.nowPlaying === "boolean" ? { nowPlaying: item.nowPlaying } : {}),
-              ...(timestamp !== undefined ? { timestamp } : {})
-            }];
-          })
-        : undefined;
       const profile = payload.profile;
       const track = payload.recentTrack;
       const profileUpdatedAt = stringValue(payload.generatedAt);
       const profileTimestamp = profileUpdatedAt ? Date.parse(profileUpdatedAt) : Number.NaN;
       const profileIsFresh = Number.isFinite(profileTimestamp) &&
         Date.now() >= profileTimestamp && Date.now() - profileTimestamp < 20 * 60 * 1000;
-      const recentTracks = normalizeItems(payload.recentTracks);
-      const topArtists = normalizeItems(payload.topArtists);
-      const topAlbums = normalizeItems(payload.topAlbums);
-      const topTracks = normalizeItems(payload.topTracks);
-      const rawPlayTotals = payload.playTotals;
-      const artistPlays = count(rawPlayTotals?.artistPlays);
-      const albumPlays = count(rawPlayTotals?.albumPlays);
-      const trackPlays = count(rawPlayTotals?.trackPlays);
-      const lastFmPlayTotals = artistPlays !== undefined && albumPlays !== undefined && trackPlays !== undefined
-        ? {
-            artistPlays, albumPlays, trackPlays,
-            artistEntries: count(rawPlayTotals?.artistEntries) ?? 0,
-            albumEntries: count(rawPlayTotals?.albumEntries) ?? 0,
-            trackEntries: count(rawPlayTotals?.trackEntries) ?? 0,
-            artistScope: rawPlayTotals?.artistScope === "ALL_TIME_TOP_8" ? "ALL_TIME_TOP_8" as const : "ALL_TIME_TOP_8" as const,
-            albumScope: rawPlayTotals?.albumScope === "LATEST_50_SCROBBLES" ? "LATEST_50_SCROBBLES" as const : "LATEST_50_SCROBBLES" as const,
-            trackScope: rawPlayTotals?.trackScope === "ALL_TIME_TOP_8" ? "ALL_TIME_TOP_8" as const : "ALL_TIME_TOP_8" as const
-          }
+      const rawCurrentTrackPlays = payload.currentTrackPlays;
+      const nullableCount = (value: unknown): number | null | undefined =>
+        value === null ? null : count(value);
+      const artistPlays = nullableCount(rawCurrentTrackPlays?.artist);
+      const albumRecent = nullableCount(rawCurrentTrackPlays?.albumRecent);
+      const trackPlays = nullableCount(rawCurrentTrackPlays?.track);
+      const lastFmCurrentTrackPlays = rawCurrentTrackPlays &&
+        artistPlays !== undefined && albumRecent !== undefined && trackPlays !== undefined
+        ? { artist: artistPlays, albumRecent, track: trackPlays }
         : undefined;
       live.value = {
         ...live.value,
@@ -321,11 +291,7 @@ export function usePortfolioData() {
         ...(stringValue(track?.url) ? { trackUrl: stringValue(track?.url) } : {}),
         ...(stringValue(track?.image) ? { trackImage: stringValue(track?.image) } : {}),
         ...(typeof track?.nowPlaying === "boolean" ? { playing: track.nowPlaying && profileIsFresh } : {}),
-        ...(recentTracks ? { recentTracks } : {}),
-        ...(topArtists ? { topArtists } : {}),
-        ...(topAlbums ? { topAlbums } : {}),
-        ...(topTracks ? { topTracks } : {}),
-        ...(lastFmPlayTotals ? { lastFmPlayTotals } : {}),
+        ...(lastFmCurrentTrackPlays ? { lastFmCurrentTrackPlays } : {}),
         ...(profileUpdatedAt ? { lastFmUpdatedAt: profileUpdatedAt } : {})
       };
       lastFmAlbum.value = stringValue(track?.album) ?? null;

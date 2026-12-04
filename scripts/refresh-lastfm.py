@@ -9,7 +9,6 @@ import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
-from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -107,7 +106,7 @@ def parse_recent(items: list[ET.Element]) -> list[dict[str, Any]]:
 
 def parse_top_artists(items: list[ET.Element]) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = []
-    for item in items[:8]:
+    for item in items[:50]:
         name = field(item, "artist") or (item.findtext("title") or "").strip()
         playcount = integer(field(item, "playcount"))
         if not name or playcount is None:
@@ -123,7 +122,7 @@ def parse_top_artists(items: list[ET.Element]) -> list[dict[str, Any]]:
 
 def parse_top_tracks(items: list[ET.Element]) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = []
-    for item in items[:8]:
+    for item in items[:50]:
         name = field(item, "track")
         artist = field(item, "artist")
         playcount = integer(field(item, "playcount"))
@@ -139,37 +138,60 @@ def parse_top_tracks(items: list[ET.Element]) -> list[dict[str, Any]]:
     return result
 
 
-def parse_recent_albums(recent_tracks: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    counts: Counter[tuple[str, str]] = Counter()
-    details: dict[tuple[str, str], dict[str, Any]] = {}
-    for track in recent_tracks:
-        album = track.get("album")
-        if not album:
-            continue
-        key = (track["artist"], album)
-        counts[key] += 1
-        details[key] = {
-            "name": album,
-            "artist": track["artist"],
-            "url": track.get("albumUrl") or track.get("url"),
-            "image": track.get("image"),
-        }
-    result = []
-    for key, count in counts.most_common(8):
-        result.append({**details[key], "playcount": count})
-    return result
+def current_track_plays(
+    recent_track: dict[str, Any] | None,
+    recent_tracks: list[dict[str, Any]],
+    top_artists: list[dict[str, Any]],
+    top_tracks: list[dict[str, Any]],
+) -> dict[str, int | None]:
+    if not recent_track:
+        return {"artist": None, "albumRecent": None, "track": None}
+
+    artist = str(recent_track.get("artist", "")).strip()
+    track = str(recent_track.get("name", "")).strip()
+    album = str(recent_track.get("album", "")).strip()
+    artist_key = artist.casefold()
+    track_key = track.casefold()
+    album_key = album.casefold()
+
+    artist_plays = next(
+        (item["playcount"] for item in top_artists
+         if str(item["name"]).casefold() == artist_key),
+        None,
+    )
+    track_plays = next(
+        (item["playcount"] for item in top_tracks
+         if str(item["artist"]).casefold() == artist_key
+         and str(item["name"]).casefold() == track_key),
+        None,
+    )
+    album_plays_recent = (
+        sum(
+            1 for item in recent_tracks
+            if album_key
+            and str(item.get("artist", "")).casefold() == artist_key
+            and str(item.get("album", "")).casefold() == album_key
+        )
+        if album_key else None
+    )
+
+    return {
+        "artist": artist_plays,
+        "albumRecent": album_plays_recent,
+        "track": track_plays,
+    }
 
 
 def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     _, recent_channel, recent_items = parse_feed(feeds["recent"])
     _, loved_channel, _ = parse_feed(feeds["loved"])
     _, artist_channel, artist_items = parse_feed(feeds["artists"])
-    _, track_channel, track_items = parse_feed(feeds["tracks"])
+    _, _, track_items = parse_feed(feeds["tracks"])
 
     recent_tracks = parse_recent(recent_items)
     top_artists = parse_top_artists(artist_items)
     top_tracks = parse_top_tracks(track_items)
-    top_albums = parse_recent_albums(recent_tracks)
+    recent_track = recent_tracks[0] if recent_tracks else None
 
     scrobbles = channel_total(recent_channel)
     artists = channel_total(artist_channel)
@@ -177,33 +199,18 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     if scrobbles is None or artists is None:
         raise RuntimeError("RSS feeds did not contain usable profile totals")
 
-    play_totals = {
-        "artistPlays": sum(item["playcount"] for item in top_artists),
-        "albumPlays": sum(item["playcount"] for item in top_albums),
-        "trackPlays": sum(item["playcount"] for item in top_tracks),
-        "artistEntries": len(top_artists),
-        "albumEntries": len(top_albums),
-        "trackEntries": len(top_tracks),
-        "artistScope": "ALL_TIME_TOP_8",
-        "albumScope": "LATEST_50_SCROBBLES",
-        "trackScope": "ALL_TIME_TOP_8",
-    }
     profile = {"scrobbles": scrobbles, "artists": artists}
     if loved_tracks is not None:
         profile["lovedTracks"] = loved_tracks
 
     return {
-        "schemaVersion": 4,
+        "schemaVersion": 5,
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
         "sourceUrl": FEED_URLS["recent"],
         "sourceType": "public Last.fm RSS mirror",
         "profile": profile,
-        "recentTrack": recent_tracks[0] if recent_tracks else None,
-        "recentTracks": recent_tracks,
-        "topArtists": top_artists,
-        "topAlbums": top_albums,
-        "topTracks": top_tracks,
-        "playTotals": play_totals,
+        "recentTrack": recent_track,
+        "currentTrackPlays": current_track_plays(recent_track, recent_tracks, top_artists, top_tracks),
     }
 
 
@@ -212,17 +219,16 @@ def main() -> int:
         snapshot = build_snapshot(fetch_profile())
         OUTPUT.parent.mkdir(parents=True, exist_ok=True)
         OUTPUT.write_text(
-            json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n",
+            json.dumps(snapshot, ensure_ascii=False, indent=2) + "\\n",
             encoding="utf-8",
         )
-        totals = snapshot["playTotals"]
+        plays = snapshot["currentTrackPlays"]
         print(
-            "Updated Last.fm RSS snapshot: "
+            "Updated Last.fm snapshot: "
             f"{snapshot['profile']['scrobbles']:,} scrobbles, "
             f"{snapshot['profile']['artists']:,} artists, "
-            f"{totals['artistPlays']:,} top-eight artist plays, "
-            f"{totals['albumPlays']:,} plays across recent albums, "
-            f"{totals['trackPlays']:,} top-eight track plays"
+            "current item matches (artist / album / track): "
+            f"{plays['artist']}, {plays['albumRecent']}, {plays['track']}"
         )
         return 0
     except Exception as error:

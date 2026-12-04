@@ -45,13 +45,13 @@ const status = computed(() => thinking.value ? thoughtText.value : "READY");
 const answer = computed(() => {
   if (selectedQuestion.value === "overview") return "Independent software products, developer tools, privacy-focused utilities and interactive experiences. The focus is on complete systems: how they are structured, how their parts connect, and how the finished experience feels to use.";
   if (selectedQuestion.value === "stack") {
-    if (!selectedTopic.value) return "HTML and TypeScript are the primary languages, with Vue as the main framework. Choose a layer to explore the wider stack.";
-    if (selectedTopic.value === "languages") return "HTML and TypeScript form the primary language layer. The remaining entries combine repository data with the supplied LunarX project breakdown.";
-    if (selectedTopic.value === "frameworks") return "Vue is the main framework, alongside the supporting frameworks and rendering tools shown in this breakdown.";
-    if (selectedTopic.value === "graphics") return "The graphics layer is built around direct rendering and 3D application work. WebGL and Three.js are shown as separate parts of that stack.";
-    return "The full view combines HTML, TypeScript, Vue and the supporting languages and frameworks, ordered by reported project line totals.";
+    if (!selectedTopic.value) return "The primary stack is TypeScript, Next.js and Rust. TypeScript drives the application layer, Next.js shapes the web experience, and Rust supports performance-focused systems. Choose a layer to explore the wider stack.";
+    if (selectedTopic.value === "languages") return "TypeScript and Rust are the primary languages, with HTML supporting the document and interface layer.";
+    if (selectedTopic.value === "frameworks") return "Next.js is the primary web framework, supported by the rendering and application tools used across the portfolio.";
+    if (selectedTopic.value === "graphics") return "WebGL and Three.js handle real-time rendering and the particle-based visual experience.";
+    return "The core stack is TypeScript, Next.js and Rust, supported by HTML, Vue and the rendering tools used across the portfolio.";
   }
-  if (selectedQuestion.value === "metrics") return "The overall footprint combines the GitHub repository snapshot with the LunarX project figures. Character and word totals include approximate LunarX estimates; the line and file totals are shown together.";
+  if (selectedQuestion.value === "metrics") return "The portfolio totals bring together the code, files, characters and words tracked across the projects.";
   if (selectedQuestion.value === "approach") return "Start with the problem and its constraints. Map the domain, architecture and data flow, choose the smallest stack that fits, then build a reliable core before refining the interface. Performance, accessibility and maintainability belong in the design from the beginning.";
   return "The simplest way to reach me is through either of these two profiles.";
 });
@@ -65,21 +65,27 @@ const expandedAnswer = computed(() => {
 const languages = computed<StackItem[]>(() => context.languageCards.map((item) => ({
   name: item.name, lines: item.lines, group: "LANGUAGE"
 })).sort((left, right) => {
-  const rank = (name: string) => name === "HTML" ? 0 : name === "TypeScript" ? 1 : 2;
+  const rank = (name: string) => name === "TypeScript" ? 0 : name === "Rust" ? 1 : name === "HTML" ? 2 : 3;
   return rank(left.name) - rank(right.name) || right.lines - left.lines;
 }));
 const frameworks = computed<StackItem[]>(() => context.frameworkCards
   .filter((item) => item.lines > 0)
   .map((item) => ({ name: item.name, lines: item.lines, group: "FRAMEWORK / RUNTIME" }))
   .sort((left, right) => {
-    const rank = (name: string) => name === "Vue" || name === "Vue.js" ? 0 : 1;
+    const rank = (name: string) => name === "Next.js" || name === "Nextjs" ? 0 : 1;
     return rank(left.name) - rank(right.name) || right.lines - left.lines;
   }));
 const stackItems = computed<StackItem[]>(() => {
   if (selectedTopic.value === "languages") return languages.value;
   if (selectedTopic.value === "frameworks") return frameworks.value;
   if (selectedTopic.value === "graphics") return frameworks.value.filter((item) => ["WebGL", "Three.js"].includes(item.name));
-  if (selectedTopic.value === "fullstack") return [...languages.value, ...frameworks.value].sort((a, b) => b.lines - a.lines);
+  if (selectedTopic.value === "fullstack") return [...languages.value, ...frameworks.value].sort((a, b) => {
+    const rank = (name: string) => {
+      const normalized = name.toLowerCase();
+      return normalized === "typescript" ? 0 : normalized === "next.js" || normalized === "nextjs" ? 1 : normalized === "rust" ? 2 : normalized === "html" ? 3 : 4;
+    };
+    return rank(a.name) - rank(b.name) || b.lines - a.lines;
+  });
   return [];
 });
 const visibleStackItems = computed(() => stackExpanded.value ? stackItems.value : stackItems.value.slice(0, 5));
@@ -87,8 +93,8 @@ const canExpandStack = computed(() => stackItems.value.length > 5);
 const metrics = computed(() => [
   { label: "Lines of code", value: context.portfolioTotals.lines, note: "combined total" },
   { label: "Files", value: context.portfolioTotals.files, note: "combined total" },
-  { label: "Characters", value: context.portfolioTotals.characters, note: "approximate" },
-  { label: "Words", value: context.portfolioTotals.words, note: "approximate" }
+  { label: "Characters", value: context.portfolioTotals.characters, note: "tracked total" },
+  { label: "Words", value: context.portfolioTotals.words, note: "tracked total" }
 ]);
 
 function beginThinking() {
@@ -177,7 +183,7 @@ onBeforeUnmount(() => {
         <div class="evidence-question-bubble">{{ currentPrompt }}</div>
         <article class="assistant-response" :aria-busy="thinking" aria-live="polite">
           <div class="assistant-response-byline">
-            <span class="assistant-avatar">V</span>
+            <img class="assistant-avatar" src="/brands/vireon-mark.svg" width="28" height="28" alt="" aria-hidden="true" />
             <span><strong>Vireon</strong><small>ASSISTANT</small></span>
             <span v-if="thinking" class="assistant-thinking" aria-label="Composing response"><i></i><i></i><i></i></span>
           </div>

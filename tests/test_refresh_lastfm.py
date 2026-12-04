@@ -59,41 +59,51 @@ class LastFmRssTests(unittest.TestCase):
             ),
         }
 
-    def test_profile_recent_track_and_all_time_chart_counts(self):
+    def test_profile_and_current_track_counts_are_matched(self):
         result = MODULE.build_snapshot(self.feeds)
         self.assertEqual(result["profile"], {
             "scrobbles": 92739, "artists": 4191, "lovedTracks": 409
         })
         self.assertEqual(result["recentTrack"]["name"], "Track A")
         self.assertEqual(result["recentTrack"]["timestamp"], 1796380144)
-        self.assertEqual(result["topArtists"][0]["playcount"], 12)
-        self.assertEqual(result["topTracks"][0]["playcount"], 4)
-        self.assertEqual(result["playTotals"], {
-            "artistPlays": 20,
-            "albumPlays": 3,
-            "trackPlays": 7,
-            "artistEntries": 2,
-            "albumEntries": 2,
-            "trackEntries": 2,
-            "artistScope": "ALL_TIME_TOP_8",
-            "albumScope": "LATEST_50_SCROBBLES",
-            "trackScope": "ALL_TIME_TOP_8",
+        self.assertEqual(result["currentTrackPlays"], {
+            "artist": 12,
+            "albumRecent": 2,
+            "track": 4,
         })
+        self.assertEqual(result["schemaVersion"], 5)
+        self.assertNotIn("recentTracks", result)
+        self.assertNotIn("playTotals", result)
+        self.assertNotIn("topArtists", result)
+        self.assertNotIn("topTracks", result)
+
+    def test_missing_current_track_matches_stay_unknown(self):
+        recent = [{"name": "Unlisted Track", "artist": "Unlisted Artist", "album": "Unlisted Album"}]
+        result = MODULE.current_track_plays(recent[0], recent, [], [])
+        self.assertEqual(result, {"artist": None, "albumRecent": 1, "track": None})
+        missing_album = {"name": "Track", "artist": "Artist"}
+        self.assertEqual(
+            MODULE.current_track_plays(missing_album, [missing_album], [], []),
+            {"artist": None, "albumRecent": None, "track": None},
+        )
 
     def test_invalid_rss_fails_instead_of_publishing_zero_totals(self):
         with self.assertRaises(Exception):
             MODULE.build_snapshot({**self.feeds, "artists": "<html>blocked</html>"})
 
-    def test_recent_album_counts_only_include_scrobbles_with_album_metadata(self):
-        tracks = [
-            {"name": "A", "artist": "X", "album": "Same"},
-            {"name": "B", "artist": "X", "album": "Same"},
-            {"name": "C", "artist": "Y", "album": "Same"},
-            {"name": "D", "artist": "Y"},
-        ]
-        result = MODULE.parse_recent_albums(tracks)
-        self.assertEqual(result[0]["playcount"], 2)
-        self.assertEqual(result[1]["playcount"], 1)
+    def test_chart_parsers_read_more_than_the_display_count(self):
+        artist_items = "".join(
+            f"<item><title>Artist {index}</title><lfm:artist>Artist {index}</lfm:artist><lfm:playcount>{index}</lfm:playcount></item>"
+            for index in range(1, 61)
+        )
+        track_items = "".join(
+            f"<item><lfm:artist>Artist {index}</lfm:artist><lfm:track>Track {index}</lfm:track><lfm:playcount>{index}</lfm:playcount></item>"
+            for index in range(1, 61)
+        )
+        _, _, parsed_artists = MODULE.parse_feed(feed(artist_items, 4191))
+        _, _, parsed_tracks = MODULE.parse_feed(feed(track_items, 14195))
+        self.assertEqual(len(MODULE.parse_top_artists(parsed_artists)), 50)
+        self.assertEqual(len(MODULE.parse_top_tracks(parsed_tracks)), 50)
 
 
 if __name__ == "__main__":
