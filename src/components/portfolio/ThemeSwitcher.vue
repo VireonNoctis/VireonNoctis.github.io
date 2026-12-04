@@ -77,7 +77,6 @@ onBeforeUnmount(() => {
         :scale="18"
         :base-frequency="0.008"
         :num-octaves="2"
-        aria-hidden="true"
       />
       <span class="theme-trigger-content">
         <span class="theme-trigger-label">THEMES</span>
