@@ -40,25 +40,43 @@ function shatterArtwork(element: Element) {
   const layer = document.createElement("span");
   layer.className = "album-shatter";
   layer.setAttribute("aria-hidden", "true");
-  const triangles = [
-    "polygon(0 0,100% 0,0 100%)",
-    "polygon(100% 0,100% 100%,0 100%)"
-  ];
+  const columns = 5;
+  const rows = 5;
+  const seed = Array.from(source).reduce((value, character) => value + character.charCodeAt(0), 0);
+  let randomState = seed || 1;
+  const random = () => {
+    randomState = (randomState * 1664525 + 1013904223) >>> 0;
+    return randomState / 4294967296;
+  };
 
-  for (let row = 0; row < 3; row += 1) {
-    for (let column = 0; column < 3; column += 1) {
+  // Triangular glass shards follow the jittered-grid approach used by open shatter effects.
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      const left = column * (100 / columns);
+      const top = row * (100 / rows);
+      const split = random() > 0.5;
+      const triangles = split
+        ? ["polygon(0 0,100% 0,100% 100%)", "polygon(0 0,100% 100%,0 100%)"]
+        : ["polygon(0 0,100% 0,0 100%)", "polygon(100% 0,100% 100%,0 100%)"];
+
       for (let triangle = 0; triangle < 2; triangle += 1) {
         const shard = document.createElement("i");
-        shard.className = triangle === 0 ? "album-shard is-odd" : "album-shard is-even";
-        shard.style.left = (column * (100 / 3)) + "%";
-        shard.style.top = (row * (100 / 3)) + "%";
+        const directionX = column - (columns - 1) / 2;
+        const directionY = row - (rows - 1) / 2;
+        const impulse = 22 + random() * 22;
+        shard.className = "album-shard";
+        shard.style.left = left + "%";
+        shard.style.top = top + "%";
         shard.style.backgroundImage = 'url("' + source.replaceAll('"', "%22") + '")';
-        shard.style.backgroundPosition = (column * 50) + "% " + (row * 50) + "%";
+        shard.style.backgroundPosition = (column * 25) + "% " + (row * 25) + "%";
         shard.style.clipPath = triangles[triangle];
-        shard.style.setProperty("--shard-x", ((column - 1) * 34 + (triangle ? 12 : -8)) + "px");
-        shard.style.setProperty("--shard-y", ((row - 1) * 38 + (triangle ? -9 : 11)) + "px");
-        shard.style.setProperty("--shard-rotation", ((triangle === 0 ? -1 : 1) * (22 + Math.abs(column - row) * 7)) + "deg");
-        shard.style.setProperty("--shard-delay", ((2 - Math.abs(column - 1) - Math.abs(row - 1)) * 24) + "ms");
+        shard.style.setProperty("--shard-x", (directionX * impulse + (random() - 0.5) * 16) + "px");
+        shard.style.setProperty("--shard-y", (directionY * impulse + (random() - 0.5) * 16) + "px");
+        shard.style.setProperty("--shard-z", (18 + random() * 52) + "px");
+        shard.style.setProperty("--shard-rx", ((random() - 0.5) * 105) + "deg");
+        shard.style.setProperty("--shard-ry", ((random() - 0.5) * 105) + "deg");
+        shard.style.setProperty("--shard-rotation", ((random() - 0.5) * 70) + "deg");
+        shard.style.setProperty("--shard-delay", (Math.hypot(directionX, directionY) * 16 + random() * 24) + "ms");
         layer.append(shard);
       }
     }
@@ -68,7 +86,7 @@ function shatterArtwork(element: Element) {
   shatterTimeout = window.setTimeout(() => {
     layer.remove();
     shatterTimeout = 0;
-  }, 760);
+  }, 980);
 }
 
 onBeforeUnmount(() => {
