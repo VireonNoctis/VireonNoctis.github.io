@@ -8,7 +8,7 @@ on:
     types: [spotify_now_playing_updated]
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -69,22 +69,6 @@ jobs:
           if not all(checks.values()):
               sys.exit(1)
           PY
-
-      - name: Publish the generated homepage to the Pages branch root
-        run: |
-          cp dist/index.html index.html
-          git add --force index.html
-          if git diff --cached --quiet -- index.html; then
-            echo "The branch-root homepage is already current."
-            exit 0
-          fi
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: publish generated Pages homepage"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

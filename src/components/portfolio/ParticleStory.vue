@@ -2,6 +2,10 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import sourceHtml from "./particle-morph.html?raw";
 
+const emit = defineEmits<{
+  ready: [target: HTMLElement];
+}>();
+
 const mount = ref<HTMLDivElement | null>(null);
 const injected: HTMLElement[] = [];
 
@@ -27,6 +31,14 @@ onMounted(() => {
     document.body.append(script);
     injected.push(script);
   }
+
+  const header = host.querySelector<HTMLElement>(".bar");
+  if (!header) return;
+
+  const themeTarget = document.createElement("div");
+  themeTarget.className = "theme-switcher-slot";
+  header.append(themeTarget);
+  emit("ready", themeTarget);
 });
 
 onBeforeUnmount(() => {

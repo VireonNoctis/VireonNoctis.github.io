@@ -36,10 +36,14 @@ export function usePortfolioData() {
   const spotify = ref<SpotifyPlaybackSnapshot>({ ...EMPTY_SPOTIFY });
   let controller: AbortController | null = null;
   let mediaRefresh = 0;
+  let codeStatsRefresh = 0;
+  let codeStatsLoading = false;
   let spotifyLoading = false;
   let lastFmLoading = false;
 
   async function loadCodeStats(signal: AbortSignal) {
+    if (codeStatsLoading || signal.aborted) return;
+    codeStatsLoading = true;
     try {
       const response = await fetch(
         "https://raw.githubusercontent.com/VireonNoctis/VireonNoctis/main/code-stats.json?ts=" + Date.now(),
@@ -60,7 +64,9 @@ export function usePortfolioData() {
       codeStats.value = payload as CodeStats;
       codeStatsStatus.value = "ready";
     } catch {
-      if (!signal.aborted) codeStatsStatus.value = "unavailable";
+      if (!signal.aborted && !codeStats.value) codeStatsStatus.value = "unavailable";
+    } finally {
+      codeStatsLoading = false;
     }
   }
 
@@ -321,6 +327,10 @@ export function usePortfolioData() {
     void loadSpotify(controller.signal);
     void loadLastFm(controller.signal);
   };
+  const refreshCodeStats = () => {
+    if (!controller || controller.signal.aborted || document.visibilityState !== "visible") return;
+    void loadCodeStats(controller.signal);
+  };
   onMounted(() => {
     controller = new AbortController();
     const signal = controller.signal;
@@ -331,14 +341,20 @@ export function usePortfolioData() {
     void loadLastFm(signal);
     document.addEventListener("visibilitychange", refreshVisibleMedia);
     window.addEventListener("focus", refreshVisibleMedia);
+    document.addEventListener("visibilitychange", refreshCodeStats);
+    window.addEventListener("focus", refreshCodeStats);
     mediaRefresh = window.setInterval(refreshVisibleMedia, 15_000);
+    codeStatsRefresh = window.setInterval(refreshCodeStats, 5 * 60_000);
   });
 
   onBeforeUnmount(() => {
     controller?.abort();
     document.removeEventListener("visibilitychange", refreshVisibleMedia);
     window.removeEventListener("focus", refreshVisibleMedia);
+    document.removeEventListener("visibilitychange", refreshCodeStats);
+    window.removeEventListener("focus", refreshCodeStats);
     if (mediaRefresh) window.clearInterval(mediaRefresh);
+    if (codeStatsRefresh) window.clearInterval(codeStatsRefresh);
   });
 
   return { repos, codeStats, codeStatsStatus, githubStatus, live, spotify, lastFmAlbum };

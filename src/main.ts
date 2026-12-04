@@ -13,9 +13,16 @@ import "./styles/portfolio-rest.css";
 import "./styles/portfolio-overrides.css";
 import "./styles/portfolio-redesign.css";
 
-document.documentElement.dataset.theme = "nothing";
+let initialTheme: "nothing" | "mono" = "nothing";
+try {
+  initialTheme = localStorage.getItem("vireon-theme") === "mono" ? "mono" : "nothing";
+} catch {
+  // Default to the site's warm palette when storage is unavailable.
+}
+
+document.documentElement.dataset.theme = initialTheme;
 document.documentElement.style.colorScheme = "dark";
-document.body.dataset.theme = "nothing";
+document.body.dataset.theme = initialTheme;
 
 const app = createApp(App);
 app.directive("tactile", tactileDirective);

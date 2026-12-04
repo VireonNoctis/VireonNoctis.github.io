@@ -4,7 +4,7 @@ import AnimatedNumber from "../AnimatedNumber.vue";
 import type { PortfolioPageContext } from "../../types/PortfolioPageContext";
 
 type Topic = "languages" | "frameworks" | "graphics" | "fullstack";
-type StackItem = { name: string; lines: number; group: string };
+type StackItem = { name: string; lines: number; group: string; repositories: number };
 
 const props = defineProps<{ context: PortfolioPageContext }>();
 const context = props.context;
@@ -63,17 +63,24 @@ const expandedAnswer = computed(() => {
 });
 
 const languages = computed<StackItem[]>(() => context.languageCards.map((item) => ({
-  name: item.name, lines: item.lines, group: "LANGUAGE"
+  name: item.name, lines: item.lines, group: "LANGUAGE", repositories: 0
 })).sort((left, right) => {
   const rank = (name: string) => name === "TypeScript" ? 0 : name === "Rust" ? 1 : name === "HTML" ? 2 : 3;
   return rank(left.name) - rank(right.name) || right.lines - left.lines;
 }));
 const frameworks = computed<StackItem[]>(() => context.frameworkCards
-  .filter((item) => item.lines > 0)
-  .map((item) => ({ name: item.name, lines: item.lines, group: "FRAMEWORK / RUNTIME" }))
+  .map((item) => ({
+    name: item.name,
+    lines: item.lines,
+    group: "FRAMEWORK / RUNTIME",
+    repositories: item.repositories
+  }))
   .sort((left, right) => {
     const rank = (name: string) => name === "Next.js" || name === "Nextjs" ? 0 : 1;
-    return rank(left.name) - rank(right.name) || right.lines - left.lines;
+    return rank(left.name) - rank(right.name) ||
+      right.repositories - left.repositories ||
+      right.lines - left.lines ||
+      left.name.localeCompare(right.name);
   }));
 const stackItems = computed<StackItem[]>(() => {
   if (selectedTopic.value === "languages") return languages.value;
@@ -84,7 +91,9 @@ const stackItems = computed<StackItem[]>(() => {
       const normalized = name.toLowerCase();
       return normalized === "typescript" ? 0 : normalized === "next.js" || normalized === "nextjs" ? 1 : normalized === "rust" ? 2 : normalized === "html" ? 3 : 4;
     };
-    return rank(a.name) - rank(b.name) || b.lines - a.lines;
+    return rank(a.name) - rank(b.name) ||
+      b.repositories - a.repositories ||
+      b.lines - a.lines;
   });
   return [];
 });
@@ -207,7 +216,7 @@ onBeforeUnmount(() => {
             <div v-if="selectedQuestion === 'stack' && selectedTopic" class="assistant-stack">
               <div class="assistant-stack-heading">
                 <strong>{{ topics.find((topic) => topic.id === selectedTopic)?.label }}</strong>
-                <span>{{ stackItems.length }} ITEMS</span>
+                <span>{{ selectedTopic === "frameworks" || selectedTopic === "graphics" ? "GITHUB + LUNARX" : stackItems.length + " ITEMS" }}</span>
               </div>
               <div class="assistant-stack-list">
                 <div v-for="item in visibleStackItems" :key="item.group + item.name" class="assistant-stack-row">
@@ -215,7 +224,16 @@ onBeforeUnmount(() => {
                     <strong>{{ item.name }}</strong>
                     <small>{{ item.group }}</small>
                   </span>
-                  <span class="assistant-stack-count"><AnimatedNumber :value="item.lines" immediate /><small>LINES</small></span>
+                  <span class="assistant-stack-counts">
+                    <span v-if="item.group === 'FRAMEWORK / RUNTIME'" class="assistant-stack-count">
+                      <AnimatedNumber :value="item.repositories" immediate />
+                      <small>GITHUB REPOS</small>
+                    </span>
+                    <span v-if="item.lines > 0" class="assistant-stack-count">
+                      <AnimatedNumber :value="item.lines" immediate />
+                      <small>{{ item.group === "FRAMEWORK / RUNTIME" ? "LUNARX LINES" : "LINES" }}</small>
+                    </span>
+                  </span>
                 </div>
               </div>
               <button v-if="canExpandStack" class="assistant-more" type="button" @click="stackExpanded = !stackExpanded">
