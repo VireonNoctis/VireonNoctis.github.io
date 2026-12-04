@@ -155,18 +155,20 @@ let lastFrame = 0;
 let slowFrames = 0;
 let frameSamples = 0;
 let drawOnceQueued = false;
-let introTimer = 0;
 const desktopCount = 150000;
 
 function particleBudget() {
-  if (window.innerWidth >= 760) return desktopCount;
   const device = navigator as Navigator & { deviceMemory?: number };
   const memoryFactor = device.deviceMemory !== undefined && device.deviceMemory <= 2 ? .72
     : device.deviceMemory !== undefined && device.deviceMemory <= 4 ? .88 : 1;
   const coreFactor = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4 ? .88 : 1;
-  const pixels = window.innerWidth * window.innerHeight;
-  const estimate = Math.round(pixels * .22 * memoryFactor * coreFactor / 1000) * 1000;
-  return Math.max(36000, Math.min(100000, estimate));
+  const width = window.innerWidth;
+  const pixels = width * Math.max(1, window.innerHeight);
+  const constrained = width < 1100 || memoryFactor < 1 || coreFactor < 1;
+  const ceiling = constrained ? 60000 : desktopCount;
+  const floor = width < 760 ? 28000 : 36000;
+  const estimate = Math.round(pixels * .12 * memoryFactor * coreFactor / 1000) * 1000;
+  return Math.max(floor, Math.min(ceiling, estimate));
 }
 
 function randomGenerator(seed: number) {
@@ -516,6 +518,7 @@ function handleVisibility() {
 }
 
 function initialize() {
+  introReady.value = true;
   const node = canvas.value;
   if (!node) return;
   const context = node.getContext("webgl2", {
@@ -572,7 +575,6 @@ function initialize() {
     draw(introStart);
   } else {
     beginRendering();
-    introTimer = window.setTimeout(() => { introReady.value = true; }, 2600);
   }
   document.fonts?.ready.then(() => resize());
 }
@@ -620,7 +622,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   stopRendering();
-  if (introTimer) window.clearTimeout(introTimer);
   resizeObserver?.disconnect();
   visibilityObserver?.disconnect();
   chapterObserver?.disconnect();
