@@ -286,7 +286,7 @@ export function usePortfolioData() {
       const profileUpdatedAt = stringValue(payload.generatedAt);
       const profileTimestamp = profileUpdatedAt ? Date.parse(profileUpdatedAt) : Number.NaN;
       const profileIsFresh = Number.isFinite(profileTimestamp) &&
-        Date.now() >= profileTimestamp && Date.now() - profileTimestamp < 5 * 60 * 1000;
+        Date.now() >= profileTimestamp && Date.now() - profileTimestamp < 20 * 60 * 1000;
       const recentTracks = normalizeItems(payload.recentTracks);
       const topArtists = normalizeItems(payload.topArtists);
       const topAlbums = normalizeItems(payload.topAlbums);

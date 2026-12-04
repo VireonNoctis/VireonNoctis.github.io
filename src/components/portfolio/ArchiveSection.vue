@@ -9,9 +9,7 @@ const genreTotal = computed(() =>
   (context.live.animeGenres ?? []).reduce((total: number, item: { count: number }) => total + item.count, 0)
 );
 const lastFmCharts = computed(() => [
-  { id: "tracks", title: "TOP TRACKS", items: context.live.topTracks ?? [] },
-  { id: "albums", title: "TOP ALBUMS", items: context.live.topAlbums ?? [] },
-  { id: "artists", title: "TOP ARTISTS", items: context.live.topArtists ?? [] }
+  { id: "recent", title: "RECENT TRACKS", items: context.live.recentTracks ?? [] }
 ].filter((chart) => chart.items.length));
 const albumArtElement = ref<HTMLDivElement | null>(null);
 let shatterTimeout = 0;

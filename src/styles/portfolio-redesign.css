@@ -633,7 +633,7 @@ body::before,body::after { display:none!important; }
 .section-index,.eyebrow-label,.interest-label,.assistant-section-label { color:rgba(255,255,255,.58); }
 .section-intro h2,.section-intro h2 em { color:#fff; }
 .section-intro>p,.work-card-index { display:none!important; }
-.evidence-demo { display:block; margin-bottom:clamp(34px,5vw,62px); padding:clamp(18px,3vw,36px); border:1px solid rgba(255,255,255,.14); border-radius:22px; background:#080808; box-shadow:none; overflow:hidden; }
+.evidence-demo { display:grid; grid-template-columns:minmax(210px,.7fr) minmax(0,1.3fr); align-items:start; gap:clamp(16px,3vw,34px); margin-bottom:clamp(34px,5vw,62px); padding:clamp(18px,3vw,36px); border:1px solid rgba(255,255,255,.14); border-radius:22px; background:#080808; box-shadow:none; overflow:hidden; }
 .assistant-heading { margin-bottom:24px; }
 .assistant-heading h2 { margin:9px 0 0; color:#fff; font-size:clamp(30px,4.2vw,52px); font-weight:560; letter-spacing:-.06em; }
 .assistant-layout { display:grid; grid-template-columns:minmax(210px,.7fr) minmax(0,1.3fr); gap:clamp(16px,3vw,34px); min-width:0; }
@@ -676,7 +676,7 @@ body::before,body::after { display:none!important; }
 .listening-metrics { gap:8px; }
 .listening-metrics>div { min-width:0; padding:12px 8px; border:1px solid rgba(255,255,255,.11); background:rgba(255,255,255,.025); }
 .listening-metrics strong,.listening-metrics .animated-number { color:#fff!important; font:600 clamp(23px,3.5vw,38px)/1 var(--sans)!important; letter-spacing:-.06em; font-variant-numeric:tabular-nums; }
-.lastfm-charts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:14px; }
+.lastfm-charts { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; margin-top:14px; }
 .lastfm-chart { min-width:0; padding:17px; border-radius:18px; }
 .lastfm-chart-heading { display:flex; justify-content:space-between; padding-bottom:12px; border-bottom:1px solid rgba(255,255,255,.12); color:rgba(255,255,255,.7); font:8px var(--mono); letter-spacing:.12em; }
 .lastfm-chart-row { display:grid; grid-template-columns:36px minmax(0,1fr); align-items:center; gap:9px; min-width:0; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.07); text-decoration:none; }
