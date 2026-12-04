@@ -131,11 +131,6 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
             </article>
           </div>
         </div>
-        <div class="listening-metrics">
-          <div><strong v-if="context.live.scrobbles !== undefined"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-scrobbles'" :value="context.live.scrobbles" immediate /></strong><strong v-else>—</strong><span>SCROBBLES</span></div>
-          <div><strong v-if="context.live.lastFmArtists !== undefined"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artists'" :value="context.live.lastFmArtists" immediate /></strong><strong v-else>—</strong><span>ARTISTS</span></div>
-          <div><strong v-if="context.live.lastFmLovedTracks !== undefined"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-loved'" :value="context.live.lastFmLovedTracks" immediate /></strong><strong v-else>—</strong><span>LOVED</span></div>
-        </div>
       </article>
 
       <article class="interest-panel media-panel glass-panel">
