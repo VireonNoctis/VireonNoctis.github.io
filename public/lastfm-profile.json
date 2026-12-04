@@ -1,18 +1,19 @@
 {
   "schemaVersion": 5,
-  "generatedAt": "2026-12-04T17:25:03Z",
+  "generatedAt": "2026-12-04T17:35:36Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 92743,
+    "scrobbles": 92749,
     "artists": 4191,
     "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "飞(FEY)1999",
-    "artist": "99 God",
-    "album": "飞(FEY)1999",
-    "url": "https://www.last.fm/music/99+God/_/%E9%A3%9E(FEY)1999",
+    "name": "I Hate Everything About You",
+    "artist": "Three Days Grace",
+    "album": "Three Days Grace",
+    "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
     "nowPlaying": false
   },
   "currentTrackPlays": {
