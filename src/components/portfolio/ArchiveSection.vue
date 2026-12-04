@@ -141,23 +141,23 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
     <section v-if="context.live.lastFmPlayTotals" class="lastfm-play-counts" aria-label="Last.fm play counts">
       <div class="lastfm-play-counts-heading">
         <span>PLAY COUNTS</span>
-        <small>TOP CHART ENTRIES · ALL TIME</small>
+        <small>ARTISTS / TRACKS · ALL-TIME TOP 8 · ALBUMS · LATEST 50 SCROBBLES</small>
       </div>
       <div class="lastfm-play-counts-grid">
         <article class="lastfm-play-count">
           <span>ARTIST PLAYS</span>
           <strong><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artist-plays'" :value="context.live.lastFmPlayTotals.artistPlays" /></strong>
-          <small>{{ context.live.lastFmPlayTotals.artistEntries }} ARTISTS</small>
+          <small>{{ context.live.lastFmPlayTotals.artistEntries }} ARTISTS · ALL-TIME TOP 8</small>
         </article>
         <article class="lastfm-play-count">
           <span>ALBUM PLAYS</span>
           <strong><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-album-plays'" :value="context.live.lastFmPlayTotals.albumPlays" /></strong>
-          <small>{{ context.live.lastFmPlayTotals.albumEntries }} ALBUMS</small>
+          <small>{{ context.live.lastFmPlayTotals.albumEntries }} ALBUMS · LATEST 50 SCROBBLES</small>
         </article>
         <article class="lastfm-play-count">
           <span>TRACK PLAYS</span>
           <strong><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-track-plays'" :value="context.live.lastFmPlayTotals.trackPlays" /></strong>
-          <small>{{ context.live.lastFmPlayTotals.trackEntries }} TRACKS</small>
+          <small>{{ context.live.lastFmPlayTotals.trackEntries }} TRACKS · ALL-TIME TOP 8</small>
         </article>
       </div>
     </section>
