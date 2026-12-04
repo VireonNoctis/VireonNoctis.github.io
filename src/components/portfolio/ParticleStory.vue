@@ -575,12 +575,12 @@ function initialize() {
 
 function observeChapters() {
   if (!root.value || typeof IntersectionObserver === "undefined") return;
-  const chapterNodes = Array.from(root.value.querySelectorAll<HTMLElement>("[data-chapter]"));
+  const chapterNodes = Array.from(root.value.querySelectorAll<HTMLElement>(".story-screen"));
   chapterObserver = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      const next = Number((entry.target as HTMLElement).dataset.chapter ?? 0);
-      if (Number.isFinite(next)) activeChapter.value = next;
+      const next = chapterNodes.indexOf(entry.target as HTMLElement);
+      if (next >= 0) activeChapter.value = next;
     }
   }, { threshold: .55 });
   chapterNodes.forEach((node) => chapterObserver?.observe(node));
@@ -650,28 +650,28 @@ onBeforeUnmount(() => {
       <span class="cosmic-readout" :class="{ 'is-visible': activeChapter > 0 }">{{ stageReadout }}</span>
     </div>
     <div class="cosmic-scroll">
-      <section id="opening" class="cosmic-opening story-screen" data-chapter="0" aria-labelledby="cosmic-title">
+      <section id="opening" class="cosmic-opening story-screen" aria-labelledby="cosmic-title">
         <div class="cosmic-opening-copy">
           <h1 id="cosmic-title" :class="webglEnabled ? 'visually-hidden' : 'cosmic-fallback-title'">Vireon</h1>
           <h2>Who is Vireon?</h2>
           <p>A multidisciplinary builder working across business, software and property.</p>
         </div>
       </section>
-      <section id="chapter-cloud" class="cosmic-chapter story-screen" data-chapter="1" aria-labelledby="cloud-title">
+      <section id="chapter-cloud" class="cosmic-chapter story-screen" aria-labelledby="cloud-title">
         <div class="cosmic-chapter-copy">
           <span class="cosmic-eyebrow">BUILD</span>
           <h2 id="cloud-title">What do you build?</h2>
           <p>Independent products, developer tools and connected experiences—from architecture through interaction.</p>
         </div>
       </section>
-      <section id="chapter-disc" class="cosmic-chapter story-screen" data-chapter="2" aria-labelledby="disc-title">
+      <section id="chapter-disc" class="cosmic-chapter story-screen" aria-labelledby="disc-title">
         <div class="cosmic-chapter-copy">
           <span class="cosmic-eyebrow">APPROACH</span>
           <h2 id="disc-title">How do you approach a problem?</h2>
           <p>Understand the problem, map the system, establish clear boundaries and refine the experience.</p>
         </div>
       </section>
-      <section id="chapter-worlds" class="cosmic-chapter story-screen" data-chapter="3" aria-labelledby="worlds-title">
+      <section id="chapter-worlds" class="cosmic-chapter story-screen" aria-labelledby="worlds-title">
         <div class="cosmic-chapter-copy">
           <span class="cosmic-eyebrow">PRINCIPLES</span>
           <h2 id="worlds-title">What matters most?</h2>
