@@ -9,12 +9,15 @@ import time
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+from urllib.parse import urljoin
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 USERNAME = "reasfeetadmirer"
 BASE_URL = "https://lfm.xiffy.nl/" + USERNAME
+PROFILE_URL = "https://www.last.fm/user/" + USERNAME
 FEED_URLS = {
     "recent": BASE_URL,
     "loved": BASE_URL + "/loved",
@@ -23,7 +26,7 @@ FEED_URLS = {
 }
 OUTPUT = Path("public/lastfm-profile.json")
 LFM_NS = "{https://www.last.fm/api}"
-USER_AGENT = "VireonPortfolioStats/2.0 (+https://vireonnoctis.github.io/)"
+USER_AGENT = "VireonPortfolioStats/3.0 (+https://vireonnoctis.github.io/)"
 
 def fetch_feed(url: str) -> str:
     request = urllib.request.Request(
@@ -49,7 +52,189 @@ def fetch_feed(url: str) -> str:
 
 
 def fetch_profile() -> dict[str, str]:
-    return {name: fetch_feed(url) for name, url in FEED_URLS.items()}
+    feeds = {name: fetch_feed(url) for name, url in FEED_URLS.items()}
+    try:
+        feeds["profile_html"] = fetch_page(PROFILE_URL)
+    except Exception as error:
+        print(f"Public Last.fm profile scrape unavailable; using RSS fallback: {error}", file=sys.stderr)
+    return feeds
+
+
+
+def fetch_page(url: str) -> str:
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.8",
+            "Cache-Control": "no-cache",
+        },
+    )
+    errors: list[str] = []
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"Last.fm profile returned HTTP {response.status}")
+                return response.read(4_000_000).decode("utf-8", errors="replace")
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError) as error:
+            errors.append(str(error))
+            if attempt < 2:
+                time.sleep(1.0 + attempt)
+    raise RuntimeError(f"Could not fetch {url}: {'; '.join(errors)}")
+
+
+
+
+class PublicProfileHTMLParser(HTMLParser):
+    """Read only the public profile summary and recent-scrobble rows."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.profile: dict[str, int] = {}
+        self.recent_tracks: list[dict[str, Any]] = []
+        self._metadata: dict[str, Any] | None = None
+        self._metadata_target: str | None = None
+        self._row: dict[str, Any] | None = None
+        self._anchor_target: str | None = None
+        self._anchor_text: list[str] = []
+        self._in_album_cell = False
+
+    def _finish_metadata(self) -> None:
+        if self._metadata is None:
+            return
+        label = " ".join(self._metadata["title"]).strip().casefold()
+        raw_value = " ".join(self._metadata["value"]).strip()
+        value = integer(raw_value)
+        field_names = {
+            "scrobbles": "scrobbles",
+            "artists": "artists",
+            "loved tracks": "lovedTracks",
+        }
+        field_name = field_names.get(label)
+        if field_name and value is not None:
+            self.profile[field_name] = value
+        self._metadata = None
+        self._metadata_target = None
+
+    def _finish_row(self) -> None:
+        if self._row is None:
+            return
+        name = " ".join(str(self._row.get("name", "")).split()).strip()
+        artist = " ".join(str(self._row.get("artist", "")).split()).strip()
+        if name and artist:
+            entry: dict[str, Any] = {
+                "name": name,
+                "artist": artist,
+                "nowPlaying": bool(self._row.get("nowPlaying")),
+            }
+            for key in ("album", "image", "url", "timestamp"):
+                value = self._row.get(key)
+                if value not in (None, ""):
+                    entry[key] = value
+            self.recent_tracks.append(entry)
+        self._row = None
+        self._anchor_target = None
+        self._anchor_text = []
+        self._in_album_cell = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        values = {key: value or "" for key, value in attrs}
+        classes = set(values.get("class", "").split())
+
+        if tag == "li" and "header-metadata-item" in classes:
+            if self._metadata is not None:
+                self._finish_metadata()
+            self._metadata = {"depth": 1, "title": [], "value": []}
+            return
+
+        if self._metadata is not None:
+            self._metadata["depth"] += 1
+            if tag == "h4" and "header-metadata-title" in classes:
+                self._metadata_target = "title"
+            elif tag == "p" and self._metadata_target is None:
+                self._metadata_target = "value"
+            return
+
+        if tag == "tr" and "chartlist-row" in classes:
+            if self._row is not None:
+                self._finish_row()
+            explicit_now_playing = (
+                "chartlist-row--nowplaying" in classes
+                or "chartlist-row--now-playing" in classes
+                or values.get("data-nowplaying", "").casefold() in {"1", "true", "yes"}
+                or values.get("data-now-playing", "").casefold() in {"1", "true", "yes"}
+            )
+            self._row = {
+                "timestamp": integer(values.get("data-timestamp", "")),
+                "nowPlaying": explicit_now_playing,
+            }
+            return
+
+        if self._row is None:
+            return
+
+        if tag == "a":
+            if values.get("data-track-name"):
+                self._row["name"] = values["data-track-name"]
+            if values.get("data-artist-name"):
+                self._row["artist"] = values["data-artist-name"]
+            if values.get("data-track-url"):
+                self._row["url"] = urljoin(PROFILE_URL, values["data-track-url"])
+            if "chartlist-name" in classes:
+                self._anchor_target = "name"
+                self._anchor_text = []
+                if values.get("href"):
+                    self._row.setdefault("url", urljoin(PROFILE_URL, values["href"]))
+            elif "chartlist-artist" in classes:
+                self._anchor_target = "artist"
+                self._anchor_text = []
+        elif tag == "td" and "chartlist-image" in classes:
+            self._in_album_cell = True
+        elif tag == "img" and self._in_album_cell:
+            if values.get("alt"):
+                self._row["album"] = values["alt"].strip()
+            image_url = values.get("src") or values.get("data-src")
+            if image_url:
+                self._row["image"] = urljoin(PROFILE_URL, image_url)
+
+    def handle_data(self, data: str) -> None:
+        if self._metadata is not None and self._metadata_target:
+            self._metadata[self._metadata_target].append(data)
+        if self._row is not None and self._anchor_target:
+            self._anchor_text.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        if self._metadata is not None:
+            if tag in {"h4", "p"}:
+                self._metadata_target = None
+            self._metadata["depth"] -= 1
+            if self._metadata["depth"] <= 0:
+                self._finish_metadata()
+            return
+
+        if self._row is None:
+            return
+        if tag == "a" and self._anchor_target:
+            value = " ".join("".join(self._anchor_text).split()).strip()
+            if value:
+                self._row.setdefault(self._anchor_target, value)
+            self._anchor_target = None
+            self._anchor_text = []
+        elif tag == "td":
+            self._in_album_cell = False
+        elif tag == "tr":
+            self._finish_row()
+
+
+def parse_public_profile_html(markup: str) -> dict[str, Any]:
+    parser = PublicProfileHTMLParser()
+    parser.feed(markup)
+    parser.close()
+    return {
+        "profile": parser.profile,
+        "recentTracks": parser.recent_tracks[:5],
+    }
 
 
 def parse_feed(markup: str) -> tuple[ET.Element, ET.Element, list[ET.Element]]:
@@ -67,7 +252,7 @@ def field(node: ET.Element, name: str) -> str:
 
 def integer(value: str) -> int | None:
     try:
-        result = int(value.strip())
+        result = int(value.strip().replace(",", ""))
         return result if result >= 0 else None
     except (AttributeError, TypeError, ValueError):
         return None
@@ -213,27 +398,68 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     recent_tracks = parse_recent(recent_items)
     top_artists = parse_top_artists(artist_items)
     top_tracks = parse_top_tracks(track_items)
-    recent_track = recent_tracks[0] if recent_tracks else None
+    rss_recent_track = recent_tracks[0] if recent_tracks else None
+    public_profile = parse_public_profile_html(feeds.get("profile_html", ""))
+    public_recent_tracks = public_profile["recentTracks"]
+    public_recent_track = public_recent_tracks[0] if public_recent_tracks else None
 
-    scrobbles = channel_total(recent_channel)
-    artists = channel_total(artist_channel)
-    loved_tracks = channel_total(loved_channel)
+    recent_track = public_recent_track or rss_recent_track
+    if public_recent_track and rss_recent_track:
+        same_track = (
+            str(public_recent_track.get("name", "")).casefold()
+            == str(rss_recent_track.get("name", "")).casefold()
+            and str(public_recent_track.get("artist", "")).casefold()
+            == str(rss_recent_track.get("artist", "")).casefold()
+        )
+        if same_track:
+            if rss_recent_track.get("image"):
+                public_recent_track["image"] = rss_recent_track["image"]
+            if rss_recent_track.get("nowPlaying") is True:
+                public_recent_track["nowPlaying"] = True
+
+    rss_scrobbles = channel_total(recent_channel)
+    rss_artists = channel_total(artist_channel)
+    rss_loved_tracks = channel_total(loved_channel)
+    public_counts = public_profile["profile"]
+    scrobbles = public_counts.get("scrobbles", rss_scrobbles)
+    artists = public_counts.get("artists", rss_artists)
+    loved_tracks = public_counts.get("lovedTracks", rss_loved_tracks)
     if scrobbles is None or artists is None:
-        raise RuntimeError("RSS feeds did not contain usable profile totals")
+        raise RuntimeError("Public profile and RSS feeds did not contain usable profile totals")
 
     profile = {"scrobbles": scrobbles, "artists": artists}
     if loved_tracks is not None:
         profile["lovedTracks"] = loved_tracks
 
-    return {
-        "schemaVersion": 5,
+    profile_page_available = bool(public_counts or public_recent_tracks)
+    source_type = (
+        "public Last.fm profile HTML + RSS chart mirror"
+        if profile_page_available else "public Last.fm RSS mirror"
+    )
+    source_url = PROFILE_URL if profile_page_available else FEED_URLS["recent"]
+    counts_recent_tracks = recent_tracks
+    if public_recent_track and rss_recent_track and (
+        str(public_recent_track.get("name", "")).casefold()
+        != str(rss_recent_track.get("name", "")).casefold()
+        or str(public_recent_track.get("artist", "")).casefold()
+        != str(rss_recent_track.get("artist", "")).casefold()
+    ):
+        counts_recent_tracks = [public_recent_track, *recent_tracks]
+
+    snapshot: dict[str, Any] = {
+        "schemaVersion": 6,
         "generatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
-        "sourceUrl": FEED_URLS["recent"],
-        "sourceType": "public Last.fm RSS mirror",
+        "sourceUrl": source_url,
+        "sourceType": source_type,
         "profile": profile,
         "recentTrack": recent_track,
-        "currentTrackPlays": current_track_plays(recent_track, recent_tracks, top_artists, top_tracks),
+        "currentTrackPlays": current_track_plays(
+            recent_track, counts_recent_tracks, top_artists, top_tracks
+        ),
     }
+    if public_recent_tracks:
+        snapshot["recentTracks"] = public_recent_tracks
+    return snapshot
 
 
 def serialize_snapshot(snapshot: dict[str, Any]) -> str:

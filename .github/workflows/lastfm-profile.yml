@@ -8,7 +8,7 @@ on:
       - "scripts/refresh-lastfm.py"
       - "tests/test_refresh_lastfm.py"
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -36,7 +36,7 @@ jobs:
       - name: Test public profile parsing
         run: python -m unittest discover -s tests -v
 
-      - name: Refresh public Last.fm data without an API key
+      - name: Scrape public Last.fm profile and refresh RSS chart data
         run: python scripts/refresh-lastfm.py
 
       - name: Publish changed profile data

@@ -21,6 +21,28 @@ def feed(items: str, total: int) -> str:
     )
 
 
+
+PUBLIC_PROFILE_HTML = """
+<p class="player-bar-track js-player-status" aria-label="now playing">&nbsp;</p>
+<ul class="header-metadata">
+  <li class="header-metadata-item"><h4 class="header-metadata-title">Scrobbles</h4><div class="header-metadata-display"><p>92,768</p></div></li>
+  <li class="header-metadata-item"><h4 class="header-metadata-title">Artists</h4><div class="header-metadata-display"><p>4,191</p></div></li>
+  <li class="header-metadata-item"><h4 class="header-metadata-title">Loved tracks</h4><div class="header-metadata-display"><p>409</p></div></li>
+</ul>
+<table><tbody>
+  <tr class="chartlist-row chartlist-row--with-artist" data-scrobble-row="" data-timestamp="1796407554">
+    <td><a class="chartlist-play-button" data-track-name="Track A" data-artist-name="Artist A" data-track-url="/music/Artist+A/_/Track+A">Play track</a></td>
+    <td class="chartlist-image"><a class="cover-art"><img src="https://lastfm-img.freetls.fastly.net/i/u/64s/album.jpg" alt="Album A" /></a></td>
+    <td><a class="chartlist-name" href="/music/Artist+A/_/Track+A">Track A</a></td>
+    <td><a class="chartlist-artist" href="/music/Artist+A">Artist A</a></td>
+  </tr>
+  <tr class="chartlist-row chartlist-row--with-artist" data-timestamp="1796407000">
+    <td><a class="chartlist-play-button" data-track-name="Track B" data-artist-name="Artist A" data-track-url="/music/Artist+A/_/Track+B">Play track</a></td>
+    <td class="chartlist-image"><img src="https://lastfm-img.freetls.fastly.net/i/u/64s/album-b.jpg" alt="Album B" /></td>
+  </tr>
+</tbody></table>
+"""
+
 class LastFmRssTests(unittest.TestCase):
     def setUp(self):
         self.feeds = {
@@ -59,6 +81,50 @@ class LastFmRssTests(unittest.TestCase):
                 14195,
             ),
         }
+
+
+    def test_public_profile_html_extracts_summary_and_recent_scrobbles(self):
+        result = MODULE.parse_public_profile_html(PUBLIC_PROFILE_HTML)
+        self.assertEqual(result["profile"], {
+            "scrobbles": 92768, "artists": 4191, "lovedTracks": 409
+        })
+        self.assertEqual(len(result["recentTracks"]), 2)
+        self.assertEqual(result["recentTracks"][0], {
+            "name": "Track A",
+            "artist": "Artist A",
+            "nowPlaying": False,
+            "album": "Album A",
+            "image": "https://lastfm-img.freetls.fastly.net/i/u/64s/album.jpg",
+            "url": "https://www.last.fm/music/Artist+A/_/Track+A",
+            "timestamp": 1796407554,
+        })
+        self.assertEqual(result["recentTracks"][1]["name"], "Track B")
+
+    def test_player_bar_copy_does_not_mark_a_scrobble_as_now_playing(self):
+        result = MODULE.parse_public_profile_html(PUBLIC_PROFILE_HTML)
+        self.assertFalse(result["recentTracks"][0]["nowPlaying"])
+
+    def test_explicit_now_playing_row_marker_is_respected(self):
+        markup = PUBLIC_PROFILE_HTML.replace(
+            "chartlist-row chartlist-row--with-artist",
+            "chartlist-row chartlist-row--with-artist chartlist-row--nowplaying",
+            1,
+        )
+        result = MODULE.parse_public_profile_html(markup)
+        self.assertTrue(result["recentTracks"][0]["nowPlaying"])
+
+    def test_snapshot_prefers_public_profile_and_preserves_rss_artwork_resolution(self):
+        result = MODULE.build_snapshot({**self.feeds, "profile_html": PUBLIC_PROFILE_HTML})
+        self.assertEqual(result["schemaVersion"], 6)
+        self.assertEqual(result["sourceType"], "public Last.fm profile HTML + RSS chart mirror")
+        self.assertEqual(result["sourceUrl"], MODULE.PROFILE_URL)
+        self.assertEqual(result["profile"], {
+            "scrobbles": 92768, "artists": 4191, "lovedTracks": 409
+        })
+        self.assertEqual(result["recentTrack"]["name"], "Track A")
+        self.assertEqual(result["recentTrack"]["timestamp"], 1796407554)
+        self.assertEqual(result["recentTrack"]["image"], "https://img.example/a.jpg")
+        self.assertEqual(len(result["recentTracks"]), 2)
 
     def test_serialized_snapshot_is_valid_json_with_a_trailing_newline(self):
         snapshot = MODULE.build_snapshot(self.feeds)

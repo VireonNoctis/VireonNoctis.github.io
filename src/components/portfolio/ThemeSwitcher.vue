@@ -1,8 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { VGlass } from "@daisigu/vue-liquid-glass";
 
 type Theme = "nothing" | "mono";
+
 const currentTheme = ref<Theme>("nothing");
+const isOpen = ref(false);
+const switcher = ref<HTMLDivElement | null>(null);
 
 function applyTheme(theme: Theme) {
   currentTheme.value = theme;
@@ -12,36 +16,90 @@ function applyTheme(theme: Theme) {
   try {
     localStorage.setItem("vireon-theme", theme);
   } catch {
-    // The active theme still applies when storage is unavailable.
+    // Keep the selected theme for the current page session.
   }
 }
 
-function toggleTheme() {
+function toggleMonochrome() {
   applyTheme(currentTheme.value === "mono" ? "nothing" : "mono");
+  isOpen.value = false;
+}
+
+function closeForScroll() {
+  if (window.scrollY > 4) isOpen.value = false;
+}
+
+function closeOnOutsidePointer(event: PointerEvent) {
+  if (event.target instanceof Node && !switcher.value?.contains(event.target)) {
+    isOpen.value = false;
+  }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (event.key === "Escape" && isOpen.value) {
+    isOpen.value = false;
+    switcher.value?.querySelector<HTMLButtonElement>(".theme-trigger")?.focus();
+  }
 }
 
 onMounted(() => {
-  currentTheme.value = document.documentElement.dataset.theme === "mono" ? "mono" : "nothing";
+  const savedTheme = document.documentElement.dataset.theme === "mono"
+    ? "mono"
+    : "nothing";
+  applyTheme(savedTheme);
+
+  window.addEventListener("scroll", closeForScroll, { passive: true });
+  document.addEventListener("pointerdown", closeOnOutsidePointer);
+  document.addEventListener("keydown", handleKeydown);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("scroll", closeForScroll);
+  document.removeEventListener("pointerdown", closeOnOutsidePointer);
+  document.removeEventListener("keydown", handleKeydown);
 });
 </script>
 
 <template>
-  <div class="theme-switcher">
-    <button
+  <div ref="switcher" class="theme-switcher">
+    <VGlass
+      as="button"
       class="theme-trigger"
       type="button"
-      role="switch"
-      :aria-checked="currentTheme === 'mono'"
-      :aria-label="currentTheme === 'mono' ? 'Switch to warm theme' : 'Switch to monochrome theme'"
-      @click="toggleTheme"
+      :blur="3"
+      :scale="18"
+      :base-frequency="0.008"
+      :num-octaves="2"
+      :aria-expanded="isOpen"
+      aria-controls="theme-menu"
+      aria-label="Open theme options"
+      @click="isOpen = !isOpen"
     >
-      <svg viewBox="0 0 20 20" aria-hidden="true">
-        <circle cx="10" cy="10" r="6.8" />
-        <path d="M10 3.2a6.8 6.8 0 0 0 0 13.6V3.2Z" />
+      <span class="theme-trigger-label">THEMES</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="m3.5 6 4.5 4 4.5-4" />
       </svg>
-      <span class="theme-trigger-label">THEME</span>
-      <span class="theme-track" aria-hidden="true"><i /></span>
-      <span class="theme-value">{{ currentTheme === "mono" ? "MONO" : "WARM" }}</span>
-    </button>
+    </VGlass>
+
+    <div
+      v-if="isOpen"
+      id="theme-menu"
+      class="theme-menu"
+      role="group"
+      aria-label="Available themes"
+    >
+      <button
+        class="theme-option"
+        type="button"
+        :aria-pressed="currentTheme === 'mono'"
+        @click="toggleMonochrome"
+      >
+        <span class="theme-option-swatch" aria-hidden="true" />
+        <span>Monochrome</span>
+        <svg v-if="currentTheme === 'mono'" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m3 8 3.2 3.2L13 4.5" />
+        </svg>
+      </button>
+    </div>
   </div>
 </template>

@@ -8,6 +8,8 @@ const emit = defineEmits<{
 
 const mount = ref<HTMLDivElement | null>(null);
 const injected: HTMLElement[] = [];
+let header: HTMLElement | null = null;
+let onWindowScroll: (() => void) | null = null;
 
 onMounted(() => {
   const parsed = new DOMParser().parseFromString(sourceHtml, "text/html");
@@ -32,8 +34,41 @@ onMounted(() => {
     injected.push(script);
   }
 
-  const header = host.querySelector<HTMLElement>(".bar");
+  header = host.querySelector<HTMLElement>(".bar");
   if (!header) return;
+
+  const mark = header.querySelector<HTMLAnchorElement>(".mark");
+  if (mark && !mark.dataset.disintegrated) {
+    const label = mark.textContent?.trim() || "VIREON";
+    const scatter = [
+      [-13, -22, -42],
+      [10, -28, 38],
+      [-18, 12, -30],
+      [15, 20, 45],
+      [-8, 29, -24],
+      [21, -11, 34],
+    ];
+    mark.setAttribute("aria-label", label);
+    mark.replaceChildren(...Array.from(label).map((letter, index) => {
+      const piece = document.createElement("i");
+      const [x, y, rotate] = scatter[index % scatter.length]!;
+      piece.className = "mark-piece";
+      piece.textContent = letter;
+      piece.setAttribute("aria-hidden", "true");
+      piece.style.setProperty("--piece-index", String(index));
+      piece.style.setProperty("--scatter-x", `${x}px`);
+      piece.style.setProperty("--scatter-y", `${y}px`);
+      piece.style.setProperty("--scatter-rotate", `${rotate}deg`);
+      return piece;
+    }));
+    mark.dataset.disintegrated = "true";
+  }
+
+  onWindowScroll = () => {
+    header?.classList.toggle("is-scrolled", window.scrollY > 4);
+  };
+  window.addEventListener("scroll", onWindowScroll, { passive: true });
+  onWindowScroll();
 
   const themeTarget = document.createElement("div");
   themeTarget.className = "theme-switcher-slot";
@@ -42,6 +77,9 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  if (onWindowScroll) window.removeEventListener("scroll", onWindowScroll);
+  header = null;
+  onWindowScroll = null;
   for (const element of injected) element.remove();
   injected.length = 0;
 });

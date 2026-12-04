@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@ui-sdk/core": "^0.1.0-beta.23",
-    "vue": "^3.5.44"
+    "vue": "^3.5.44",
+    "@daisigu/vue-liquid-glass": "1.0.4"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.10",
