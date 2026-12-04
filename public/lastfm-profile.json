@@ -1,26 +1,26 @@
 {
-  "schemaVersion": 5,
-  "generatedAt": "2026-12-04T17:35:36Z",
+  "schemaVersion": 6,
+  "generatedAt": "2026-12-04T18:43:21Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 92749,
+    "scrobbles": 92768,
     "artists": 4191,
     "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "I Hate Everything About You",
-    "artist": "Three Days Grace",
-    "album": "Three Days Grace",
-    "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
+    "name": "BbY WOW",
+    "artist": "KAROL G",
+    "album": "NO ME ARREPIENTO DE SENTIR TANTO",
+    "url": "https://www.last.fm/music/KAROL+G/_/BbY+WOW",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/1660d2cd91de3015537c77e1cd066062.jpg",
     "nowPlaying": false
   },
   "currentTrackPlays": {
-    "artist": 9,
+    "artist": 3,
     "artistScope": "LAST_50_SCROBBLES",
-    "albumRecent": 9,
-    "track": 9,
+    "albumRecent": 3,
+    "track": 3,
     "trackScope": "LAST_50_SCROBBLES"
   }
 }
