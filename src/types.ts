@@ -42,7 +42,9 @@ export interface LastFmPlayTotals {
   artistEntries: number;
   albumEntries: number;
   trackEntries: number;
-  period: "ALL";
+  artistScope: "ALL_TIME_TOP_8";
+  albumScope: "LATEST_50_SCROBBLES";
+  trackScope: "ALL_TIME_TOP_8";
 }
 export interface Live {
   repos?: number;
