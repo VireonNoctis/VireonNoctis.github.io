@@ -34,6 +34,9 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
+      - name: Type-check Vue and TypeScript
+        run: npm run typecheck
+
       - name: Build Vue application
         run: npm run build
 
