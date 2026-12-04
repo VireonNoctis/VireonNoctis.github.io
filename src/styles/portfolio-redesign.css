@@ -730,3 +730,118 @@ img,canvas,svg,video { max-width:100%; }
 .track-art-enter-active{transition:opacity 260ms ease,filter 260ms ease}
 .track-art-enter-from{opacity:0;filter:brightness(.72) blur(2px)}
 @media(prefers-reduced-motion:reduce){.album-shard{animation:none;opacity:0}.track-art-leave-active,.track-art-enter-active{transition:none}}
+
+/* Intentional loading motion for the question-and-answer console */
+.assistant-thinking-state {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  min-height: 126px;
+  align-content: center;
+  margin-top: 20px;
+  color: rgba(255,255,255,.72);
+  font: 9px var(--mono);
+  letter-spacing: .13em;
+}
+.assistant-thinking-progress { display: inline-flex; align-items: center; gap: 7px; height: 12px; }
+.assistant-thinking-progress i {
+  display: block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: .24;
+  animation: assistant-thought-pulse 780ms cubic-bezier(.16,1,.3,1) infinite alternate;
+}
+.assistant-thinking-progress i:nth-child(2) { animation-delay: 180ms; }
+.assistant-thinking-progress i:nth-child(3) { animation-delay: 360ms; }
+@keyframes assistant-thought-pulse {
+  to { opacity: 1; transform: translateY(-5px) scale(1.22); }
+}
+.assistant-answer { animation: assistant-answer-in 620ms cubic-bezier(.16,1,.3,1) both; }
+.assistant-followups,.assistant-stack,.assistant-metrics,.assistant-contact {
+  animation: assistant-answer-in 520ms cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes assistant-answer-in {
+  from { opacity: 0; filter: blur(7px); transform: translateY(13px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+
+/* AniList totals use the same visual scale as the Last.fm scrobble metric */
+.media-overview strong,
+.media-overview .animated-number {
+  display: block;
+  color: #fff !important;
+  font: 600 clamp(23px,3.5vw,38px)/1 var(--sans) !important;
+  letter-spacing: -.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Last.fm play totals represent the summed play counts in each all-time top chart */
+.lastfm-play-counts {
+  margin-top: 14px;
+  padding: clamp(18px,2.4vw,28px);
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 19px;
+  background: #080808;
+}
+.lastfm-play-counts-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255,255,255,.1);
+  color: rgba(255,255,255,.68);
+  font: 8px var(--mono);
+  letter-spacing: .12em;
+}
+.lastfm-play-counts-heading small { color: rgba(255,255,255,.42); font: inherit; }
+.lastfm-play-counts-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 10px;
+  padding-top: 12px;
+}
+.lastfm-play-count {
+  display: grid;
+  align-content: space-between;
+  gap: 13px;
+  min-width: 0;
+  min-height: 118px;
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.025);
+}
+.lastfm-play-count > span {
+  color: rgba(255,255,255,.56);
+  font: 8px var(--mono);
+  letter-spacing: .1em;
+}
+.lastfm-play-count > strong,
+.lastfm-play-count .animated-number {
+  display: block;
+  color: #fff !important;
+  font: 600 clamp(25px,3.5vw,39px)/1 var(--sans) !important;
+  letter-spacing: -.065em;
+  font-variant-numeric: tabular-nums;
+}
+.lastfm-play-count > small {
+  color: rgba(255,255,255,.42);
+  font: 7px var(--mono);
+  letter-spacing: .08em;
+}
+@media (max-width: 600px) {
+  .lastfm-play-counts { padding: 14px; }
+  .lastfm-play-counts-grid { grid-template-columns: minmax(0,1fr); gap: 8px; }
+  .lastfm-play-count { min-height: 90px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .assistant-thinking-progress i,
+  .assistant-answer,
+  .assistant-followups,
+  .assistant-stack,
+  .assistant-metrics,
+  .assistant-contact { animation: none !important; }
+}

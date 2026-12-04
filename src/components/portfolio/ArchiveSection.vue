@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import AnimatedNumber from "../AnimatedNumber.vue";
 import type { PortfolioPageContext } from "../../types/PortfolioPageContext";
 
@@ -63,6 +63,15 @@ onBeforeUnmount(() => {
 
 const visibleFavoriteCount = ref(5);
 const visibleFavoriteItems = computed(() => context.favoriteItems.slice(0, visibleFavoriteCount.value));
+
+async function showMoreFavorites() {
+  const scrollY = window.scrollY;
+  visibleFavoriteCount.value += 5;
+  await nextTick();
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => window.scrollTo({ top: scrollY, behavior: "auto" }));
+  });
+}
 watch(() => context.selectedFavoriteCategory, () => { visibleFavoriteCount.value = 5; });
 watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5; });
 </script>
@@ -102,9 +111,9 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
           </div>
         </div>
         <div class="listening-metrics">
-          <div><strong v-if="context.live.scrobbles !== undefined"><AnimatedNumber :value="context.live.scrobbles" immediate /></strong><strong v-else>—</strong><span>SCROBBLES</span></div>
-          <div><strong v-if="context.live.lastFmArtists !== undefined"><AnimatedNumber :value="context.live.lastFmArtists" immediate /></strong><strong v-else>—</strong><span>ARTISTS</span></div>
-          <div><strong v-if="context.live.lastFmLovedTracks !== undefined"><AnimatedNumber :value="context.live.lastFmLovedTracks" immediate /></strong><strong v-else>—</strong><span>LOVED</span></div>
+          <div><strong v-if="context.live.scrobbles !== undefined"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-scrobbles'" :value="context.live.scrobbles" immediate /></strong><strong v-else>—</strong><span>SCROBBLES</span></div>
+          <div><strong v-if="context.live.lastFmArtists !== undefined"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artists'" :value="context.live.lastFmArtists" immediate /></strong><strong v-else>—</strong><span>ARTISTS</span></div>
+          <div><strong v-if="context.live.lastFmLovedTracks !== undefined"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-loved'" :value="context.live.lastFmLovedTracks" immediate /></strong><strong v-else>—</strong><span>LOVED</span></div>
         </div>
       </article>
 
@@ -128,6 +137,30 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
         </div>
       </article>
     </div>
+
+    <section v-if="context.live.lastFmPlayTotals" class="lastfm-play-counts" aria-label="Last.fm play counts">
+      <div class="lastfm-play-counts-heading">
+        <span>PLAY COUNTS</span>
+        <small>TOP CHART ENTRIES · ALL TIME</small>
+      </div>
+      <div class="lastfm-play-counts-grid">
+        <article class="lastfm-play-count">
+          <span>ARTIST PLAYS</span>
+          <strong><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artist-plays'" :value="context.live.lastFmPlayTotals.artistPlays" /></strong>
+          <small>{{ context.live.lastFmPlayTotals.artistEntries }} ARTISTS</small>
+        </article>
+        <article class="lastfm-play-count">
+          <span>ALBUM PLAYS</span>
+          <strong><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-album-plays'" :value="context.live.lastFmPlayTotals.albumPlays" /></strong>
+          <small>{{ context.live.lastFmPlayTotals.albumEntries }} ALBUMS</small>
+        </article>
+        <article class="lastfm-play-count">
+          <span>TRACK PLAYS</span>
+          <strong><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-track-plays'" :value="context.live.lastFmPlayTotals.trackPlays" /></strong>
+          <small>{{ context.live.lastFmPlayTotals.trackEntries }} TRACKS</small>
+        </article>
+      </div>
+    </section>
 
     <section v-if="lastFmCharts.length" class="lastfm-charts" aria-label="Last.fm listening history">
       <article v-for="chart in lastFmCharts" :key="chart.id" class="lastfm-chart glass-panel">
@@ -190,7 +223,7 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
           <p v-if="!context.favoriteItems.length" class="favorites-empty">No favourites in this collection.</p>
         </div>
       </Transition>
-      <button v-if="visibleFavoriteItems.length < context.favoriteItems.length" type="button" class="favorites-more" @click="visibleFavoriteCount += 5">
+      <button v-if="visibleFavoriteItems.length < context.favoriteItems.length" type="button" class="favorites-more" @click="showMoreFavorites">
         Show 5 more <span aria-hidden="true">＋</span>
       </button>
     </section>
