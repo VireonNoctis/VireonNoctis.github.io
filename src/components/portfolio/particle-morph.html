@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Particle Morph — Live Demo | design.dev</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  h1, h2, h3, p, ul, ol, figure, dl, dd { margin: 0; padding: 0; } ul, ol { list-style: none; }
+  a { color: inherit; text-decoration: none; } button, input { font: inherit; color: inherit; } button { padding: 0; border: 0; background: none; cursor: pointer; }
+  svg, canvas { display: block; } [hidden] { display: none !important; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Springs as CSS easings: each curve is a simulated damped spring, sampled into linear(). Pair each with its own duration. */
+  :root {
+    --spring: linear(0, 0.002 0.5%, 0.009 1%, 0.034 2%, 0.137 4.2%, 0.285 6.5%, 0.781 13.2%, 0.94 16%, 1.02 17.8%, 1.09 19.8%, 1.138 21.8%, 1.162 23.5%, 1.172 24.8%, 1.175 26%, 1.172 27.5%, 1.163 29%, 1.133 32%, 1.061 37.5%, 1.016 41.5%, 0.999 43.5%, 0.985 45.8%, 0.972 49.2%, 0.969 52%, 0.971 55%, 0.997 67.5%, 1.004 74%, 1.005 80.2%, 1);
+    --spring-soft: linear(0, 0.006 1.2%, 0.028 2.8%, 0.061 4.2%, 0.104 5.8%, 0.189 8.2%, 0.521 17%, 0.636 20.5%, 0.72 23.5%, 0.787 26.2%, 0.846 29.2%, 0.893 32.2%, 0.938 36%, 0.967 39.5%, 0.989 43.2%, 1.004 47.8%, 1.011 52.5%, 1.013 60.5%, 1.004 82.2%, 1);
+    --spring-snap: linear(0, 0.002 0.5%, 0.009 1.2%, 0.029 2.2%, 0.103 4.5%, 0.259 7.8%, 0.616 14.2%, 0.758 17.2%, 0.828 19%, 0.889 20.8%, 0.967 23.5%, 1.005 25.2%, 1.03 26.8%, 1.055 28.7%, 1.069 30.2%, 1.079 32%, 1.084 33.8%, 1.085 35.8%, 1.083 37.5%, 1.074 40.5%, 1.037 48.5%, 1.018 53.2%, 1.004 58%, 0.998 61.5%, 0.994 65.8%, 0.993 71%, 1);
+    --spring-t: 1020ms; --soft-t: 700ms; --snap-t: 630ms;
+    --out: cubic-bezier(.16, 1, .3, 1); --inout: cubic-bezier(.65, 0, .35, 1);
+  }
+  /* Load sequence. [data-rise] blocks sharpen and settle in order of --i; [data-split] headings rise word by word out of their own clip. */
+  [data-rise] { opacity: 0; transform: translateY(26px); filter: blur(12px); }
+  .ready [data-rise] { opacity: 1; transform: none; filter: none; transition: opacity 900ms var(--out), filter 900ms var(--out), transform var(--soft-t) var(--spring-soft); transition-delay: calc(var(--i, 0) * 90ms + var(--wait, 0ms)); }
+  [data-split] .w { display: inline-block; overflow: clip; overflow-clip-margin: .12em; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
+  [data-split] .w > span { display: inline-block; transform: translateY(112%) rotate(5deg); transform-origin: 0 100%; }
+  .ready [data-split] .w > span { transform: none; transition: transform 1100ms var(--out); transition-delay: calc(var(--n) * 60ms + var(--wait, 0ms)); }
+  @media (prefers-reduced-motion: reduce) { [data-rise], [data-split] .w > span { opacity: 1; transform: none; filter: none; transition: none !important; } }
+  :root { color-scheme: dark; --ink: #F4EFE6; --dim: #f4efe6a8; --hot: #FFB067; }
+  html { scroll-behavior: smooth; }
+  body { background: #04050A; color: var(--ink); font: 17px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 6px; }
+
+  /* The canvas is pinned for the length of the story; the chapters scroll over it */
+  .story { position: relative; }
+  .stage { position: sticky; top: 0; height: 100svh; margin-bottom: -100svh; overflow: hidden; }
+  #dust { width: 100%; height: 100%; }
+  .stage::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, #0000 55%, #04050Ad9 100%); pointer-events: none; }
+  .bar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(16px, 2.2vw, 30px) clamp(18px, 3.4vw, 52px); }
+  .mark { font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; } .mark span { color: var(--dim); font-weight: 400; }
+  .pill { display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 23px; background: var(--ink); color: #07080d; font-weight: 600; white-space: nowrap; transition: scale var(--snap-t) var(--spring-snap); } .pill:hover { scale: 1.05; } .pill:active { scale: .96; }
+  .rail { position: absolute; z-index: 2; right: clamp(14px, 2.6vw, 40px); top: 50%; translate: 0 -50%; display: grid; gap: 4px; font-size: 13.5px; }
+  .rail a { display: flex; align-items: center; justify-content: end; gap: 12px; height: 30px; color: var(--dim); transition: color 300ms; }
+  .rail a::after { content: ""; width: 18px; height: 1.5px; background: currentColor; transition: width var(--soft-t) var(--spring-soft); }
+  .rail a span { opacity: 0; translate: 8px 0; transition: opacity 300ms, translate var(--soft-t) var(--spring-soft); }
+  .rail a:hover span, .rail a:focus-visible span, .rail a[aria-current] span { opacity: 1; translate: 0 0; } .rail a[aria-current] { color: var(--ink); } .rail a[aria-current]::after { width: 40px; }
+  .when { position: absolute; z-index: 2; left: clamp(18px, 3.4vw, 52px); bottom: clamp(18px, 3.2vh, 34px); font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity 500ms; } .when.on { opacity: 1; } .when b { color: var(--ink); font-weight: 600; font-size: 20px; margin-right: 6px; }
+
+  .ch { position: relative; z-index: 1; min-height: 135svh; display: grid; align-items: center; padding: 0 clamp(18px, 3.4vw, 52px); pointer-events: none; } .ch > * { pointer-events: auto; }
+  .ch.first { min-height: 100svh; align-items: start; padding-top: 58svh; justify-items: center; text-align: center; }
+  .ch.first p { max-width: 40ch; margin-bottom: 22px; font-size: clamp(16px, 1.35vw, 19px); color: var(--dim); text-wrap: balance; }
+  .ch.first small { display: block; margin-top: 26px; font-size: 14px; color: var(--dim); }
+  .no-gl .ch.first h1 { position: static; width: auto; height: auto; clip-path: none; font-size: clamp(60px, 14vw, 220px); font-weight: 800; letter-spacing: -.05em; line-height: .9; margin-bottom: 30px; }
+  .cap { max-width: min(470px, 100%); }
+  .cap h2 { margin-bottom: 18px; font-size: clamp(44px, 6.2vw, 104px); font-weight: 640; line-height: .92; letter-spacing: -.05em; text-wrap: balance; }
+  .cap p { font-size: clamp(16px, 1.3vw, 19px); color: var(--dim); text-wrap: pretty; }
+  .ch.last .cap .pill { margin-top: 26px; }
+  /* Captions are driven by their own position in the viewport: no scroll listener involved */
+  @supports (animation-timeline: view()) {
+    .cap { animation: cap linear both; animation-timeline: view(); animation-range: entry 15% exit 85%; }
+    @keyframes cap { from { opacity: 0; filter: blur(14px); transform: translateY(60px); } 28%, 72% { opacity: 1; filter: none; transform: none; } to { opacity: 0; filter: blur(14px); transform: translateY(-60px); } }
+    .ch.last .cap { animation-range: entry 0% entry 100%; animation-name: capIn; } @keyframes capIn { from { opacity: 0; filter: blur(14px); transform: translateY(60px); } to { opacity: 1; filter: none; transform: none; } }
+  }
+  @media (max-width: 760px) { .rail { display: none; } .mark span { display: none; } .ch { align-items: end; padding-bottom: 12vh; } .cap h2 { font-size: clamp(40px, 12vw, 64px); } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cap { animation: none !important; } }
+</style>
+</head>
+<body>
+<main class="story" id="story">
+  <div class="stage">
+    <canvas id="dust" aria-hidden="true"></canvas>
+    <header class="bar" data-rise style="--i:14">
+      <a class="mark" href="#">Hall of Planetary Science <span>/ Gallery 4</span></a>
+      <a class="pill" href="#visit">Book a visit</a>
+    </header>
+    <nav class="rail" aria-label="Chapters" data-rise style="--i:16">
+      <a href="#c0" aria-current="true"><span>Vireon</span></a><a href="#c1"><span>A cloud</span></a><a href="#c2"><span>A disc</span></a><a href="#c3"><span>Worlds</span></a>
+    </nav>
+    <p class="when" id="when" aria-hidden="true"><b id="mya">4,600</b>million years ago</p>
+  </div>
+
+  <section class="ch first" id="c0">
+    <div data-rise style="--i:18">
+      <h1 class="vh" id="title">Vireon</h1>
+      <p>How planets are made, told with 150,000 grains. A new permanent gallery, open from 14 February.</p>
+      <a class="pill" href="#c1">Begin 4.6 billion years ago</a>
+      <small>or just scroll</small>
+    </div>
+  </section>
+  <section class="ch" id="c1"><div class="cap"><h2>First, a cloud.</h2><p>Cold gas and dust, light-years across, drifting for millions of years. Then something nudges it, perhaps a dying star nearby, and it begins to fall in on itself.</p></div></section>
+  <section class="ch" id="c2"><div class="cap"><h2>Then a disc.</h2><p>As the cloud collapses it spins faster and flattens, like dough thrown in the air. At the center a star switches on. Around it, grains begin to stick together.</p></div></section>
+  <section class="ch last" id="c3"><div class="cap"><h2>Then worlds.</h2><p>Grains become pebbles, pebbles become boulders, and within a few million years the disc has swept itself into planets. One of them is the one you are standing on.</p><a class="pill" href="#" id="visit">Book a visit</a></div></section>
+</main>
+
+<script data-cfasync="false">
+(() => {
+  'use strict';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = id => document.getElementById(id), canvas = $('dust'), story = $('story');
+  // Load sequence: wrap the words of [data-split] headings, then flag the page ready two frames later so the first paint is the hidden state
+  document.querySelectorAll('[data-split]').forEach(h => {
+    let n = 0; const wrap = node => [...node.childNodes].forEach(c => {
+      if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(part => { if (!part.trim()) return f.append(part); const w = document.createElement('span'), s = document.createElement('span'); w.className = 'w'; s.textContent = part; s.style.setProperty('--n', n++); w.append(s); f.append(w); }); c.replaceWith(f); }
+      else if (c.nodeType === 1 && c.tagName !== 'BR') wrap(c);
+    }); wrap(h);
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')));
+
+  const gl = canvas.getContext('webgl', { antialias: false, depth: false, powerPreference: 'high-performance' });
+  if (!gl) { document.documentElement.classList.add('no-gl'); return; }
+  const N = innerWidth < 760 ? 70000 : 150000, STARS = Math.round(N * .022), FOV = 2.747, DIST = 4.4;      // FOV is 1 / tan(20 degrees)
+
+  // ---------- Four shapes, one grain each: the same particle has a place in the title, the cloud, the disc and the planet ----------
+  let seed = 20260214; const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const gauss = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(6.2832 * rnd());
+  const shapes = [0, 1, 2, 3].map(() => new Float32Array(N * 3)), seeds = new Float32Array(N * 4);
+  for (let i = 0; i < N * 4; i++) seeds[i] = rnd();
+  for (let i = 0; i < STARS; i++) {                                              // the first few are far stars in every shape; flagged by a seed above 2
+    const u = rnd() * 2 - 1, a = rnd() * 6.2832, s = Math.sqrt(1 - u * u), r = 7 + rnd() * 5, x = s * Math.cos(a) * r, y = u * r, z = s * Math.sin(a) * r;
+    for (const sh of shapes) sh.set([x, y, z], i * 3); seeds[i * 4 + 3] = 2 + rnd();
+  }
+  const BLOBS = [[-1.25, .55, 0, .5], [-.45, .1, .2, .62], [.4, -.2, -.15, .55], [1.2, .15, .1, .48], [.15, .75, -.3, .4], [-.7, -.6, .2, .36]];
+  for (let i = STARS; i < N; i++) {
+    const j = i * 3;
+    let cx, cy, cz; if (rnd() < .88) { const b = BLOBS[Math.floor(rnd() * BLOBS.length)], q = Math.pow(rnd(), .8); cx = b[0] + gauss() * b[3] * .95 * q; cy = b[1] + gauss() * b[3] * .6 * q; cz = b[2] + gauss() * b[3] * .6 * q; } else { cx = (rnd() - .5) * 5; cy = (rnd() - .5) * 2.8; cz = (rnd() - .5) * 2.4; }
+    for (let k = 0; k < 2; k++) { const f = .9 + k * 1.5, w = .36 / (k + 1), nx = Math.sin(cy * f * 1.7 + cz * f * 1.3), ny = Math.sin(cz * f * 1.9 + cx * f * 1.1), nz = Math.sin(cx * f * 1.5 + cy * f * 1.2); cx += nx * w; cy += ny * w; cz += nz * w; }      // cloud: clumps, dense at their hearts, pulled into filaments
+    shapes[1].set([cx, cy, cz], j);
+    if (rnd() < .13) shapes[2].set([gauss() * .11, gauss() * .09, gauss() * .11], j);                                                                    // disc: a hot core,
+    else { let r, a; do { r = .16 + 2.1 * Math.pow(rnd(), .62); a = rnd() * 6.2832; } while (rnd() > .3 + .7 * (.5 + .5 * Math.cos(2 * (a - 3.1 * Math.log(r + .3))))); shapes[2].set([Math.cos(a) * r, gauss() * .028 * (1 + r), Math.sin(a) * r], j); }      // and two spiral arms that thin toward the rim
+    if (rnd() < .56) { const u = rnd() * 2 - 1, a = rnd() * 6.2832, s = Math.sqrt(1 - u * u); shapes[3].set([s * Math.cos(a) * .92, u * .92, s * Math.sin(a) * .92], j); }      // planet: a shell,
+    else { let r; do { r = 1.26 + rnd() * .92; } while (r > 1.63 && r < 1.71 || r > 1.98 && r < 2.01 && rnd() < .8); const a = rnd() * 6.2832; shapes[3].set([Math.cos(a) * r, gauss() * .006, Math.sin(a) * r], j); }      // and rings with gaps
+  }
+  function typeset(aspect) {                                                      // title: sample the letters themselves
+    const lines = aspect < 1.05 ? ['VIREON'] : ['VIREON'], c = document.createElement('canvas'), x = c.getContext('2d'), font = s => `800 ${s}px ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+    x.font = font(300); const size = Math.floor(300 * 1500 / Math.max(...lines.map(l => x.measureText(l).width))), lead = size * .88; c.width = 1600; c.height = Math.ceil(lead * lines.length + size * .3);
+    x.fillStyle = '#fff'; x.font = font(size); x.textAlign = 'center'; x.textBaseline = 'middle'; lines.forEach((l, i) => x.fillText(l, 800, size * .62 + i * lead));
+    const px = x.getImageData(0, 0, c.width, c.height).data, wide = 3.2 * aspect * (aspect < 1.05 ? .9 : .8), k = wide / 1500, lift = aspect < 1.05 ? .5 : .44, lit = [];
+    for (let i = 3; i < px.length; i += 4) if (px[i] >= 128) lit.push(i >> 2);
+    for (let i = STARS; i < N; i++) {
+      if (!lit.length) { shapes[0].set(shapes[1].subarray(i * 3, i * 3 + 3), i * 3); continue; }      // canvas readback blocked (privacy modes): the title stage shows the cloud instead
+      const at = lit[rnd() * lit.length | 0], u = at % c.width, v = at / c.width | 0; shapes[0].set([(u - 800) * k, (c.height / 2 - v) * k + lift, gauss() * .035], i * 3);
+    }
+  }
+
+  // ---------- Program ----------
+  const VERT = `
+attribute vec3 a0, a1, a2, a3; attribute vec4 aSeed;
+uniform float uP, uIn, uTime, uFit, uPx, uAspect, uShift; uniform vec3 uCam, uPointer;
+varying vec3 vCol; varying float vA;
+mat2 rot(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+vec3 flow(vec3 p){ return vec3(sin(p.y*1.7 + p.z*1.3) + .5*sin(p.z*3.1 - p.x*2.3), sin(p.z*1.9 + p.x*1.1) + .5*sin(p.x*2.9 - p.y*2.1), sin(p.x*1.5 + p.y*1.2) + .5*sin(p.y*3.3 - p.z*2.7)); }
+// Where this grain is, and what color, in shape i. Every shape keeps moving on its own: the title shimmers, the cloud drifts, the disc and the rings orbit faster near the center.
+vec3 shape(float i, out vec3 col){
+  vec3 p;
+  if (i < .5) { p = a0; p.xy += .011 * vec2(sin(uTime*1.3 + aSeed.x*40.), cos(uTime*1.1 + aSeed.y*40.)); p.z += .06 * sin(uTime*.7 + aSeed.z*30.); col = mix(vec3(1., .9, .74), vec3(1., .5, .2), aSeed.z * aSeed.z); }
+  else if (i < 1.5) { p = (a1 + .1 * flow(a1*1.1 + uTime*.11 + aSeed.xyz)) * uFit; p.x += uShift; col = mix(vec3(.46, .3, 1.), vec3(1., .34, .6), .5 + .5*sin(a1.x*1.5 + a1.y*1.2 + aSeed.z*2.)); col = mix(col, vec3(.3, .86, .92), smoothstep(.8, 1., aSeed.y)); }
+  else if (i < 2.5) { p = a2; float r = length(p.xz); p.xz = rot(uTime * .2 / pow(max(r, .2), 1.5)) * p.xz; p.yz = rot(1.02) * p.yz; p.xy = rot(-.22) * p.xy; p = p * uFit; p.x += uShift;
+    col = mix(vec3(1., .96, .88), vec3(1., .52, .16), smoothstep(.05, .7, r)); col = mix(col, vec3(.62, .2, .12), smoothstep(.6, 1.5, r)); col = mix(col, vec3(.34, .46, .78), smoothstep(1.3, 2.2, r)); }
+  else { p = a3; float r = length(p.xz), ring = step(1.1, length(p)); p.xz = rot(uTime * mix(.13, .34 / pow(max(r, 1.), 1.5), ring)) * p.xz;
+    col = mix(mix(vec3(.9, .74, .5), vec3(.66, .44, .28), smoothstep(-.3, .3, sin(a3.y*11. + sin(a3.y*4.)*1.5))), vec3(.78, .86, 1.) * (.7 + .3*sin(r*38.)), ring);
+    p.yz = rot(.4) * p.yz; p.xy = rot(-.36) * p.xy; p = p * uFit * .96; p.x += uShift; }
+  return p;
+}
+void main(){
+  bool star = aSeed.w > 2.; vec3 ca, cb, p;
+  if (star) { p = a0; vCol = mix(vec3(.75, .82, 1.), vec3(1., .9, .8), aSeed.x); }
+  else {
+    float s = clamp(uP, 0., 2.9999), i = floor(s), f = fract(s), t = smoothstep(aSeed.x * .5, aSeed.x * .5 + .5, f);      // each grain leaves at its own moment
+    vec3 A = shape(i, ca), B = shape(i + 1., cb);
+    p = mix(A, B, t) + flow(mix(A, B, .5) * .8 + aSeed.zyx * 6.) * sin(t * 3.14159) * .42;                                 // and takes a detour through turbulence on the way
+    vCol = mix(ca, cb, t);
+    float g = smoothstep(aSeed.y * .6, aSeed.y * .6 + .4, uIn);                                                            // opening: the title condenses out of a wide scatter
+    p = mix(a1 * 2.4 + flow(a1 + aSeed.xyz * 4.) * .6, p, g); vCol *= .25 + .75 * g;
+  }
+  vec3 c = vec3(uShift, 0., 0.); p.xz = rot(uCam.x) * p.xz; p.yz = rot(uCam.y) * p.yz; c.xz = rot(uCam.x) * c.xz; c.yz = rot(uCam.y) * c.yz;
+  float solid = 1., swell = 1.;                                                               // once it is a planet, it is solid: the far side is hidden, the near side is lit from the upper left, and the globe hides the rings behind it
+  if (!star) { vec3 rel = p - c; float w = smoothstep(2.55, 3., uP), R = .92 * .96 * uFit; if (length(a3) < 1.1) { vec3 n = normalize(rel); solid = mix(1., smoothstep(-.08, .12, n.z) * (.07 + 2.3 * pow(max(dot(n, normalize(vec3(-.55, .5, .67))), 0.), 1.3)), w); swell = 1. + w; } else solid = mix(1., rel.z > 0. || length(rel.xy) > R ? 1. : 0., w); }
+  float z = uCam.z - p.z; vec2 ndc = p.xy * ${FOV} / max(z, .05); ndc.x /= uAspect;
+  vec2 d = ndc - uPointer.xy; d.x *= uAspect; float push = uPointer.z * exp(-dot(d, d) * 16.) * (star ? 0. : 1.);
+  ndc += normalize(d + 1e-5) * push * .17 * vec2(1. / uAspect, 1.);                                                        // the pointer parts the dust
+  gl_Position = vec4(z < .1 ? vec2(9.) : ndc, 0., 1.);
+  float blur = star ? 0. : abs(z - uCam.z) * 1.5, size = (star ? .9 + aSeed.x * 1.3 : 1.15 + aSeed.y * 1.5 + blur * 3.2 + push * 5.) * uPx * (star ? 1. : uCam.z / z) * swell;      // depth of field: grains away from the focal plane grow and fade
+  gl_PointSize = size; vA = (star ? .5 + .5 * aSeed.y : (.26 + .28 * aSeed.x) / (1. + blur * blur * 5.)) * min(1., size * size * .5) * solid;
+}`;
+  const FRAG = 'precision mediump float;varying vec3 vCol;varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vCol*vA*smoothstep(1.,.2,d),1.);}';
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram(); try { gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG)); } catch (e) { document.documentElement.classList.add('no-gl'); return; }
+  ['a0', 'a1', 'a2', 'a3', 'aSeed'].forEach((n, i) => gl.bindAttribLocation(prog, i, n)); gl.linkProgram(prog); gl.useProgram(prog);
+  const buffers = [...shapes, seeds].map((data, i) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, i ? gl.STATIC_DRAW : gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, i < 4 ? 3 : 4, gl.FLOAT, false, 0, 0); return b; });
+  const U = {}; for (const n of ['uP', 'uIn', 'uTime', 'uFit', 'uPx', 'uAspect', 'uShift', 'uCam', 'uPointer']) U[n] = gl.getUniformLocation(prog, n);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.clearColor(.016, .02, .039, 1);
+
+  // ---------- State ----------
+  const s = { p: 0, want: 0, intro: reduced ? 1 : 0, time: 0, yaw: 0, pitch: 0, px: 0, py: 0, tx: 0, ty: 0, push: 0, strong: 0, shift: 0, count: N, slow: 0, aspect: 0, dpr: 1 };
+  function fit() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; s.dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round(w * s.dpr); canvas.height = Math.round(h * s.dpr); gl.viewport(0, 0, canvas.width, canvas.height);
+    if (Math.abs(w / h - s.aspect) > .01) { s.aspect = w / h; typeset(s.aspect); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, shapes[0]); }
+  }
+  const rail = [...document.querySelectorAll('.rail a')], when = $('when'), mya = $('mya'), AGES = [4600, 4600, 4599, 4540];
+  function scrolled() {
+    const box = story.getBoundingClientRect(), x = Math.max(0, Math.min(1, -box.top / (box.height - innerHeight))) * 3, i = Math.floor(x), f = x - i;
+    s.want = reduced ? Math.round(x) : Math.min(3, i + Math.max(0, Math.min(1, (f - .18) / .64)));                         // each shape holds for a while at the top and bottom of its chapter
+    const at = Math.round(x); rail.forEach((a, k) => k === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    when.classList.toggle('on', x > .6); const a = AGES[Math.min(3, i)], b = AGES[Math.min(3, i + 1)]; mya.textContent = Math.round(a + (b - a) * f).toLocaleString('en-GB');
+    if (reduced) draw(performance.now());
+  }
+  let last = 0, raf = 0, seen = true;
+  function draw(now) {
+    const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    if (!reduced) {
+      s.time += dt; s.intro = Math.min(1, s.intro + dt / 2.6); s.p += (s.want - s.p) * Math.min(1, dt * 4.5);
+      s.px += (s.tx - s.px) * Math.min(1, dt * 5); s.py += (s.ty - s.py) * Math.min(1, dt * 5); s.push += (s.strong - s.push) * Math.min(1, dt * 5);
+      if (dt > .03) { if (++s.slow > 24 && s.count > N * .4) { s.count = Math.round(s.count * .82); s.slow = 0; } } else s.slow = 0;      // too slow: draw fewer grains, never drop frames
+    } else s.p = s.want;
+    const wide = s.aspect > 1.2 ? 1 : 0; s.shift += ((s.p > .5 ? .78 * wide : 0) - s.shift) * (reduced ? 1 : Math.min(1, dt * 3));
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(U.uP, s.p); gl.uniform1f(U.uIn, s.intro); gl.uniform1f(U.uTime, s.time); gl.uniform1f(U.uFit, Math.min(1, s.aspect * .62)); gl.uniform1f(U.uPx, s.dpr * Math.max(.8, Math.min(1.35, canvas.clientHeight / 820))); gl.uniform1f(U.uAspect, s.aspect); gl.uniform1f(U.uShift, s.shift);
+    gl.uniform3f(U.uCam, s.px * .3 + Math.sin(s.time * .17) * .07, -s.py * .16 + Math.sin(s.time * .13) * .03, DIST); gl.uniform3f(U.uPointer, s.px, s.py, s.push);
+    gl.drawArrays(gl.POINTS, 0, s.count);
+    raf = reduced || !seen ? 0 : requestAnimationFrame(draw);
+  }
+  const wake = () => { if (!raf && !reduced && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(draw); } };
+  addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); s.tx = (e.clientX - r.left) / r.width * 2 - 1; s.ty = 1 - (e.clientY - r.top) / r.height * 2; s.strong = e.pointerType === 'touch' ? 0 : 1; }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { s.strong = 0; });
+  addEventListener('scroll', scrolled, { passive: true }); addEventListener('resize', () => { fit(); scrolled(); if (reduced) draw(performance.now()); });
+  document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); raf = 0; wake(); });
+  new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) wake(); else { cancelAnimationFrame(raf); raf = 0; } }).observe(story);
+  fit(); scrolled(); if (reduced) draw(performance.now()); else wake();
+})();
+</script>
+</body>
+</html>

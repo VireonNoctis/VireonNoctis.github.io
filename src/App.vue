@@ -11,12 +11,13 @@ const page = proxyRefs(usePortfolioPage());
 </script>
 
 <template>
-  <main id="main-content">
+  <div id="main-content">
     <a class="skip-link" href="#work">Skip to content</a>
-    <ParticleStory />
-    <ShowcaseSection :context="page" />
-    <ArchiveSection :context="page" />
-    <SiteFooter :context="page" />
+    <ParticleStory>
+      <ShowcaseSection :context="page" />
+      <ArchiveSection :context="page" />
+      <SiteFooter :context="page" />
+    </ParticleStory>
     <FilmGrain />
-  </main>
+  </div>
 </template>
