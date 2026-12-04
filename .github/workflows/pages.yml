@@ -82,6 +82,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: publish generated Pages homepage"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
 
       - name: Configure GitHub Pages
