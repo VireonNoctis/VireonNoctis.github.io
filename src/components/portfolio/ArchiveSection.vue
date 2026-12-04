@@ -115,7 +115,7 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
               <span>ARTIST PLAYS</span>
               <strong v-if="currentTrackPlays?.artist != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artist-plays'" :value="currentTrackPlays.artist" immediate /></strong>
               <strong v-else>—</strong>
-              <small>ALL-TIME TOP 50</small>
+              <small>{{ currentTrackPlays?.artistScope === "ALL_TIME_TOP_50" ? "ALL-TIME" : "LAST 50 SCROBBLES" }}</small>
             </article>
             <article class="listening-play-stat">
               <span>ALBUM PLAYS</span>
@@ -127,9 +127,14 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
               <span>TRACK PLAYS</span>
               <strong v-if="currentTrackPlays?.track != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-track-plays'" :value="currentTrackPlays.track" immediate /></strong>
               <strong v-else>—</strong>
-              <small>ALL-TIME TOP 50</small>
+              <small>{{ currentTrackPlays?.trackScope === "ALL_TIME_TOP_50" ? "ALL-TIME" : "LAST 50 SCROBBLES" }}</small>
             </article>
           </div>
+        </div>
+        <div class="listening-metrics">
+          <div><strong v-if="context.live.scrobbles !== undefined"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-scrobbles'" :value="context.live.scrobbles" immediate /></strong><strong v-else>—</strong><span>SCROBBLES</span></div>
+          <div><strong v-if="context.live.lastFmArtists !== undefined"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artists'" :value="context.live.lastFmArtists" immediate /></strong><strong v-else>—</strong><span>ARTISTS</span></div>
+          <div><strong v-if="context.live.lastFmLovedTracks !== undefined"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-loved'" :value="context.live.lastFmLovedTracks" immediate /></strong><strong v-else>—</strong><span>LOVED</span></div>
         </div>
       </article>
 

@@ -256,8 +256,10 @@ export function usePortfolioData() {
         } | null;
         currentTrackPlays?: {
           artist?: unknown;
+          artistScope?: unknown;
           albumRecent?: unknown;
           track?: unknown;
+          trackScope?: unknown;
         } | null;
       };
       const count = (value: unknown) =>
@@ -277,9 +279,13 @@ export function usePortfolioData() {
       const artistPlays = nullableCount(rawCurrentTrackPlays?.artist);
       const albumRecent = nullableCount(rawCurrentTrackPlays?.albumRecent);
       const trackPlays = nullableCount(rawCurrentTrackPlays?.track);
+      const artistScope = rawCurrentTrackPlays?.artistScope === "ALL_TIME_TOP_50"
+        ? "ALL_TIME_TOP_50" as const : "LAST_50_SCROBBLES" as const;
+      const trackScope = rawCurrentTrackPlays?.trackScope === "ALL_TIME_TOP_50"
+        ? "ALL_TIME_TOP_50" as const : "LAST_50_SCROBBLES" as const;
       const lastFmCurrentTrackPlays = rawCurrentTrackPlays &&
         artistPlays !== undefined && albumRecent !== undefined && trackPlays !== undefined
-        ? { artist: artistPlays, albumRecent, track: trackPlays }
+        ? { artist: artistPlays, artistScope, albumRecent, track: trackPlays, trackScope }
         : undefined;
       live.value = {
         ...live.value,

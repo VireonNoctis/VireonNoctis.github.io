@@ -68,8 +68,10 @@ class LastFmRssTests(unittest.TestCase):
         self.assertEqual(result["recentTrack"]["timestamp"], 1796380144)
         self.assertEqual(result["currentTrackPlays"], {
             "artist": 12,
+            "artistScope": "ALL_TIME_TOP_50",
             "albumRecent": 2,
             "track": 4,
+            "trackScope": "ALL_TIME_TOP_50",
         })
         self.assertEqual(result["schemaVersion"], 5)
         self.assertNotIn("recentTracks", result)
@@ -77,14 +79,30 @@ class LastFmRssTests(unittest.TestCase):
         self.assertNotIn("topArtists", result)
         self.assertNotIn("topTracks", result)
 
-    def test_missing_current_track_matches_stay_unknown(self):
+    def test_unlisted_items_use_recent_scrobble_counts_with_clear_scope(self):
         recent = [{"name": "Unlisted Track", "artist": "Unlisted Artist", "album": "Unlisted Album"}]
-        result = MODULE.current_track_plays(recent[0], recent, [], [])
-        self.assertEqual(result, {"artist": None, "albumRecent": 1, "track": None})
-        missing_album = {"name": "Track", "artist": "Artist"}
         self.assertEqual(
-            MODULE.current_track_plays(missing_album, [missing_album], [], []),
-            {"artist": None, "albumRecent": None, "track": None},
+            MODULE.current_track_plays(recent[0], recent, [], []),
+            {
+                "artist": 1,
+                "artistScope": "LAST_50_SCROBBLES",
+                "albumRecent": 1,
+                "track": 1,
+                "trackScope": "LAST_50_SCROBBLES",
+            },
+        )
+
+    def test_missing_album_metadata_is_unknown(self):
+        track = {"name": "Track", "artist": "Artist"}
+        self.assertEqual(
+            MODULE.current_track_plays(track, [track], [], []),
+            {
+                "artist": 1,
+                "artistScope": "LAST_50_SCROBBLES",
+                "albumRecent": None,
+                "track": 1,
+                "trackScope": "LAST_50_SCROBBLES",
+            },
         )
 
     def test_invalid_rss_fails_instead_of_publishing_zero_totals(self):

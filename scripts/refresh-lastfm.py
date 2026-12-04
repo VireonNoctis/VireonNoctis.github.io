@@ -143,9 +143,15 @@ def current_track_plays(
     recent_tracks: list[dict[str, Any]],
     top_artists: list[dict[str, Any]],
     top_tracks: list[dict[str, Any]],
-) -> dict[str, int | None]:
+) -> dict[str, Any]:
     if not recent_track:
-        return {"artist": None, "albumRecent": None, "track": None}
+        return {
+            "artist": None,
+            "artistScope": "LAST_50_SCROBBLES",
+            "albumRecent": None,
+            "track": None,
+            "trackScope": "LAST_50_SCROBBLES",
+        }
 
     artist = str(recent_track.get("artist", "")).strip()
     track = str(recent_track.get("name", "")).strip()
@@ -165,6 +171,20 @@ def current_track_plays(
          and str(item["name"]).casefold() == track_key),
         None,
     )
+
+    artist_scope = "ALL_TIME_TOP_50" if artist_plays is not None else "LAST_50_SCROBBLES"
+    track_scope = "ALL_TIME_TOP_50" if track_plays is not None else "LAST_50_SCROBBLES"
+    if artist_plays is None:
+        artist_plays = sum(
+            1 for item in recent_tracks
+            if str(item.get("artist", "")).casefold() == artist_key
+        )
+    if track_plays is None:
+        track_plays = sum(
+            1 for item in recent_tracks
+            if str(item.get("artist", "")).casefold() == artist_key
+            and str(item.get("name", "")).casefold() == track_key
+        )
     album_plays_recent = (
         sum(
             1 for item in recent_tracks
@@ -177,8 +197,10 @@ def current_track_plays(
 
     return {
         "artist": artist_plays,
+        "artistScope": artist_scope,
         "albumRecent": album_plays_recent,
         "track": track_plays,
+        "trackScope": track_scope,
     }
 
 
