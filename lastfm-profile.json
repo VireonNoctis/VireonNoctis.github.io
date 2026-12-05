@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 6,
-  "generatedAt": "2026-12-05T18:25:29Z",
+  "schemaVersion": 7,
+  "generatedAt": "2026-12-05T18:28:59Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
@@ -14,13 +14,14 @@
     "album": "GNX",
     "url": "https://www.last.fm/music/Kendrick+Lamar/_/reincarnated",
     "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/a79564a9768d05272682b252deb02079.png",
-    "nowPlaying": true
+    "nowPlaying": true,
+    "libraryArtistUrl": "https://www.last.fm/user/reasfeetadmirer/library/music/Kendrick%20Lamar",
+    "libraryAlbumUrl": "https://www.last.fm/user/reasfeetadmirer/library/music/Kendrick%20Lamar/GNX",
+    "libraryTrackUrl": "https://www.last.fm/user/reasfeetadmirer/library/music/Kendrick%20Lamar/_/reincarnated"
   },
   "currentTrackPlays": {
     "artist": 632,
-    "artistScope": "ALL_TIME_TOP_50",
-    "albumRecent": 2,
-    "track": 137,
-    "trackScope": "ALL_TIME_TOP_50"
+    "album": null,
+    "track": 137
   }
 }
