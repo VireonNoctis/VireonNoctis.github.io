@@ -15,6 +15,8 @@ type LightMode = keyof typeof HOURS;
 
 let stage: HTMLElement | null = null;
 let canvas: HTMLCanvasElement | null = null;
+let oceanFallback: HTMLDivElement | null = null;
+let fallbackWater: HTMLDivElement | null = null;
 let gl: WebGLRenderingContext | null = null;
 let program: WebGLProgram | null = null;
 let buffer: WebGLBuffer | null = null;
@@ -188,6 +190,7 @@ function setSwell(value: string) {
   swellInput.style.setProperty("--at", ((clamped - 2) / 23 * 100) + "%");
   swellInput.setAttribute("aria-valuetext", state.targetSwell.toFixed(1) + " metres");
   if (swellOutput) swellOutput.textContent = state.targetSwell.toFixed(1) + " m";
+  fallbackWater?.style.setProperty("--ocean-swell", String(Math.min(1, state.targetSwell / 2.5)));
   wake();
 }
 
@@ -213,7 +216,7 @@ function setupControls(root: HTMLElement) {
     range.min = "2";
     range.max = "25";
     range.step = "1";
-    range.value = "6";
+    range.value = "25";
     range.setAttribute("aria-label", "Swell height");
     range.closest<HTMLElement>(".liquid-swell")?.setAttribute(
       "aria-label",
@@ -235,6 +238,17 @@ function syncTheme() {
 function attach(stageElement: HTMLElement) {
   if (stage === stageElement || canvas) return;
   stage = stageElement;
+  const fallback = document.createElement("div");
+  fallback.className = "liquid-glass-ocean-fallback";
+  fallback.setAttribute("aria-hidden", "true");
+  const sun = document.createElement("span");
+  sun.className = "liquid-glass-ocean-fallback__sun";
+  const water = document.createElement("span");
+  water.className = "liquid-glass-ocean-fallback__water";
+  fallback.append(sun, water);
+  stage.prepend(fallback);
+  oceanFallback = fallback;
+  fallbackWater = water;
   const target = document.createElement("canvas");
   target.className = "liquid-glass-ocean";
   target.setAttribute("aria-hidden", "true");
@@ -302,6 +316,9 @@ onBeforeUnmount(() => {
   if (gl && buffer) gl.deleteBuffer(buffer);
   if (gl && program) gl.deleteProgram(program);
   canvas?.remove();
+  oceanFallback?.remove();
+  oceanFallback = null;
+  fallbackWater = null;
   listeners.length = 0;
   stage = null;
   canvas = null;

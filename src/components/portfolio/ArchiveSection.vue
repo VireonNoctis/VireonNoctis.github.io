@@ -145,7 +145,7 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
               </Transition>
             </div>
             <div class="listening-copy">
-              <span class="interest-label">RECENT TRACK</span>
+              <span class="interest-label">{{ context.live.playing ? "NOW PLAYING" : "RECENT TRACK" }}</span>
               <h3 :title="context.listeningTrack">{{ context.listeningTrack }}</h3>
               <p>{{ context.listeningArtist }}<template v-if="context.listeningAlbum && context.listeningAlbum !== 'Album unavailable'"> · {{ context.listeningAlbum }}</template></p>
               <a v-if="context.listeningTrackUrl" class="text-arrow" :href="context.listeningTrackUrl" target="_blank" rel="noopener noreferrer">Open track ↗</a>
