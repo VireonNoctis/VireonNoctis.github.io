@@ -127,7 +127,8 @@ def fetch_profile() -> dict[str, str]:
                     "Last.fm Reader " + name
                     + ": bytes=" + str(len(markup))
                     + ", parsedLifetimeCount=" + str(parsed_count)
-                    + ", markup=" + " | ".join(excerpts)[:1200],
+                    + ", markup=" + " | ".join(excerpts)[:1200]
+                    + ", responseStart=" + flattened[:1600],
                     file=sys.stderr,
                 )
             except Exception as error:
