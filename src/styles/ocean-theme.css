@@ -114,10 +114,10 @@ html[data-theme="ocean"] .source-html-hero .stage > .bar,
 html[data-theme="ocean"] .source-html-hero .stage > .rail,
 html[data-theme="ocean"] .source-html-hero .story > .ch { display: none !important; }
 html[data-theme="ocean"] .source-html-hero .stage::after { display: none !important; }
-.source-html-hero .stage > .ocean-water,
-.source-html-hero .stage > .ocean-fallback,
-.source-html-hero .stage > .ocean-copy,
-.source-html-hero .stage > .ocean-docks { display: none; }
+html[data-theme="space"] .source-html-hero .stage > .ocean-water,
+html[data-theme="space"] .source-html-hero .stage > .ocean-fallback,
+html[data-theme="space"] .source-html-hero .stage > .ocean-copy,
+html[data-theme="space"] .source-html-hero .stage > .ocean-docks { display: none !important; }
 html[data-theme="ocean"] .source-html-hero .stage > .ocean-water {
   position: absolute;
   z-index: 0;
@@ -130,6 +130,9 @@ html[data-theme="ocean"] .source-html-hero .stage > .ocean-water {
   background: linear-gradient(180deg, var(--ocean-water-30) 0%, var(--ocean-water-30) 56%, var(--ocean-base-60) 56.2%, var(--ocean-base-60) 100%);
   transition: opacity 800ms var(--out);
 }
+html[data-theme="ocean"] .source-html-hero .stage > .ocean-copy { display: block !important; }
+html[data-theme="ocean"] .source-html-hero .stage > .ocean-docks { display: flex !important; }
+html[data-theme="ocean"] .source-html-hero .stage > .ocean-fallback { display: block !important; }
 html[data-theme="ocean"] .source-html-hero .stage > .ocean-water.is-fallback { opacity: 1; }
 html[data-theme="ocean"] .source-html-hero .stage > .ocean-water:not(.is-fallback) { opacity: 1; }
 html[data-theme="ocean"] .source-html-hero .stage #dust { opacity: 0 !important; visibility: hidden; }
@@ -148,8 +151,8 @@ html[data-theme="ocean"] .source-html-hero .stage #dust { opacity: 0 !important;
 .ocean-copy-eyebrow {
   display: block;
   margin-bottom: clamp(22px, 3.2vh, 38px);
-  color: rgba(255,255,255,.76);
-  font: 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  color: #ffffff;
+  font: 650 16px/1.5 ui-sans-serif, system-ui, sans-serif;
   letter-spacing: .2em;
 }
 .ocean-copy h1 {
