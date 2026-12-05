@@ -53,12 +53,37 @@ def fetch_feed(url: str) -> str:
     raise RuntimeError(f"Could not fetch {url}: {'; '.join(errors)}")
 
 
+def fetch_profile_html() -> str:
+    """Fetch the public Last.fm profile page used for the current scrobble row."""
+    request = urllib.request.Request(
+        PROFILE_URL,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Cache-Control": "no-cache",
+        },
+    )
+    errors: list[str] = []
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=25) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"Last.fm profile returned HTTP {response.status}")
+                return response.read(4_000_000).decode("utf-8", errors="replace")
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError) as error:
+            errors.append(str(error))
+            if attempt < 2:
+                time.sleep(1.0 + attempt)
+    raise RuntimeError(f"Could not fetch {PROFILE_URL}: {'; '.join(errors)}")
+
+
 def fetch_profile() -> dict[str, str]:
-    """Fetch the public Last.fm RSS feeds independently; no account or API key is required."""
+    """Fetch the public profile and RSS feeds independently; no API key is required."""
     feeds: dict[str, str] = {}
     jobs: dict[Any, str] = {}
 
-    with ThreadPoolExecutor(max_workers=len(FEED_URLS)) as executor:
+    with ThreadPoolExecutor(max_workers=len(FEED_URLS) + 1) as executor:
+        jobs[executor.submit(fetch_profile_html)] = "profile_html"
         for name, url in FEED_URLS.items():
             jobs[executor.submit(fetch_feed, url)] = name
 
@@ -67,7 +92,7 @@ def fetch_profile() -> dict[str, str]:
             try:
                 feeds[name] = future.result()
             except Exception as error:
-                print("Last.fm RSS source " + name + " unavailable; continuing with remaining feeds: " + str(error), file=sys.stderr)
+                print("Last.fm source " + name + " unavailable; continuing with remaining sources: " + str(error), file=sys.stderr)
 
     return feeds
 
@@ -412,7 +437,7 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     public_recent_tracks = public_profile["recentTracks"]
     public_recent_track = public_recent_tracks[0] if public_recent_tracks else None
 
-    recent_track = rss_recent_track or public_recent_track
+    recent_track = public_recent_track or rss_recent_track
     if public_recent_track and rss_recent_track:
         same_track = (
             str(public_recent_track.get("name", "")).casefold()

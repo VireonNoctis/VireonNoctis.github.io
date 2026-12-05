@@ -14,6 +14,9 @@ const HOURS = { dawn: 0, day: 1, dusk: 2, night: 3 } as const;
 type LightMode = keyof typeof HOURS;
 
 let stage: HTMLElement | null = null;
+let header: HTMLElement | null = null;
+let themeDock: HTMLElement | null = null;
+let oceanCopy: HTMLDivElement | null = null;
 let canvas: HTMLCanvasElement | null = null;
 let oceanFallback: HTMLDivElement | null = null;
 let gl: WebGLRenderingContext | null = null;
@@ -174,6 +177,32 @@ function setLightMode(mode: LightMode) {
   wake();
 }
 
+function moveThemeSwitcher() {
+  const slot = document.querySelector<HTMLElement>(".theme-switcher-slot");
+  const target = themeMode ? themeDock : header;
+  if (slot && target && slot.parentElement !== target) target.append(slot);
+}
+
+function mountOceanCopy(root: HTMLElement) {
+  const copy = document.createElement("div");
+  copy.className = "ocean-copy";
+  copy.setAttribute("aria-label", "Vireon portfolio introduction");
+
+  const eyebrow = document.createElement("span");
+  eyebrow.className = "ocean-copy-eyebrow";
+  eyebrow.textContent = "VIREON";
+
+  const heading = document.createElement("h1");
+  heading.textContent = "What I build.";
+
+  const description = document.createElement("p");
+  description.textContent = "Software, developer tools and connected experiences — from interface to infrastructure.";
+
+  copy.append(eyebrow, heading, description);
+  root.append(copy);
+  oceanCopy = copy;
+}
+
 function mountOceanControls(root: HTMLElement): HTMLElement | null {
   const legacyControls = root.querySelector<HTMLElement>(".liquid-controls");
   if (!legacyControls) return null;
@@ -195,6 +224,8 @@ function mountOceanControls(root: HTMLElement): HTMLElement | null {
   dock.append(label, timeControl);
   docks.append(dock);
   root.append(docks);
+  themeDock = docks;
+  moveThemeSwitcher();
   return docks;
 }
 
@@ -222,6 +253,7 @@ function setupControls(root: HTMLElement) {
 
 function syncTheme() {
   themeMode = document.documentElement.dataset.theme === "ocean";
+  moveThemeSwitcher();
   if (themeMode) wake();
   else sleep();
 }
@@ -229,6 +261,8 @@ function syncTheme() {
 function attach(stageElement: HTMLElement) {
   if (stage === stageElement || canvas) return;
   stage = stageElement;
+  header = stageElement.parentElement?.querySelector<HTMLElement>(".bar") ?? null;
+  mountOceanCopy(stageElement);
   const fallback = document.createElement("div");
   fallback.className = "ocean-fallback";
   fallback.setAttribute("aria-hidden", "true");
@@ -306,9 +340,15 @@ onBeforeUnmount(() => {
   if (stage && pointerListener) stage.removeEventListener("pointermove", pointerListener);
   if (gl && buffer) gl.deleteBuffer(buffer);
   if (gl && program) gl.deleteProgram(program);
+  themeMode = false;
+  moveThemeSwitcher();
   canvas?.remove();
   oceanFallback?.remove();
   oceanFallback = null;
+  oceanCopy?.remove();
+  oceanCopy = null;
+  themeDock = null;
+  header = null;
   listeners.length = 0;
   stage = null;
   canvas = null;

@@ -1,15 +1,15 @@
-/* Ocean theme palette: 60% deep sea, 30% water/glass, 10% coral. */
+/* Ocean interface: 60% deep sea, 30% water, 10% white. */
 :root {
   --ocean-base-60: #06121f;
   --ocean-water-30: #0c2a44;
-  --ocean-accent-10: #ff6b2c;
-  --ink: #fff;
-  --dim: #ffffffc4;
-  --glass: #071624;
-  --on: #fff;
-  --edge: #ffffff2e;
-  --shine: #ffffff40;
-  --accent: var(--ocean-accent-10);
+  --ocean-highlight-10: #ffffff;
+  --ink: #ffffff;
+  --dim: rgba(255,255,255,.76);
+  --glass: #06121f;
+  --on: #ffffff;
+  --edge: rgba(255,255,255,.18);
+  --shine: rgba(255,255,255,.25);
+  --accent: #ffffff;
   --spring-snap: linear(0, 0.002 0.5%, 0.009 1.2%, 0.029 2.2%, 0.103 4.5%, 0.259 7.8%, 0.616 14.2%, 0.758 17.2%, 0.828 19%, 0.889 20.8%, 0.967 23.5%, 1.005 25.2%, 1.03 26.8%, 1.055 28.7%, 1.069 30.2%, 1.079 32%, 1.084 33.8%, 1.085 35.8%, 1.083 37.5%, 1.074 40.5%, 1.037 48.5%, 1.018 53.2%, 1.004 58%, 0.998 61.5%, 0.994 65.8%, 0.993 71%, 1);
   --snap-t: 630ms;
   --soft-t: 700ms;
@@ -17,138 +17,365 @@
 }
 html[data-theme="ocean"] {
   color-scheme: dark;
-  --ink: #fff;
-  --dim: #ffffffc4;
-  --glass: #071624;
-  --on: #fff;
-  --edge: #ffffff2e;
-  --shine: #ffffff40;
-  --accent: #ff6b2c;
+  --ink: #ffffff;
+  --dim: rgba(255,255,255,.76);
+  --paper: #ffffff;
+  --muted: rgba(255,255,255,.72);
+  --quiet: rgba(255,255,255,.46);
+  --raised: var(--ocean-water-30);
+  --line: rgba(255,255,255,.16);
+  --soft: rgba(255,255,255,.07);
+  --glass: var(--ocean-base-60);
+  --on: #ffffff;
+  --edge: rgba(255,255,255,.18);
+  --shine: rgba(255,255,255,.25);
+  --accent: #ffffff;
+  --accent-dim: rgba(255,255,255,.1);
 }
-html[data-theme="ocean"], body[data-theme="ocean"] { background-color: var(--ocean-base-60); color: var(--ink); }
-html[data-theme="ocean"] body {
-  background:
-    radial-gradient(ellipse at 18% 4%, color-mix(in oklab, var(--ocean-water-30) 62%, transparent), transparent 42%),
-    radial-gradient(ellipse at 84% 78%, color-mix(in oklab, var(--ocean-accent-10) 10%, transparent), transparent 34%),
-    var(--ocean-base-60);
-  background-attachment: fixed;
+html[data-theme="ocean"], html[data-theme="ocean"] body {
+  background: var(--ocean-base-60) !important;
+  color: var(--ink);
 }
+html[data-theme="ocean"] body::before,
+html[data-theme="ocean"] body::after { display: none !important; }
 html[data-theme="ocean"] #main-content,
 html[data-theme="ocean"] .source-html-hero,
 html[data-theme="ocean"] .redesign-section,
 html[data-theme="ocean"] .showcase-section,
-html[data-theme="ocean"] .archive-section { background: transparent; }
+html[data-theme="ocean"] .archive-section { background: transparent !important; }
 
-/* Exact .glass surface from the supplied HTML. */
-.glass {
-  color: var(--on);
-  background: color-mix(in oklab, var(--glass) 48%, transparent);
+/* Match the supplied HTML's tinted glass, soft edge and 22px optical blur. */
+html[data-theme="ocean"] .glass,
+html[data-theme="ocean"] .glass-panel,
+html[data-theme="ocean"] .interest-genre,
+html[data-theme="ocean"] .assistant-metric,
+html[data-theme="ocean"] .assistant-followup,
+html[data-theme="ocean"] .assistant-stack-row,
+html[data-theme="ocean"] .assistant-contact-link,
+html[data-theme="ocean"] .favorites-controls,
+html[data-theme="ocean"] .anilist-favorite-card {
+  color: #ffffff;
+  border-color: var(--edge) !important;
+  background-color: color-mix(in oklab, var(--ocean-water-30) 62%, transparent) !important;
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   backdrop-filter: blur(22px) saturate(180%);
-  box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 var(--shine), 0 22px 60px -22px #000c;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.035), inset 0 1px 0 var(--shine), 0 22px 60px -22px rgba(0,0,0,.8);
+}
+html[data-theme="ocean"] .glass {
+  background: color-mix(in oklab, var(--ocean-base-60) 48%, transparent) !important;
+}
+html[data-theme="ocean"] .glass-panel {
+  overflow: hidden;
+  border-radius: 24px;
+}
+html[data-theme="ocean"] .glass-panel::before {
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(125deg, rgba(255,255,255,.11), transparent 28%, transparent 70%, rgba(255,255,255,.025));
+  opacity: .7;
+}
+html[data-theme="ocean"] .glass-panel::after { display: none !important; }
+html[data-theme="ocean"] .album-art,
+html[data-theme="ocean"] .anilist-favorite-image {
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: var(--ocean-water-30);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: inset 0 1px 0 var(--shine), 0 16px 38px rgba(0,0,0,.26);
+}
+html[data-theme="ocean"] .archive-card-bottom,
+html[data-theme="ocean"] .assistant-console-head,
+html[data-theme="ocean"] .assistant-stats,
+html[data-theme="ocean"] .assistant-data-heading,
+html[data-theme="ocean"] .favorites-heading { border-color: var(--edge) !important; }
+
+/* The old Space story remains intact; Ocean gets the reference's single viewport layout. */
+html[data-theme="ocean"] .source-html-hero .story {
+  width: 100%;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--ocean-base-60);
+}
+html[data-theme="ocean"] .source-html-hero .stage {
+  position: relative;
+  inset: auto;
+  top: auto;
+  width: 100%;
+  height: 100svh;
+  min-height: 560px;
+  margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+html[data-theme="ocean"] .source-html-hero .stage > #dust,
+html[data-theme="ocean"] .source-html-hero .stage > .bar,
+html[data-theme="ocean"] .source-html-hero .stage > .rail,
+html[data-theme="ocean"] .source-html-hero .story > .ch { display: none !important; }
+html[data-theme="ocean"] .source-html-hero .stage::after { display: none !important; }
+html[data-theme="ocean"] .source-html-hero .stage > .ocean-water {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--ocean-water-30) 0%, var(--ocean-water-30) 56%, var(--ocean-base-60) 56.2%, var(--ocean-base-60) 100%);
+  transition: opacity 800ms var(--out);
+}
+html[data-theme="ocean"] .source-html-hero .stage > .ocean-water.is-fallback { opacity: 1; }
+html[data-theme="ocean"] .source-html-hero .stage > .ocean-water:not(.is-fallback) { opacity: 1; }
+html[data-theme="ocean"] .source-html-hero .stage #dust { opacity: 0 !important; visibility: hidden; }
+
+.ocean-copy {
+  position: absolute;
+  z-index: 2;
+  top: clamp(72px, 13vh, 132px);
+  left: clamp(24px, 7vw, 108px);
+  width: min(820px, calc(100% - 48px));
+  pointer-events: none;
+  color: #ffffff;
+  text-shadow: 0 1px 18px rgba(6,18,31,.38);
+}
+.ocean-copy-eyebrow {
+  display: block;
+  margin-bottom: clamp(22px, 3.2vh, 38px);
+  color: rgba(255,255,255,.76);
+  font: 10px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: .2em;
+}
+.ocean-copy h1 {
+  max-width: 10ch;
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(48px, 7.2vw, 104px);
+  font-weight: 650;
+  line-height: .94;
+  letter-spacing: -.065em;
+  text-wrap: balance;
+}
+.ocean-copy p {
+  max-width: 42ch;
+  margin: clamp(16px, 2.5vh, 26px) 0 0;
+  color: rgba(255,255,255,.82);
+  font-size: clamp(15px, 1.3vw, 19px);
+  line-height: 1.65;
+  text-wrap: pretty;
 }
 
-/* Persistent top-right theme picker. */
-.theme-switcher { position: relative; z-index: 20; display: inline-flex; flex: 0 0 auto; align-items: center; margin-left: auto; }
-.theme-trigger {
-  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
-  min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px;
-  color: #fff; font-size: 13px; font-weight: 650; letter-spacing: .045em;
-  white-space: nowrap; text-shadow: none; cursor: pointer;
-  transition: scale var(--snap-t) var(--spring-snap), box-shadow 300ms;
+/* The four-position light selector and theme choice share the bottom dock. */
+.docks.ocean-docks {
+  position: absolute;
+  z-index: 5;
+  inset: auto 0 clamp(16px, 3vh, 30px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-inline: 16px;
+  text-shadow: none;
+  pointer-events: none;
 }
-.theme-trigger:hover { scale: 1.04; }
-.theme-trigger:active { scale: .96; }
-.theme-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 23px; }
-.theme-trigger-content { display: inline-flex; align-items: center; gap: 12px; }
-.theme-trigger svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
-.theme-menu { position: absolute; z-index: 30; top: calc(100% + 10px); right: 0; display: grid; min-width: 190px; gap: 4px; padding: 7px; border-radius: 22px; color: #fff; text-shadow: none; }
-.theme-option { display: block; width: 100%; min-height: 40px; padding: 0 10px; border: 1px solid transparent; border-radius: 999px; color: inherit; background: transparent; text-align: left; cursor: pointer; transition: background 300ms, border-color 300ms, scale var(--snap-t) var(--spring-snap); }
-.theme-option:hover { background: #ffffff12; }
-.theme-option:active { scale: .98; }
-.theme-option[aria-pressed="true"] { border-color: color-mix(in oklab, var(--accent) 55%, transparent); background: color-mix(in oklab, var(--accent) 12%, transparent); }
-.theme-option-content { display: flex; align-items: center; gap: 10px; width: 100%; }
-.theme-option-content > span:nth-child(2) { flex: 1; }
-.theme-option-content svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
-.theme-option-swatch { width: 20px; height: 20px; flex: 0 0 20px; border: 1px solid #ffffff55; border-radius: 50%; box-shadow: inset 0 1px 2px #ffffff38; }
-.theme-option-swatch-ocean { background: radial-gradient(circle at 30% 26%, #ffb067 0 12%, transparent 36%), linear-gradient(145deg, #0c2a44, #06121f); }
-.theme-option-swatch-space { background: radial-gradient(1px 1px at 28% 30%, #fff 98%, transparent), radial-gradient(1px 1px at 72% 68%, #fff 98%, transparent), #04050a; }
-
-/* Exact bottom-centred .dock and four-state .seg control from the supplied HTML. */
-.docks { position: absolute; z-index: 4; inset: auto 0 clamp(16px, 3vh, 30px); display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; text-shadow: none; pointer-events: none; }
-.dock { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 18px; border-radius: 999px; font-size: 14px; }
-.ocean-docks { opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none; transition: opacity 450ms var(--out), transform var(--soft-t) var(--out), visibility 450ms; }
-html[data-theme="ocean"] .source-html-hero .stage > .ocean-docks { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
-.ocean-time-dock { min-height: 44px; }
+.ocean-docks > * { pointer-events: auto; }
+.ocean-time-dock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+}
 .ocean-light-label { padding-left: 2px; color: var(--dim); font-size: 14px; white-space: nowrap; }
-.seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; min-width: 0; margin: 0; padding: 3px; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--on) 10%, transparent); }
-.seg::before {
-  content: ""; position: absolute; inset: 3px auto 3px 3px;
-  width: calc((100% - 6px) / var(--n, 2)); border-radius: 999px;
-  background: var(--on); translate: calc(var(--at, 0) * 100%) 0;
+.seg.ocean-time {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  min-width: 0;
+  margin: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255,255,255,.1);
+}
+.seg.ocean-time::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / var(--n, 4));
+  border-radius: 999px;
+  background: #ffffff;
+  translate: calc(var(--at, 0) * 100%) 0;
   transition: translate var(--snap-t) var(--spring-snap);
 }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg label { position: relative; min-width: 56px; padding: 7px 14px; color: var(--dim); text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color 300ms; }
-.seg input:checked + label { color: var(--glass); }
-.seg input:focus-visible + label { outline: 2px solid var(--on); outline-offset: 1px; border-radius: 999px; }
-.seg:has(input:nth-of-type(2):checked) { --at: 1; }
-.seg:has(input:nth-of-type(3):checked) { --at: 2; }
-.seg:has(input:nth-of-type(4):checked) { --at: 3; }
-
-/* Full-stage WebGL ocean; original Space particles remain intact beneath the selector. */
-html[data-theme="ocean"] .source-html-hero .stage { isolation: isolate; }
-.source-html-hero .stage > .ocean-water { position: absolute; z-index: 0; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; pointer-events: none; background: linear-gradient(180deg, #27407f 0%, #ffb99a 57%, #0c2a44 57.2%, #06121f 100%); transition: opacity 800ms var(--out); }
-.source-html-hero .stage > .ocean-water.is-fallback { background: linear-gradient(180deg, #27407f, #ffb99a 57%, #0c2a44 57.2%, #06121f); }
-html[data-theme="ocean"] .source-html-hero .stage > .ocean-water { opacity: 1; }
-html[data-theme="ocean"] .source-html-hero .stage #dust { opacity: 0 !important; visibility: hidden; }
-html[data-theme="ocean"] .source-html-hero .stage::after { z-index: 1; background: linear-gradient(180deg, rgba(3,8,16,.08), transparent 34%, rgba(3,8,16,.24)); }
-html[data-theme="ocean"] .source-html-hero .stage .bar,
-html[data-theme="ocean"] .source-html-hero .stage .rail { z-index: 3; }
-html[data-theme="ocean"] .source-html-hero .bar { border: 1px solid var(--edge); border-top: 0; border-radius: 0 0 24px 24px; background: color-mix(in oklab, var(--glass) 58%, transparent); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 1px 0 var(--shine), 0 22px 60px -22px #000c; }
-html[data-theme="ocean"] .source-html-hero .bar .mark { color: #fff; }
-
-/* Animated ocean fallback when WebGL is unavailable. */
-.source-html-hero .stage > .ocean-fallback { position: absolute; z-index: 0; inset: 0; overflow: hidden; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, rgba(255,243,216,.14), transparent 25%), linear-gradient(180deg, #214a82 0%, #6e91b5 39%, #e0ad9c 55%, #16415a 56%, #06121f 100%); transition: opacity 800ms var(--out); }
-.source-html-hero .stage > .ocean-fallback > .ocean-fallback__sun { position: absolute; top: 40%; left: 50%; width: clamp(100px, 14vw, 220px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(255,250,231,.96), rgba(255,235,209,.58) 38%, transparent 73%); filter: blur(5px); box-shadow: 0 0 80px 24px rgba(255,224,202,.13); }
-.source-html-hero .stage > .ocean-fallback > .ocean-fallback__water { position: absolute; inset: 55% -8% -4%; overflow: hidden; transform: perspective(700px) rotateX(4deg) scale(1.06); transform-origin: 50% 0; background: linear-gradient(180deg, rgba(228,198,181,.18), rgba(22,70,94,.20) 14%, rgba(4,23,39,.88) 100%); }
-.ocean-fallback__water::before, .ocean-fallback__water::after { position: absolute; inset: -12% -25%; content: ""; background-repeat: repeat; will-change: transform, background-position; }
-.ocean-fallback__water::before { opacity: .44; background-image: repeating-linear-gradient(177deg, transparent 0 11px, rgba(225,242,255,.27) 12px, rgba(225,242,255,.06) 13px, transparent 16px 31px), repeating-linear-gradient(3deg, transparent 0 23px, rgba(160,207,230,.12) 24px, transparent 26px 49px); background-size: 100% 155px, 100% 215px; animation: ocean-fallback-glide 18s linear infinite; mask-image: linear-gradient(180deg, transparent, black 16%, black 90%, transparent); }
-.ocean-fallback__water::after { inset: 4% -35% -8%; opacity: .31; background-image: repeating-linear-gradient(179deg, transparent 0 17px, rgba(237,246,255,.22) 18px, transparent 20px 39px), repeating-linear-gradient(2deg, transparent 0 35px, rgba(130,192,218,.12) 36px, transparent 38px 70px); background-size: 100% 190px, 100% 260px; animation: ocean-fallback-glide-reverse 25s linear infinite; mask-image: linear-gradient(180deg, transparent, black 10%, black 84%, transparent); }
-html[data-theme="ocean"] .source-html-hero .stage > .ocean-water.is-fallback { opacity: 0 !important; visibility: hidden; }
-html[data-theme="ocean"] .source-html-hero .stage > .ocean-water.is-fallback + .ocean-fallback { opacity: 1; }
-html[data-theme="ocean"][data-ocean-light="dawn"] .source-html-hero .stage > .ocean-fallback { background: linear-gradient(180deg, #384b82 0%, #b77f91 39%, #f0bba0 55%, #18425a 56%, #071a2a 100%); }
-html[data-theme="ocean"][data-ocean-light="dusk"] .source-html-hero .stage > .ocean-fallback { background: linear-gradient(180deg, #27285f 0%, #9f596a 40%, #dc977f 55%, #102d49 56%, #061628 100%); }
-html[data-theme="ocean"][data-ocean-light="night"] .source-html-hero .stage > .ocean-fallback { background: radial-gradient(1px 1px at 15% 23%, rgba(255,255,255,.7) 98%, transparent), radial-gradient(1px 1px at 76% 18%, rgba(255,255,255,.65) 98%, transparent), linear-gradient(180deg, #050d21 0%, #111d3a 49%, #101f37 55%, #092a40 56%, #030f1e 100%); }
-@keyframes ocean-fallback-glide { from { transform: translate3d(-4%,0,0); } to { transform: translate3d(4%,0,0); } }
-@keyframes ocean-fallback-glide-reverse { from { transform: translate3d(4%,1%,0); } to { transform: translate3d(-4%,-1%,0); } }
-
-/* Liquid glass for the protected assistant, listening panel and Anime/Manga + Favourites. */
-html[data-theme="ocean"] .glass-panel, html[data-theme="ocean"] .interest-genre, html[data-theme="ocean"] .assistant-metric, html[data-theme="ocean"] .assistant-followup, html[data-theme="ocean"] .assistant-stack-row, html[data-theme="ocean"] .assistant-contact-link {
-  position: relative; border: 1px solid var(--edge) !important;
-  background: linear-gradient(142deg, rgba(255,255,255,.16), rgba(255,255,255,.055) 38%, rgba(255,255,255,.085) 72%, rgba(255,255,255,.025)), rgba(7,22,36,.42) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
-  box-shadow: inset 0 1px 0 var(--shine), inset 0 -1px 0 rgba(255,255,255,.075), 0 22px 60px -22px #000c;
+.seg.ocean-time input { position: absolute; opacity: 0; pointer-events: none; }
+.seg.ocean-time label {
+  position: relative;
+  min-width: 56px;
+  padding: 7px 14px;
+  color: rgba(255,255,255,.76);
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 300ms;
 }
-html[data-theme="ocean"] .glass-panel { overflow: hidden; border-radius: 24px; }
-html[data-theme="ocean"] .glass-panel::before { inset: 0; border-radius: inherit; background: linear-gradient(125deg, rgba(255,255,255,.18), transparent 28%, transparent 70%, rgba(255,255,255,.045)), radial-gradient(440px circle at 88% 0%, rgba(255,255,255,.12), transparent 58%); opacity: .72; }
-html[data-theme="ocean"] .glass-panel::after { inset: 1px; border-radius: inherit; background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.11) 48%, transparent 72%); opacity: .22; mix-blend-mode: screen; }
-html[data-theme="ocean"] .album-art, html[data-theme="ocean"] .anilist-favorite-image { border: 1px solid var(--edge); border-radius: 18px; background: color-mix(in oklab, var(--ocean-water-30) 48%, transparent); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 1px 0 var(--shine), 0 16px 38px rgba(0,0,0,.26); }
-html[data-theme="ocean"] .archive-card-bottom, html[data-theme="ocean"] .assistant-console-head, html[data-theme="ocean"] .assistant-stats, html[data-theme="ocean"] .assistant-data-heading, html[data-theme="ocean"] .favorites-heading { border-color: var(--edge) !important; }
-html[data-theme="ocean"] .evidence-console { border: 1px solid var(--edge); border-radius: 24px; background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.035) 54%, rgba(255,255,255,.085)), rgba(7,22,36,.48); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 1px 0 var(--shine), 0 24px 64px rgba(0,0,0,.3); }
-html[data-theme="ocean"] .evidence-question-bubble { border: 1px solid var(--edge); background: linear-gradient(135deg, rgba(255,255,255,.2), rgba(255,255,255,.065)), rgba(7,22,36,.3); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 1px 0 var(--shine); }
-html[data-theme="ocean"] .assistant-response { border: 1px solid var(--edge); border-radius: 19px; background: linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.025)), rgba(7,22,36,.28); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,.24); }
-html[data-theme="ocean"] .favorites-controls { padding: 7px; border: 1px solid var(--edge); border-radius: 999px; background: color-mix(in oklab, var(--ocean-water-30) 45%, transparent); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
-html[data-theme="ocean"] .anilist-favorite-card { border: 1px solid var(--edge); border-radius: 17px; background: linear-gradient(145deg, rgba(255,255,255,.11), rgba(255,255,255,.025)); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); }
-html[data-theme="ocean"] .assistant-response, html[data-theme="ocean"] .listening-copy p { color: rgba(239,244,251,.72); }
-html[data-theme="ocean"] .live-dot { background: var(--accent); box-shadow: 0 0 12px color-mix(in oklab, var(--accent) 72%, transparent); }
+.seg.ocean-time input:checked + label { color: var(--ocean-base-60); }
+.seg.ocean-time input:focus-visible + label { outline: 2px solid #ffffff; outline-offset: 1px; border-radius: 999px; }
+.seg.ocean-time:has(input:nth-of-type(2):checked) { --at: 1; }
+.seg.ocean-time:has(input:nth-of-type(3):checked) { --at: 2; }
+.seg.ocean-time:has(input:nth-of-type(4):checked) { --at: 3; }
+.theme-switcher-slot { display: inline-flex; align-items: center; }
+.theme-switcher { position: relative; z-index: 20; display: inline-flex; align-items: center; flex: 0 0 auto; margin: 0; }
+.theme-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .07em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: scale var(--snap-t) var(--spring-snap);
+}
+.theme-trigger:hover { scale: 1.035; }
+.theme-trigger:active { scale: .97; }
+.theme-trigger:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+.theme-trigger-content { display: inline-flex; align-items: center; gap: 10px; }
+.theme-trigger svg,
+.theme-option-content svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+.theme-menu {
+  position: absolute;
+  z-index: 30;
+  right: 0;
+  bottom: calc(100% + 10px);
+  top: auto;
+  display: grid;
+  min-width: 180px;
+  gap: 4px;
+  padding: 7px;
+  border-radius: 22px;
+  color: #ffffff;
+  text-shadow: none;
+}
+.theme-option {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 250ms, border-color 250ms, scale var(--snap-t) var(--spring-snap);
+}
+.theme-option:hover,
+.theme-option[aria-pressed="true"] { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.09); }
+.theme-option:active { scale: .98; }
+.theme-option-content { display: flex; align-items: center; gap: 10px; width: 100%; }
+.theme-option-content > span:nth-child(2) { flex: 1; }
+.theme-option-content svg { color: #ffffff; }
+.theme-option-swatch {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgba(255,255,255,.25);
+}
+.theme-option-swatch-ocean { background: linear-gradient(145deg, #0c2a44, #06121f); }
+.theme-option-swatch-space { background: #06121f; }
+
+/* Neutralise the old warm accent on labels, chips, focus states and progress marks. */
+html[data-theme="ocean"] :focus-visible { outline-color: #ffffff !important; }
+html[data-theme="ocean"] .section-index,
+html[data-theme="ocean"] .eyebrow-label,
+html[data-theme="ocean"] .interest-label,
+html[data-theme="ocean"] .evidence-status,
+html[data-theme="ocean"] .evidence-question-tag,
+html[data-theme="ocean"] .technology-frameworks > h3 { color: rgba(255,255,255,.78) !important; }
+html[data-theme="ocean"] .evidence-question-tag,
+html[data-theme="ocean"] .interest-genre,
+html[data-theme="ocean"] .project-card-type,
+html[data-theme="ocean"] .project-card-tags,
+html[data-theme="ocean"] .technology-card-files {
+  border-color: rgba(255,255,255,.15) !important;
+  background-color: rgba(255,255,255,.06) !important;
+  color: rgba(255,255,255,.8) !important;
+}
+html[data-theme="ocean"] .technology-bar,
+html[data-theme="ocean"] .genre-bar { background: rgba(255,255,255,.14) !important; }
+html[data-theme="ocean"] .technology-bar i,
+html[data-theme="ocean"] .genre-bar i { background: #ffffff !important; box-shadow: none !important; }
+html[data-theme="ocean"] .technology-card-logo img,
+html[data-theme="ocean"] .framework-card-logo img { filter: grayscale(1); }
+html[data-theme="ocean"] .live-dot { background: #ffffff; box-shadow: 0 0 10px rgba(255,255,255,.45); }
+html[data-theme="ocean"] .evidence-question { border-color: rgba(255,255,255,.15); }
+html[data-theme="ocean"] .evidence-question:hover,
+html[data-theme="ocean"] .evidence-question.is-selected { color: #ffffff; border-color: rgba(255,255,255,.4); }
+html[data-theme="ocean"] .evidence-question:hover span:last-child,
+html[data-theme="ocean"] .evidence-question.is-selected span:last-child { color: #ffffff; }
+html[data-theme="ocean"] .evidence-console {
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  background: color-mix(in oklab, var(--ocean-water-30) 66%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: inset 0 1px 0 var(--shine), 0 24px 64px rgba(0,0,0,.3);
+}
+html[data-theme="ocean"] .evidence-question-bubble {
+  border: 1px solid var(--edge);
+  background: rgba(255,255,255,.07);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: inset 0 1px 0 var(--shine);
+}
+html[data-theme="ocean"] .assistant-response {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-theme="ocean"] .assistant-response,
+html[data-theme="ocean"] .listening-copy p { color: rgba(255,255,255,.76); }
 
 @media (max-width: 760px) {
-  html[data-theme="ocean"] .source-html-hero .bar { gap: 8px; padding: 12px 14px; }
-  .theme-trigger { min-height: 42px; padding-inline: 15px; }
-  .ocean-docks { bottom: 14px; padding-inline: 12px; }
+  .ocean-copy { top: clamp(74px, 11vh, 104px); left: 22px; width: calc(100% - 44px); }
+  .ocean-copy-eyebrow { margin-bottom: 22px; }
+  .ocean-copy h1 { max-width: 9ch; font-size: clamp(44px, 11vw, 68px); }
+  .ocean-copy p { max-width: 34ch; font-size: 15px; }
+  .docks.ocean-docks { bottom: 14px; gap: 8px; padding-inline: 12px; }
   .ocean-time-dock { max-width: 100%; gap: 8px; padding: 6px 6px 6px 13px; }
-  .seg label { min-width: 0; padding: 7px 11px; font-size: 12px; }
+  .seg.ocean-time label { min-width: 0; padding: 7px 11px; font-size: 12px; }
+  .theme-trigger { min-height: 42px; padding-inline: 14px; }
 }
-@media (max-width: 380px) { .ocean-light-label { display: none; } .seg label { padding-inline: 9px; } }
-@media (prefers-reduced-motion: reduce) { .seg::before, .ocean-docks { transition: none; } .ocean-fallback__water::before, .ocean-fallback__water::after { animation: none !important; } }
+@media (max-width: 380px) {
+  .ocean-light-label { display: none; }
+  .seg.ocean-time label { padding-inline: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ocean-docks, .theme-trigger, .seg.ocean-time::before { transition-duration: 0.01ms !important; }
+}

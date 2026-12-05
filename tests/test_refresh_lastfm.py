@@ -92,18 +92,40 @@ class LastFmRssTests(unittest.TestCase):
                 raise RuntimeError("temporary mirror outage")
             return self.feeds[name]
 
-        with patch.object(MODULE, "fetch_feed", side_effect=fake_fetch_feed):
+        with patch.object(MODULE, "fetch_feed", side_effect=fake_fetch_feed), patch.object(
+            MODULE, "fetch_profile_html", return_value=PUBLIC_PROFILE_HTML
+        ):
             fetched = MODULE.fetch_profile()
 
         self.assertIn("recent", fetched)
         self.assertIn("artists", fetched)
         self.assertIn("tracks", fetched)
-        self.assertNotIn("profile_html", fetched)
+        self.assertIn("profile_html", fetched)
         self.assertNotIn("loved", fetched)
         snapshot = MODULE.build_snapshot(fetched)
-        self.assertEqual(snapshot["profile"]["scrobbles"], 92739)
+        self.assertEqual(snapshot["profile"]["scrobbles"], 92768)
         self.assertEqual(snapshot["profile"]["artists"], 4191)
         self.assertEqual(snapshot["currentTrackPlays"], {"artist": 12, "album": None, "track": 4})
+
+    def test_public_profile_current_artist_wins_over_stale_rss_artist(self):
+        profile = PUBLIC_PROFILE_HTML.replace("Track A", "Denzel Track").replace("Artist A", "Denzel")
+        profile = profile.replace(
+            "chartlist-row chartlist-row--with-artist",
+            "chartlist-row chartlist-row--with-artist chartlist-row--nowplaying",
+            1,
+        )
+        stale_rss = feed(
+            """
+            <item><lfm:artist>Don Toliver</lfm:artist><lfm:track>TF?</lfm:track>
+              <lfm:album>Old Album</lfm:album><pubDate>Sat, 05 Dec 2026 18:00:00 -0000</pubDate>
+            </item>
+            """,
+            93094,
+        )
+        result = MODULE.build_snapshot({**self.feeds, "recent": stale_rss, "profile_html": profile})
+        self.assertEqual(result["recentTrack"]["artist"], "Denzel")
+        self.assertEqual(result["recentTrack"]["name"], "Denzel Track")
+        self.assertTrue(result["recentTrack"]["nowPlaying"])
 
     def test_public_profile_alone_can_supply_scrobbles_and_recent_track(self):
         snapshot = MODULE.build_snapshot({"profile_html": PUBLIC_PROFILE_HTML})

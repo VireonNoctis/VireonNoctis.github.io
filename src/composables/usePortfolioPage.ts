@@ -219,29 +219,29 @@ export function usePortfolioPage() {
       }))
       .sort((left, right) => right.lines - left.lines || right.repositories - left.repositories || left.name.localeCompare(right.name));
   });
-  const listeningTrack = computed(() => {
-    if (spotify.value.track && (spotify.value.configured || spotify.value.isPlaying)) return spotify.value.track;
-    return live.value.track || spotify.value.track || "Listening profile";
-  });
-  const listeningArtist = computed(() => {
-    if (spotify.value.artist && (spotify.value.configured || spotify.value.isPlaying)) return spotify.value.artist;
-    return live.value.artist || spotify.value.artist || "Spotify and Last.fm";
-  });
-  const listeningAlbum = computed(() => spotify.value.album || lastFmAlbum.value || "Album unavailable");
+  const spotifyIsPlaying = computed(() => spotify.value.isPlaying && Boolean(spotify.value.track));
+  const listeningTrack = computed(() => spotifyIsPlaying.value
+    ? spotify.value.track!
+    : live.value.track || spotify.value.track || "Listening profile");
+  const listeningArtist = computed(() => spotifyIsPlaying.value
+    ? spotify.value.artist || "Spotify"
+    : live.value.artist || spotify.value.artist || "Spotify and Last.fm");
+  const listeningAlbum = computed(() => spotifyIsPlaying.value
+    ? spotify.value.album || lastFmAlbum.value || "Album unavailable"
+    : lastFmAlbum.value || spotify.value.album || "Album unavailable");
   const listeningStatus = computed(() => {
-    if (spotify.value.configured && spotify.value.track) return spotify.value.isPlaying ? "SPOTIFY / NOW PLAYING" : "SPOTIFY / PAUSED";
+    if (spotifyIsPlaying.value) return "SPOTIFY / NOW PLAYING";
     if (live.value.playing) return "LAST.FM / NOW PLAYING";
-    if (live.value.track || spotify.value.track) return "RECENT TRACK";
-    return spotify.value.configured ? "SPOTIFY / NO ACTIVE TRACK" : "LAST.FM / LISTENING PROFILE";
+    if (live.value.track) return "LAST.FM / RECENT TRACK";
+    if (spotify.value.track) return "SPOTIFY / PAUSED";
+    return "LAST.FM / LISTENING PROFILE";
   });
-  const listeningArtwork = computed(() => {
-    if (spotify.value.albumImage) return spotify.value.albumImage;
-    return live.value.trackImage || null;
-  });
-  const listeningTrackUrl = computed(() => {
-    if (spotify.value.url) return spotify.value.url;
-    return live.value.trackUrl || null;
-  });
+  const listeningArtwork = computed(() => spotifyIsPlaying.value
+    ? spotify.value.albumImage || live.value.trackImage || null
+    : live.value.trackImage || spotify.value.albumImage || null);
+  const listeningTrackUrl = computed(() => spotifyIsPlaying.value
+    ? spotify.value.url || live.value.trackUrl || null
+    : live.value.trackUrl || spotify.value.url || null);
   function handleArtworkError(event: Event) {
     const image = event.target;
     if (!(image instanceof HTMLImageElement) || image.dataset.fallback === "true") return;
