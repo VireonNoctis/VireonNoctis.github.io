@@ -1,60 +1,26 @@
 {
-  "schemaVersion": 1,
-  "generatedAt": "2026-12-01T18:46:00Z",
-  "sourceUrl": "https://www.last.fm/user/reasfeetadmirer",
+  "schemaVersion": 6,
+  "generatedAt": "2026-12-05T17:13:27Z",
+  "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
+  "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 91871,
-    "artists": 4181,
-    "lovedTracks": 406
+    "scrobbles": 93054,
+    "artists": 4192,
+    "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "Belly",
-    "artist": "Wale",
-    "album": "everything is a lot.",
-    "url": "https://www.last.fm/music/Wale/_/Belly",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/300x300/d7d65c8737d00d22fdfd1d6b43cbcad9.jpg",
-    "nowPlaying": true
+    "name": "MY RIDER",
+    "artist": "louar",
+    "album": "STUNNAMAN",
+    "url": "https://www.last.fm/music/louar/_/MY+RIDER",
+    "nowPlaying": false,
+    "timestamp": 1796490720
   },
-  "topArtists": [
-    {
-      "name": "beabadoobee",
-      "playcount": 506,
-      "url": "https://www.last.fm/music/beabadoobee"
-    },
-    {
-      "name": "Daft Punk",
-      "playcount": 359,
-      "url": "https://www.last.fm/music/Daft+Punk"
-    },
-    {
-      "name": "Craig David",
-      "playcount": 348,
-      "url": "https://www.last.fm/music/Craig+David"
-    },
-    {
-      "name": "Pink Floyd",
-      "playcount": 346,
-      "url": "https://www.last.fm/music/Pink+Floyd"
-    },
-    {
-      "name": "K1aus",
-      "playcount": 261,
-      "url": "https://www.last.fm/music/K1aus"
-    },
-    {
-      "name": "Frank Ocean",
-      "playcount": 186,
-      "url": "https://www.last.fm/music/Frank+Ocean"
-    },
-    {
-      "name": "LOVELI LORI",
-      "playcount": 129,
-      "url": "https://www.last.fm/music/LOVELI+LORI"
-    },
-    {
-      "name": "Don Toliver",
-      "playcount": 98,
-      "url": "https://www.last.fm/music/Don+Toliver"
-    }
-  ]
+  "currentTrackPlays": {
+    "artist": 2,
+    "artistScope": "LAST_50_SCROBBLES",
+    "albumRecent": 2,
+    "track": 2,
+    "trackScope": "LAST_50_SCROBBLES"
+  }
 }

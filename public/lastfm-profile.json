@@ -1,19 +1,20 @@
 {
   "schemaVersion": 6,
-  "generatedAt": "2026-12-05T16:42:10Z",
+  "generatedAt": "2026-12-05T17:13:27Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93034,
+    "scrobbles": 93054,
     "artists": 4192,
     "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "ميلوبي",
-    "artist": "ناصر المنصوري",
-    "album": "ميلوبي",
-    "url": "https://www.last.fm/music/%D9%86%D8%A7%D8%B5%D8%B1+%D8%A7%D9%84%D9%85%D9%86%D8%B5%D9%88%D8%B1%D9%8A/_/%D9%85%D9%8A%D9%84%D9%88%D8%A8%D9%8A",
-    "nowPlaying": false
+    "name": "MY RIDER",
+    "artist": "louar",
+    "album": "STUNNAMAN",
+    "url": "https://www.last.fm/music/louar/_/MY+RIDER",
+    "nowPlaying": false,
+    "timestamp": 1796490720
   },
   "currentTrackPlays": {
     "artist": 2,
