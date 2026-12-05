@@ -62,7 +62,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="switcher" class="theme-switcher">
+  <div ref="switcher" class="theme-switcher" :class="{ 'is-open': isOpen }">
     <button
       class="theme-trigger"
       type="button"
@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
         />
         <span class="theme-option-content">
           <span class="theme-option-swatch theme-option-swatch-liquid" aria-hidden="true" />
-          <span>Ocean</span>
+          <span>Ocean · Liquid Glass</span>
           <svg v-if="currentTheme === 'liquid'" viewBox="0 0 16 16" aria-hidden="true">
             <path d="m3 8 3.2 3.2L13 4.5" />
           </svg>
@@ -124,7 +124,7 @@ onBeforeUnmount(() => {
       >
         <span class="theme-option-content">
           <span class="theme-option-swatch" aria-hidden="true" />
-          <span>Space</span>
+          <span>Space · Particles</span>
           <svg v-if="currentTheme === 'space'" viewBox="0 0 16 16" aria-hidden="true">
             <path d="m3 8 3.2 3.2L13 4.5" />
           </svg>

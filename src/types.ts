@@ -37,10 +37,8 @@ export interface AniListFavorite {
 export type AniListFavorites = Record<AniListFavoriteCategory, AniListFavorite[]>;
 export interface LastFmCurrentTrackPlays {
   artist: number | null;
-  artistScope: "ALL_TIME_TOP_50" | "LAST_50_SCROBBLES";
-  albumRecent: number | null;
+  album: number | null;
   track: number | null;
-  trackScope: "ALL_TIME_TOP_50" | "LAST_50_SCROBBLES";
 }
 export interface Live {
   repos?: number;

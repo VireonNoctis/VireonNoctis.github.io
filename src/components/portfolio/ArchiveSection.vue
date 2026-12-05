@@ -152,24 +152,24 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
             </div>
           </div>
           <div class="listening-divider" aria-hidden="true"></div>
-          <div class="listening-play-stats" aria-label="Play counts for the current track">
+          <div class="listening-play-stats" aria-label="All-time play counts for the current track">
             <article class="listening-play-stat">
               <span>ARTIST PLAYS</span>
               <strong v-if="currentTrackPlays?.artist != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artist-plays'" :value="currentTrackPlays.artist" immediate /></strong>
-              <strong v-else>—</strong>
-              <small>{{ currentTrackPlays?.artistScope === "ALL_TIME_TOP_50" ? "ALL-TIME" : "LAST 50 SCROBBLES" }}</small>
+              <strong v-else aria-label="All-time count unavailable">—</strong>
+              <small>ALL-TIME</small>
             </article>
             <article class="listening-play-stat">
               <span>ALBUM PLAYS</span>
-              <strong v-if="currentTrackPlays?.albumRecent != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-album-plays'" :value="currentTrackPlays.albumRecent" immediate /></strong>
-              <strong v-else>—</strong>
-              <small>LAST 50 SCROBBLES</small>
+              <strong v-if="currentTrackPlays?.album != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-album-plays'" :value="currentTrackPlays.album" immediate /></strong>
+              <strong v-else aria-label="All-time count unavailable">—</strong>
+              <small>ALL-TIME</small>
             </article>
             <article class="listening-play-stat">
               <span>TRACK PLAYS</span>
               <strong v-if="currentTrackPlays?.track != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-track-plays'" :value="currentTrackPlays.track" immediate /></strong>
-              <strong v-else>—</strong>
-              <small>{{ currentTrackPlays?.trackScope === "ALL_TIME_TOP_50" ? "ALL-TIME" : "LAST 50 SCROBBLES" }}</small>
+              <strong v-else aria-label="All-time count unavailable">—</strong>
+              <small>ALL-TIME</small>
             </article>
           </div>
         </div>

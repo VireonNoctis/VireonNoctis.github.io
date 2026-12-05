@@ -9,8 +9,8 @@ A motion-led portfolio for software systems, product work and personal interests
 - **Built to connect** — an abstract, scroll-driven system-formation story rendered with raw WebGL2
 - **Assistant** — question-led answers for the portfolio, language stack, project metrics and contact
 - **Stack detail** — language, framework and rendering metrics inside the assistant
+- **Project footprint** — visible GitHub and LunarX totals, with source distinctions
 - **Interests** — live listening data, AniList collections and favourites
-- **Project footprint** — combined GitHub and LunarX totals inside the assistant
 
 ## Architecture
 
@@ -22,14 +22,14 @@ The publication path builds the Vue app with Vite, inlines its CSS and JavaScrip
 
 ## Open-source metric basis
 
-GitHub's repository snapshot was generated on **2 December 2026**. The LunarX figures below are project-level estimates supplied for this portfolio; they are intentionally combined with the GitHub scan and are not represented as a source-code scan or individual-authorship attribution.
+GitHub's repository snapshot was generated on **5 December 2026**. The LunarX figures below are project-level estimates supplied for this portfolio; they are intentionally combined with the GitHub scan and are not represented as a source-code scan or individual-authorship attribution.
 
 | Metric | GitHub scan | LunarX | Combined |
 |---|---:|---:|---:|
-| Lines | 832,657 | 864,000 | **1,696,657** |
-| Files | 3,854 | 1,026 | **4,880** |
-| Characters | 36,741,828 | ≈69,000,000 | **≈105,741,828** |
-| Words | 3,827,030 | ≈4,000,000 | **≈7,827,030** |
+| Lines | 819,274 | 864,000 | **1,683,274** |
+| Files | 3,779 | 1,026 | **4,805** |
+| Characters | 36,420,366 | ≈69,000,000 | **≈105,420,366** |
+| Words | 3,787,011 | ≈4,000,000 | **≈7,787,011** |
 | Repositories | 22 | 1 | **23** |
 
 LunarX line breakdown:
