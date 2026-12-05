@@ -14,12 +14,11 @@ import "./styles/portfolio-overrides.css";
 import "./styles/portfolio-redesign.css";
 import "./styles/liquid-glass.css";
 
-let initialTheme: "nothing" | "mono" | "liquid" = "nothing";
+let initialTheme: "space" | "liquid" = "space";
 try {
-  const savedTheme = localStorage.getItem("vireon-theme");
-  initialTheme = savedTheme === "mono" || savedTheme === "liquid" ? savedTheme : "nothing";
+  initialTheme = localStorage.getItem("vireon-theme") === "liquid" ? "liquid" : "space";
 } catch {
-  // Default to the site's warm palette when storage is unavailable.
+  // Default to the original space experience when storage is unavailable.
 }
 
 document.documentElement.dataset.theme = initialTheme;

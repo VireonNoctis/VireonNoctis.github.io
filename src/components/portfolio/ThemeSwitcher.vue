@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { VGlass } from "@daisigu/vue-liquid-glass";
 
-type Theme = "nothing" | "mono" | "liquid";
+type Theme = "space" | "liquid";
 
-const currentTheme = ref<Theme>("nothing");
+const currentTheme = ref<Theme>("space");
+const currentThemeLabel = computed(() =>
+  currentTheme.value === "liquid" ? "LIQUID GLASS" : "SPACE"
+);
 const isOpen = ref(false);
 const switcher = ref<HTMLDivElement | null>(null);
 
@@ -20,8 +23,8 @@ function applyTheme(theme: Theme) {
   }
 }
 
-function toggleTheme(theme: "mono" | "liquid") {
-  applyTheme(currentTheme.value === theme ? "nothing" : theme);
+function selectTheme(theme: Theme) {
+  applyTheme(theme);
   isOpen.value = false;
 }
 
@@ -43,9 +46,8 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  const saved = document.documentElement.dataset.theme;
-  const savedTheme: Theme = saved === "mono" || saved === "liquid" ? saved : "nothing";
-  applyTheme(savedTheme);
+  const savedTheme = document.documentElement.dataset.theme;
+  applyTheme(savedTheme === "liquid" ? "liquid" : "space");
 
   window.addEventListener("scroll", closeForScroll, { passive: true });
   document.addEventListener("pointerdown", closeOnOutsidePointer);
@@ -66,7 +68,7 @@ onBeforeUnmount(() => {
       type="button"
       :aria-expanded="isOpen"
       aria-controls="theme-menu"
-      aria-label="Open theme options"
+      :aria-label="'Current theme: ' + currentThemeLabel + '. Open theme options'"
       @click="isOpen = !isOpen"
     >
       <VGlass
@@ -78,7 +80,7 @@ onBeforeUnmount(() => {
         :num-octaves="2"
       />
       <span class="theme-trigger-content">
-        <span class="theme-trigger-label">THEMES</span>
+        <span class="theme-trigger-label">{{ currentThemeLabel }}</span>
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="m3.5 6 4.5 4 4.5-4" />
         </svg>
@@ -96,7 +98,7 @@ onBeforeUnmount(() => {
         class="theme-option theme-option-liquid"
         type="button"
         :aria-pressed="currentTheme === 'liquid'"
-        @click="toggleTheme('liquid')"
+        @click="selectTheme('liquid')"
       >
         <VGlass
           as="span"
@@ -117,13 +119,13 @@ onBeforeUnmount(() => {
       <button
         class="theme-option"
         type="button"
-        :aria-pressed="currentTheme === 'mono'"
-        @click="toggleTheme('mono')"
+        :aria-pressed="currentTheme === 'space'"
+        @click="selectTheme('space')"
       >
         <span class="theme-option-content">
           <span class="theme-option-swatch" aria-hidden="true" />
-          <span>Monochrome</span>
-          <svg v-if="currentTheme === 'mono'" viewBox="0 0 16 16" aria-hidden="true">
+          <span>Space</span>
+          <svg v-if="currentTheme === 'space'" viewBox="0 0 16 16" aria-hidden="true">
             <path d="m3 8 3.2 3.2L13 4.5" />
           </svg>
         </span>

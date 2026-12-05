@@ -68,7 +68,6 @@ export function usePortfolioPage() {
     genreObserver.observe(node);
   }, { flush: "post" });
   
-  const year = new Date().getFullYear();
 
   
   
@@ -262,7 +261,7 @@ export function usePortfolioPage() {
   return {
     portfolioTotals, languageCards, frameworkCards, codeStatsStatus, live, spotify,
     selectedFavoriteCategory, favoriteCategories, favoriteItems,
-    hasFavoriteCollection, genreListElement, genreBarsVisible, year,
+    hasFavoriteCollection, genreListElement, genreBarsVisible,
     listeningTrack, listeningArtist, listeningAlbum, listeningStatus, listeningArtwork,
     listeningTrackUrl, handleArtworkError, genreWidth,
     setGenreListElement, selectFavoriteCategory

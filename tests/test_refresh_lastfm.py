@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import unittest
+import tempfile
 from unittest.mock import patch
 from pathlib import Path
 
@@ -156,6 +157,48 @@ class LastFmRssTests(unittest.TestCase):
         self.assertEqual(result["recentTrack"]["image"], "https://img.example/a.jpg")
         self.assertEqual(len(result["recentTracks"]), 2)
 
+
+    def test_recent_mirror_items_are_sorted_and_duplicate_rows_are_removed(self):
+        recent_feed = feed(
+            """
+            <item><lfm:artist>Old Artist</lfm:artist><lfm:track>Old Track</lfm:track></item>
+            <item><lfm:artist>Jentzen</lfm:artist><lfm:track>Flippin</lfm:track>
+              <pubDate>Sat, 05 Dec 2026 16:57:00 -0000</pubDate></item>
+            <item><lfm:artist>Jentzen</lfm:artist><lfm:track>Flippin</lfm:track>
+              <pubDate>Sat, 05 Dec 2026 16:57:00 -0000</pubDate></item>
+            <item><lfm:artist>Kendrick Lamar</lfm:artist><lfm:track>wacced out murals</lfm:track>
+              <pubDate>Sat, 05 Dec 2026 16:51:00 -0000</pubDate></item>
+            """,
+            93045,
+        )
+        _, _, items = MODULE.parse_feed(recent_feed)
+        recent = MODULE.parse_recent(items)
+        self.assertEqual(
+            [track["name"] for track in recent],
+            ["Flippin", "wacced out murals", "Old Track"],
+        )
+        self.assertEqual(recent[0]["timestamp"], 1796489820)
+        self.assertEqual(len(recent), 3)
+
+    def test_main_synchronizes_the_root_copy_without_faking_a_new_timestamp(self):
+        snapshot = MODULE.build_snapshot(self.feeds)
+        previous = {**snapshot, "generatedAt": "2026-12-01T18:46:00Z"}
+        serialized = MODULE.serialize_snapshot(previous)
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "lastfm-profile.json"
+            public = Path(directory) / "public" / "lastfm-profile.json"
+            public.parent.mkdir(parents=True)
+            public.write_text(serialized, encoding="utf-8")
+            root.write_text('{"schemaVersion":1}', encoding="utf-8")
+
+            with patch.object(MODULE, "OUTPUTS", (public, root)), patch.object(
+                MODULE, "fetch_profile", return_value=self.feeds
+            ):
+                self.assertEqual(MODULE.main(), 0)
+
+            self.assertEqual(root.read_text(encoding="utf-8"), serialized)
+            self.assertEqual(public.read_text(encoding="utf-8"), serialized)
 
     def test_generated_timestamp_alone_does_not_count_as_a_data_change(self):
         snapshot = MODULE.build_snapshot(self.feeds)

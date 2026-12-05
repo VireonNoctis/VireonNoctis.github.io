@@ -5,7 +5,6 @@ import ThemeSwitcher from "./components/portfolio/ThemeSwitcher.vue";
 import FilmGrain from "./components/portfolio/FilmGrain.vue";
 import ShowcaseSection from "./components/portfolio/ShowcaseSection.vue";
 import ArchiveSection from "./components/portfolio/ArchiveSection.vue";
-import SiteFooter from "./components/portfolio/SiteFooter.vue";
 import { usePortfolioPage } from "./composables/usePortfolioPage";
 
 const page = proxyRefs(usePortfolioPage());
@@ -22,7 +21,6 @@ function setThemeTarget(target: HTMLElement) {
     <ParticleStory @ready="setThemeTarget">
       <ShowcaseSection :context="page" />
       <ArchiveSection :context="page" />
-      <SiteFooter :context="page" />
     </ParticleStory>
     <Teleport v-if="themeTarget" :to="themeTarget">
       <ThemeSwitcher />

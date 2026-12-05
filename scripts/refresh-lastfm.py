@@ -13,6 +13,7 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from urllib.parse import urljoin
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +26,7 @@ FEED_URLS = {
     "artists": BASE_URL + "/topartists?period=overall",
     "tracks": BASE_URL + "/toptracks?period=overall",
 }
-OUTPUT = Path("public/lastfm-profile.json")
+OUTPUTS = (Path("public/lastfm-profile.json"), Path("lastfm-profile.json"))
 LFM_NS = "{https://www.last.fm/api}"
 USER_AGENT = "VireonPortfolioStats/3.0 (+https://vireonnoctis.github.io/)"
 
@@ -315,12 +316,31 @@ def feed_image(item: ET.Element) -> str | None:
 
 def parse_recent(items: list[ET.Element]) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = []
-    for item in items[:50]:
+    seen: set[tuple[str, str, int]] = set()
+
+    for item in items:
         name = field(item, "track")
         artist = field(item, "artist")
         if not name or not artist:
             continue
+
         timestamp = integer(field(item, "date_uts"))
+        if timestamp is None:
+            published = item.findtext("pubDate") or item.findtext("pubdate") or ""
+            try:
+                parsed = parsedate_to_datetime(published.strip())
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+                timestamp = int(parsed.timestamp())
+            except (TypeError, ValueError, OverflowError):
+                timestamp = None
+
+        if timestamp is not None:
+            key = (artist.casefold(), name.casefold(), timestamp)
+            if key in seen:
+                continue
+            seen.add(key)
+
         entry: dict[str, Any] = {
             "name": name,
             "artist": artist,
@@ -332,7 +352,15 @@ def parse_recent(items: list[ET.Element]) -> list[dict[str, Any]]:
         if timestamp is not None:
             entry["timestamp"] = timestamp
         result.append({key: value for key, value in entry.items() if value is not None})
-    return result
+
+    result.sort(
+        key=lambda track: (
+            bool(track.get("nowPlaying")),
+            int(track.get("timestamp", 0)),
+        ),
+        reverse=True,
+    )
+    return result[:50]
 
 
 def parse_top_artists(items: list[ET.Element]) -> list[dict[str, Any]]:
@@ -527,22 +555,30 @@ def serialize_snapshot(snapshot: dict[str, Any]) -> str:
 def main() -> int:
     try:
         snapshot = build_snapshot(fetch_profile())
-        if OUTPUT.is_file():
+        primary_output = OUTPUTS[0]
+        if primary_output.is_file():
             try:
-                previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
+                previous = json.loads(primary_output.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 previous = None
             if isinstance(previous, dict) and not snapshot_data_changed(snapshot, previous):
-                print("Public Last.fm data is unchanged; keeping its existing freshness timestamp.")
-                return 0
-        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        OUTPUT.write_text(serialize_snapshot(snapshot), encoding="utf-8")
+                snapshot["generatedAt"] = previous.get("generatedAt", snapshot["generatedAt"])
+
+        serialized = serialize_snapshot(snapshot)
+        if all(path.is_file() and path.read_text(encoding="utf-8") == serialized for path in OUTPUTS):
+            print("Last.fm data is unchanged and both published copies are synchronized.")
+            return 0
+
+        for path in OUTPUTS:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(serialized, encoding="utf-8")
+
         plays = snapshot["currentTrackPlays"]
         print(
-            "Updated Last.fm snapshot: "
+            "Synchronized Last.fm snapshot: "
             f"{snapshot['profile']['scrobbles']:,} scrobbles, "
             f"{snapshot['profile']['artists']:,} artists, "
-            "current item matches (artist / album / track): "
+            f"current item matches (artist / album / track): "
             f"{plays['artist']}, {plays['albumRecent']}, {plays['track']}"
         )
         return 0

@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import type { AniListFavoriteCategory, AniListFavorites, CodeStats, Live, Repo, SpotifyNowPlaying } from "../types";
+import type { AniListFavoriteCategory, AniListFavorites, CodeStats, Live, SpotifyNowPlaying } from "../types";
 
 type SpotifyPlaybackSnapshot = SpotifyNowPlaying & {
   progressMs: number | null;
@@ -27,10 +27,8 @@ const EMPTY_SPOTIFY: SpotifyPlaybackSnapshot = {
 };
 
 export function usePortfolioData() {
-  const repos = ref<Repo[]>([]);
   const codeStats = ref<CodeStats | null>(null);
   const codeStatsStatus = ref<"loading" | "ready" | "unavailable">("loading");
-  const githubStatus = ref<"loading" | "ready" | "unavailable">("loading");
   const live = ref<Live>({});
   const lastFmAlbum = ref<string | null>(null);
   const spotify = ref<SpotifyPlaybackSnapshot>({ ...EMPTY_SPOTIFY });
@@ -108,66 +106,6 @@ export function usePortfolioData() {
       };
     } catch { /* Live playback is progressive enhancement. */ }
     finally { spotifyLoading = false; }
-  }
-
-  async function loadGithub(signal: AbortSignal) {
-    const requests = await Promise.allSettled([
-      fetch("https://api.github.com/users/VireonNoctis", {
-        signal,
-        headers: { Accept: "application/vnd.github+json" }
-      }),
-      fetch("https://api.github.com/users/VireonNoctis/repos?type=owner&sort=updated&per_page=100", {
-        signal,
-        headers: { Accept: "application/vnd.github+json" }
-      })
-    ]);
-
-    let hasProfileData = false;
-    const userResult = requests[0];
-    if (userResult.status === "fulfilled" && userResult.value.ok) {
-      try {
-        const user = await userResult.value.json() as {
-          followers?: unknown;
-          public_repos?: unknown;
-        };
-        const count = (value: unknown) =>
-          typeof value === "number" && Number.isSafeInteger(value) && value >= 0
-            ? value
-            : undefined;
-        const followers = count(user.followers);
-        const publicRepositories = count(user.public_repos);
-        if (followers !== undefined || publicRepositories !== undefined) {
-          live.value = {
-            ...live.value,
-            ...(followers !== undefined ? { followers } : {}),
-            ...(publicRepositories !== undefined ? { repos: publicRepositories } : {})
-          };
-          hasProfileData = true;
-        }
-      } catch { /* The repository endpoint may still return usable data. */ }
-    }
-
-    const repositoriesResult = requests[1];
-    if (repositoriesResult.status === "fulfilled" && repositoriesResult.value.ok) {
-      try {
-        const payload = await repositoriesResult.value.json() as unknown;
-        if (Array.isArray(payload)) {
-          repos.value = (payload as Repo[])
-            .filter((repository) =>
-              typeof repository.name === "string" &&
-              typeof repository.html_url === "string" &&
-              /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/i.test(repository.html_url) &&
-              !repository.fork &&
-              !repository.archived
-            )
-            .sort((left, right) => Date.parse(right.pushed_at || right.updated_at) - Date.parse(left.pushed_at || left.updated_at))
-            .slice(0, 8);
-          hasProfileData = true;
-        }
-      } catch { /* Snapshot data remains available if the profile endpoint fails. */ }
-    }
-
-    if (!signal.aborted) githubStatus.value = hasProfileData ? "ready" : "unavailable";
   }
 
   async function loadAniList(signal: AbortSignal) {
@@ -344,7 +282,6 @@ export function usePortfolioData() {
     const signal = controller.signal;
     void loadCodeStats(signal);
     void loadSpotify(signal);
-    void loadGithub(signal);
     void loadAniList(signal);
     void loadLastFm(signal);
     document.addEventListener("visibilitychange", refreshVisibleMedia);
@@ -365,5 +302,5 @@ export function usePortfolioData() {
     if (codeStatsRefresh) window.clearInterval(codeStatsRefresh);
   });
 
-  return { repos, codeStats, codeStatsStatus, githubStatus, live, spotify, lastFmAlbum };
+  return { codeStats, codeStatsStatus, live, spotify, lastFmAlbum };
 }
