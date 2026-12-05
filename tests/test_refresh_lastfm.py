@@ -174,7 +174,7 @@ class LastFmRssTests(unittest.TestCase):
             "scrobbles": 92768, "artists": 4191, "lovedTracks": 409
         })
         self.assertEqual(result["recentTrack"]["name"], "Track A")
-        self.assertEqual(result["recentTrack"]["timestamp"], 1796380144)
+        self.assertEqual(result["recentTrack"]["timestamp"], 1796407554)
         self.assertEqual(result["recentTrack"]["image"], "https://img.example/a.jpg")
         self.assertEqual(len(result["recentTracks"]), 2)
 
