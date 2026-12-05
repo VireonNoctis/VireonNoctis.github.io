@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import sys
 import time
@@ -52,13 +53,26 @@ def fetch_feed(url: str) -> str:
 
 
 def fetch_profile() -> dict[str, str]:
-    feeds = {name: fetch_feed(url) for name, url in FEED_URLS.items()}
-    try:
-        feeds["profile_html"] = fetch_page(PROFILE_URL)
-    except Exception as error:
-        print(f"Public Last.fm profile scrape unavailable; using RSS fallback: {error}", file=sys.stderr)
-    return feeds
+    """Fetch public sources independently so one broken mirror feed cannot stop scrobbling."""
+    feeds: dict[str, str] = {}
+    jobs: dict[Any, str] = {}
 
+    with ThreadPoolExecutor(max_workers=len(FEED_URLS) + 1) as executor:
+        for name, url in FEED_URLS.items():
+            jobs[executor.submit(fetch_feed, url)] = name
+        jobs[executor.submit(fetch_page, PROFILE_URL)] = "profile_html"
+
+        for future in as_completed(jobs):
+            name = jobs[future]
+            try:
+                feeds[name] = future.result()
+            except Exception as error:
+                print(
+                    f"Last.fm source '{name}' unavailable; continuing with remaining public sources: {error}",
+                    file=sys.stderr,
+                )
+
+    return feeds
 
 
 def fetch_page(url: str) -> str:
@@ -271,8 +285,27 @@ def integer(value: str) -> int | None:
         return None
 
 
-def channel_total(channel: ET.Element) -> int | None:
-    return integer(field(channel, "total"))
+def optional_feed(
+    feeds: dict[str, str],
+    name: str,
+) -> tuple[ET.Element | None, list[ET.Element]]:
+    """Parse an optional mirror feed without making it a hard dependency."""
+    markup = feeds.get(name)
+    if not markup:
+        return None, []
+    try:
+        _, channel, items = parse_feed(markup)
+        return channel, items
+    except (ET.ParseError, RuntimeError) as error:
+        print(
+            f"Last.fm {name} feed could not be parsed; continuing without it: {error}",
+            file=sys.stderr,
+        )
+        return None, []
+
+
+def channel_total(channel: ET.Element | None) -> int | None:
+    return integer(field(channel, "total")) if channel is not None else None
 
 
 def feed_image(item: ET.Element) -> str | None:
@@ -403,10 +436,10 @@ def current_track_plays(
 
 
 def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
-    _, recent_channel, recent_items = parse_feed(feeds["recent"])
-    _, loved_channel, _ = parse_feed(feeds["loved"])
-    _, artist_channel, artist_items = parse_feed(feeds["artists"])
-    _, _, track_items = parse_feed(feeds["tracks"])
+    recent_channel, recent_items = optional_feed(feeds, "recent")
+    loved_channel, _ = optional_feed(feeds, "loved")
+    artist_channel, artist_items = optional_feed(feeds, "artists")
+    _, track_items = optional_feed(feeds, "tracks")
 
     recent_tracks = parse_recent(recent_items)
     top_artists = parse_top_artists(artist_items)
@@ -446,8 +479,11 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
 
     profile_page_available = bool(public_counts or public_recent_tracks)
     source_type = (
-        "public Last.fm profile HTML + RSS chart mirror"
-        if profile_page_available else "public Last.fm RSS mirror"
+        "public Last.fm profile HTML with available RSS chart data"
+        if profile_page_available and any(name in feeds for name in FEED_URLS)
+        else "public Last.fm profile HTML"
+        if profile_page_available
+        else "public Last.fm RSS mirror"
     )
     source_url = PROFILE_URL if profile_page_available else FEED_URLS["recent"]
     counts_recent_tracks = recent_tracks

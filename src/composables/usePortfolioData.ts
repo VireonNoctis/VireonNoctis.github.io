@@ -248,12 +248,16 @@ export function usePortfolioData() {
     if (lastFmLoading || signal.aborted) return;
     lastFmLoading = true;
     if (!live.value.lastFmUpdatedAt) live.value = { ...live.value, lastFmStatus: "loading" };
+    const requestController = new AbortController();
+    const abortRequest = () => requestController.abort();
+    const requestTimeout = window.setTimeout(abortRequest, 12_000);
+    signal.addEventListener("abort", abortRequest, { once: true });
     try {
       const url = new URL("/lastfm-profile.json", window.location.origin);
       url.searchParams.set("ts", String(Date.now()));
       const response = await fetch(url, {
         cache: "no-store",
-        signal,
+        signal: requestController.signal,
         headers: { "Cache-Control": "no-cache" }
       });
       if (!response.ok) throw new Error("Last.fm data unavailable");
@@ -283,7 +287,7 @@ export function usePortfolioData() {
       const profileTimestamp = profileUpdatedAt ? Date.parse(profileUpdatedAt) : Number.NaN;
       if (!Number.isFinite(profileTimestamp)) throw new Error("Last.fm snapshot has no valid update timestamp");
       const profileIsFresh = Date.now() >= profileTimestamp &&
-        Date.now() - profileTimestamp < 20 * 60 * 1000;
+        Date.now() - profileTimestamp < 24 * 60 * 60 * 1000;
       const rawCurrentTrackPlays = payload.currentTrackPlays;
       const nullableCount = (value: unknown): number | null | undefined =>
         value === null ? null : count(value);
@@ -320,7 +324,11 @@ export function usePortfolioData() {
           lastFmStatus: live.value.lastFmUpdatedAt ? "stale" : "unavailable"
         };
       }
-    } finally { lastFmLoading = false; }
+    } finally {
+      window.clearTimeout(requestTimeout);
+      signal.removeEventListener("abort", abortRequest);
+      lastFmLoading = false;
+    }
   }
   const refreshVisibleMedia = () => {
     if (!controller || controller.signal.aborted || document.visibilityState !== "visible") return;

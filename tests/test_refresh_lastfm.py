@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "refresh-lastfm.py"
@@ -82,6 +83,35 @@ class LastFmRssTests(unittest.TestCase):
             ),
         }
 
+
+    def test_refresh_continues_when_one_rss_source_is_unavailable(self):
+        def fake_fetch_feed(url):
+            name = next(key for key, value in MODULE.FEED_URLS.items() if value == url)
+            if name == "loved":
+                raise RuntimeError("temporary mirror outage")
+            return self.feeds[name]
+
+        with patch.object(MODULE, "fetch_feed", side_effect=fake_fetch_feed), patch.object(
+            MODULE, "fetch_page", return_value=PUBLIC_PROFILE_HTML
+        ):
+            fetched = MODULE.fetch_profile()
+
+        self.assertIn("recent", fetched)
+        self.assertIn("artists", fetched)
+        self.assertIn("profile_html", fetched)
+        self.assertNotIn("loved", fetched)
+        snapshot = MODULE.build_snapshot(fetched)
+        self.assertEqual(snapshot["profile"]["scrobbles"], 92768)
+        self.assertEqual(snapshot["profile"]["artists"], 4191)
+
+    def test_public_profile_alone_can_supply_scrobbles_and_recent_track(self):
+        snapshot = MODULE.build_snapshot({"profile_html": PUBLIC_PROFILE_HTML})
+        self.assertEqual(snapshot["profile"], {
+            "scrobbles": 92768, "artists": 4191, "lovedTracks": 409
+        })
+        self.assertEqual(snapshot["recentTrack"]["name"], "Track A")
+        self.assertEqual(snapshot["currentTrackPlays"]["artist"], 1)
+        self.assertEqual(snapshot["currentTrackPlays"]["track"], 1)
 
     def test_public_profile_html_extracts_summary_and_recent_scrobbles(self):
         result = MODULE.parse_public_profile_html(PUBLIC_PROFILE_HTML)

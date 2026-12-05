@@ -16,11 +16,12 @@ permissions:
 
 concurrency:
   group: lastfm-profile
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out the Pages branch
         uses: actions/checkout@v4
