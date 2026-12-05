@@ -157,19 +157,19 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
               <span>ARTIST PLAYS</span>
               <strong v-if="currentTrackPlays?.artist != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artist-plays'" :value="currentTrackPlays.artist" immediate /></strong>
               <strong v-else aria-label="All-time count unavailable">—</strong>
-              <small>ALL-TIME</small>
+              <small>{{ currentTrackPlays?.artist != null ? "ALL-TIME" : "UNAVAILABLE" }}</small>
             </article>
             <article class="listening-play-stat">
               <span>ALBUM PLAYS</span>
               <strong v-if="currentTrackPlays?.album != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-album-plays'" :value="currentTrackPlays.album" immediate /></strong>
               <strong v-else aria-label="All-time count unavailable">—</strong>
-              <small>ALL-TIME</small>
+              <small>{{ currentTrackPlays?.album != null ? "ALL-TIME" : "UNAVAILABLE" }}</small>
             </article>
             <article class="listening-play-stat">
               <span>TRACK PLAYS</span>
               <strong v-if="currentTrackPlays?.track != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-track-plays'" :value="currentTrackPlays.track" immediate /></strong>
               <strong v-else aria-label="All-time count unavailable">—</strong>
-              <small>ALL-TIME</small>
+              <small>{{ currentTrackPlays?.track != null ? "ALL-TIME" : "UNAVAILABLE" }}</small>
             </article>
           </div>
         </div>

@@ -53,127 +53,23 @@ def fetch_feed(url: str) -> str:
     raise RuntimeError(f"Could not fetch {url}: {'; '.join(errors)}")
 
 
-def fetch_jina_page(url: str) -> str:
-    """Fetch a public Last.fm page through Reader when direct requests are blocked."""
-    request = urllib.request.Request(
-        "https://r.jina.ai/" + url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "text/html, text/plain;q=0.9, */*;q=0.8",
-            "X-Respond-With": "html",
-            "X-Cache-Tolerance": "300",
-        },
-    )
-    with urllib.request.urlopen(request, timeout=25) as response:
-        if response.status != 200:
-            raise RuntimeError("Last.fm Reader returned HTTP " + str(response.status))
-        return response.read(4_000_000).decode("utf-8", errors="replace")
-
-
 def fetch_profile() -> dict[str, str]:
-    """Fetch public feeds independently, then resolve exact all-time library counters."""
+    """Fetch the public Last.fm RSS feeds independently; no account or API key is required."""
     feeds: dict[str, str] = {}
     jobs: dict[Any, str] = {}
 
-    with ThreadPoolExecutor(max_workers=len(FEED_URLS) + 1) as executor:
+    with ThreadPoolExecutor(max_workers=len(FEED_URLS)) as executor:
         for name, url in FEED_URLS.items():
             jobs[executor.submit(fetch_feed, url)] = name
-        jobs[executor.submit(fetch_page, PROFILE_URL)] = "profile_html"
 
         for future in as_completed(jobs):
             name = jobs[future]
             try:
                 feeds[name] = future.result()
             except Exception as error:
-                print(
-                    f"Last.fm source '{name}' unavailable; continuing with remaining public sources: {error}",
-                    file=sys.stderr,
-                )
-
-    if "profile_html" not in feeds:
-        try:
-            feeds["profile_html"] = fetch_jina_page(PROFILE_URL)
-        except Exception as error:
-            print("Last.fm profile Reader fallback unavailable: " + str(error), file=sys.stderr)
-
-    _, recent_items = optional_feed(feeds, "recent")
-    current_tracks = parse_recent(recent_items)
-    current_track = current_tracks[0] if current_tracks else {}
-    library_urls = {
-        "library_artist_html": current_track.get("libraryArtistUrl"),
-        "library_album_html": current_track.get("libraryAlbumUrl"),
-        "library_track_html": current_track.get("libraryTrackUrl"),
-    }
-    library_jobs: dict[Any, str] = {}
-    with ThreadPoolExecutor(max_workers=3) as executor:
-        for name, url in library_urls.items():
-            if isinstance(url, str) and url.startswith("https://www.last.fm/"):
-                library_jobs[executor.submit(fetch_jina_page, url)] = name
-        for future in as_completed(library_jobs):
-            name = library_jobs[future]
-            try:
-                markup = future.result()
-                feeds[name] = markup
-                parsed_count = parse_library_play_count(markup)
-                flattened = " ".join(markup.split())
-                excerpts: list[str] = []
-                for needle in ("header-metadata-item", "Scrobbles", "scrobbles", "Play count", "playcount", "Plays"):
-                    position = flattened.casefold().find(needle.casefold())
-                    if position >= 0:
-                        excerpts.append(flattened[max(0, position - 100):position + 260])
-                    if len(excerpts) >= 3:
-                        break
-                print(
-                    "Last.fm Reader " + name
-                    + ": bytes=" + str(len(markup))
-                    + ", parsedLifetimeCount=" + str(parsed_count)
-                    + ", markup=" + " | ".join(excerpts)[:1200]
-                    + ", responseStart=" + flattened[:1600],
-                    file=sys.stderr,
-                )
-            except Exception as error:
-                print("Last.fm all-time source " + name + " unavailable: " + str(error), file=sys.stderr)
+                print("Last.fm RSS source " + name + " unavailable; continuing with remaining feeds: " + str(error), file=sys.stderr)
 
     return feeds
-
-
-def fetch_page(url: str) -> str:
-    request = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": (
-                "Mozilla/5.0 (X11; Linux x86_64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/131.0.0.0 Safari/537.36"
-            ),
-            "Accept": (
-                "text/html,application/xhtml+xml,application/xml;q=0.9,"
-                "image/avif,image/webp,*/*;q=0.8"
-            ),
-            "Accept-Language": "en-US,en;q=0.9",
-            "Cache-Control": "no-cache",
-            "Pragma": "no-cache",
-            "Upgrade-Insecure-Requests": "1",
-            "Sec-Fetch-Dest": "document",
-            "Sec-Fetch-Mode": "navigate",
-            "Sec-Fetch-Site": "none",
-        },
-    )
-    errors: list[str] = []
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(request, timeout=30) as response:
-                if response.status != 200:
-                    raise RuntimeError(f"Last.fm profile returned HTTP {response.status}")
-                return response.read(4_000_000).decode("utf-8", errors="replace")
-        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError) as error:
-            errors.append(str(error))
-            if attempt < 2:
-                time.sleep(1.0 + attempt)
-    raise RuntimeError(f"Could not fetch {url}: {'; '.join(errors)}")
-
-
-
 
 class PublicProfileHTMLParser(HTMLParser):
     """Read only the public profile summary and recent-scrobble rows."""
@@ -225,7 +121,7 @@ class PublicProfileHTMLParser(HTMLParser):
                 "artist": artist,
                 "nowPlaying": bool(self._row.get("nowPlaying")),
             }
-            for key in ("album", "image", "url", "timestamp", "libraryArtistUrl", "libraryAlbumUrl", "libraryTrackUrl"):
+            for key in ("album", "image", "url", "timestamp"):
                 value = self._row.get(key)
                 if value not in (None, ""):
                     entry[key] = value
@@ -336,16 +232,6 @@ def parse_public_profile_html(markup: str) -> dict[str, Any]:
     }
 
 
-def parse_library_play_count(markup: str) -> int | None:
-    if not markup.strip():
-        return None
-    parser = PublicProfileHTMLParser()
-    parser.feed(markup)
-    parser.close()
-    play_count = parser.profile.get("playCount")
-    return play_count if play_count is not None else parser.profile.get("scrobbles")
-
-
 def parse_feed(markup: str) -> tuple[ET.Element, ET.Element, list[ET.Element]]:
     root = ET.fromstring(markup)
     channel = root.find("channel")
@@ -436,9 +322,6 @@ def parse_recent(items: list[ET.Element]) -> list[dict[str, Any]]:
             "url": field(item, "track_url") or item.findtext("link"),
             "image": feed_image(item),
             "nowPlaying": now_playing,
-            "libraryArtistUrl": field(item, "library_artist") or None,
-            "libraryAlbumUrl": field(item, "library_album") or None,
-            "libraryTrackUrl": field(item, "library_track") or None,
         }
         if timestamp is not None:
             entry["timestamp"] = timestamp
@@ -492,9 +375,8 @@ def current_track_plays(
     recent_track: dict[str, Any] | None,
     top_artists: list[dict[str, Any]],
     top_tracks: list[dict[str, Any]],
-    library_counts: dict[str, int | None],
 ) -> dict[str, int | None]:
-    """Return lifetime counts only; never infer all-time plays from a recent feed."""
+    """Return all-time chart counts only; never infer plays from recent scrobbles."""
     if not recent_track:
         return {"artist": None, "album": None, "track": None}
 
@@ -503,19 +385,18 @@ def current_track_plays(
     artist_plays = next((
         item["playcount"] for item in top_artists
         if str(item["name"]).casefold() == artist_key
-    ), library_counts.get("artist"))
+    ), None)
     track_plays = next((
         item["playcount"] for item in top_tracks
         if str(item["artist"]).casefold() == artist_key
         and str(item["name"]).casefold() == track_key
-    ), library_counts.get("track"))
+    ), None)
 
     return {
         "artist": artist_plays,
-        "album": library_counts.get("album"),
+        "album": None,
         "track": track_plays,
     }
-
 
 def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     recent_channel, recent_items = optional_feed(feeds, "recent")
@@ -540,7 +421,7 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
             == str(rss_recent_track.get("artist", "")).casefold()
         )
         if same_track:
-            for key in ("image", "libraryArtistUrl", "libraryAlbumUrl", "libraryTrackUrl"):
+            for key in ("image",):
                 if rss_recent_track.get(key):
                     public_recent_track[key] = rss_recent_track[key]
             if rss_recent_track.get("nowPlaying") is True:
@@ -569,18 +450,7 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
         else "public Last.fm RSS mirror"
     )
     source_url = PROFILE_URL if profile_page_available else FEED_URLS["recent"]
-    library_counts = {
-        "artist": parse_library_play_count(feeds.get("library_artist_html", "")),
-        "album": parse_library_play_count(feeds.get("library_album_html", "")),
-        "track": parse_library_play_count(feeds.get("library_track_html", "")),
-    }
-    missing_all_time = [name for name, count in library_counts.items() if count is None]
-    if missing_all_time:
-        print(
-            "Last.fm all-time library counters unavailable for: " + ", ".join(missing_all_time)
-            + "; no recent-window estimates will be substituted.",
-            file=sys.stderr,
-        )
+    print("The public Last.fm RSS mirror does not expose a user album chart; album lifetime count remains unavailable.", file=sys.stderr)
 
     snapshot: dict[str, Any] = {
         "schemaVersion": 7,
@@ -590,7 +460,7 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
         "profile": profile,
         "recentTrack": recent_track,
         "currentTrackPlays": current_track_plays(
-            recent_track, top_artists, top_tracks, library_counts
+            recent_track, top_artists, top_tracks
         ),
     }
     if public_recent_tracks:

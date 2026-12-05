@@ -48,12 +48,6 @@ PUBLIC_PROFILE_HTML = """
 class LastFmRssTests(unittest.TestCase):
     def setUp(self):
         self.feeds = {
-            "library_album_html": (
-                '<ul><li class="header-metadata-item">'
-                '<h4 class="header-metadata-title">Scrobbles</h4>'
-                '<div class="header-metadata-display"><p>2,481</p></div>'
-                '</li></ul>'
-            ),
             "recent": feed(
                 """
                 <item><title>Artist A - Track A</title><link>https://last.fm/track-a</link>
@@ -98,18 +92,18 @@ class LastFmRssTests(unittest.TestCase):
                 raise RuntimeError("temporary mirror outage")
             return self.feeds[name]
 
-        with patch.object(MODULE, "fetch_feed", side_effect=fake_fetch_feed), patch.object(
-            MODULE, "fetch_page", return_value=PUBLIC_PROFILE_HTML
-        ):
+        with patch.object(MODULE, "fetch_feed", side_effect=fake_fetch_feed):
             fetched = MODULE.fetch_profile()
 
         self.assertIn("recent", fetched)
         self.assertIn("artists", fetched)
-        self.assertIn("profile_html", fetched)
+        self.assertIn("tracks", fetched)
+        self.assertNotIn("profile_html", fetched)
         self.assertNotIn("loved", fetched)
         snapshot = MODULE.build_snapshot(fetched)
-        self.assertEqual(snapshot["profile"]["scrobbles"], 92768)
+        self.assertEqual(snapshot["profile"]["scrobbles"], 92739)
         self.assertEqual(snapshot["profile"]["artists"], 4191)
+        self.assertEqual(snapshot["currentTrackPlays"], {"artist": 12, "album": None, "track": 4})
 
     def test_public_profile_alone_can_supply_scrobbles_and_recent_track(self):
         snapshot = MODULE.build_snapshot({"profile_html": PUBLIC_PROFILE_HTML})
@@ -202,48 +196,20 @@ class LastFmRssTests(unittest.TestCase):
             "nowPlaying": True,
         }
         self.assertEqual(
-            MODULE.current_track_plays(current, [], [], {}),
+            MODULE.current_track_plays(current, [], []),
             {"artist": None, "album": None, "track": None},
         )
 
-    def test_library_count_parser_accepts_div_metadata_cards(self):
-        markup = (
-            '<div class="header-metadata-item">'
-            '<h4 class="header-metadata-title">Scrobbles</h4>'
-            '<div class="header-metadata-display"><p>3,719</p></div>'
-            '</div>'
-        )
-        self.assertEqual(MODULE.parse_library_play_count(markup), 3719)
-
-    def test_library_count_parser_accepts_total_plays_label(self):
-        markup = (
-            '<li class="header-metadata-item">'
-            '<h4 class="header-metadata-title">Total plays</h4>'
-            '<div class="header-metadata-display"><p>4,204</p></div>'
-            '</li>'
-        )
-        self.assertEqual(MODULE.parse_library_play_count(markup), 4204)
-
-    def test_all_time_chart_and_library_counts_are_used(self):
+    def test_all_time_artist_and_track_charts_are_used_without_recent_fallback(self):
         current = {"name": "Track A", "artist": "Artist A", "album": "Album A"}
         self.assertEqual(
             MODULE.current_track_plays(
                 current,
                 [{"name": "Artist A", "playcount": 12}],
                 [{"artist": "Artist A", "name": "Track A", "playcount": 4}],
-                {"artist": None, "album": 2481, "track": None},
             ),
-            {"artist": 12, "album": 2481, "track": 4},
+            {"artist": 12, "album": None, "track": 4},
         )
-
-    def test_library_count_parser_reads_scrobbles_metadata(self):
-        markup = (
-            '<ul><li class="header-metadata-item">'
-            '<h4 class="header-metadata-title">Scrobbles</h4>'
-            '<div class="header-metadata-display"><p>2,481</p></div>'
-            '</li></ul>'
-        )
-        self.assertEqual(MODULE.parse_library_play_count(markup), 2481)
 
     def test_now_playing_snapshot_refreshes_its_timestamp_heartbeat(self):
         snapshot = MODULE.build_snapshot(self.feeds)
@@ -340,7 +306,7 @@ class LastFmRssTests(unittest.TestCase):
         self.assertEqual(result["recentTrack"]["timestamp"], 1796380144)
         self.assertEqual(result["currentTrackPlays"], {
             "artist": 12,
-            "album": 2481,
+            "album": None,
             "track": 4,
         })
         self.assertEqual(result["schemaVersion"], 7)
@@ -352,7 +318,7 @@ class LastFmRssTests(unittest.TestCase):
     def test_unlisted_items_without_all_time_sources_stay_unknown(self):
         track = {"name": "Unlisted Track", "artist": "Unlisted Artist", "album": "Unlisted Album"}
         self.assertEqual(
-            MODULE.current_track_plays(track, [], [], {}),
+            MODULE.current_track_plays(track, [], []),
             {"artist": None, "album": None, "track": None},
         )
 
