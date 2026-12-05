@@ -170,6 +170,7 @@ html[data-theme="ocean"] .source-html-hero .stage #dust { opacity: 0 !important;
   line-height: 1.65;
   text-wrap: pretty;
 }
+html[data-theme="ocean"] .ocean-copy { display: block; }
 
 /* The four-position light selector and theme choice share the bottom dock. */
 .docks.ocean-docks {
