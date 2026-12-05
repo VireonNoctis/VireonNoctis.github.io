@@ -92,6 +92,9 @@
         </div>
       </div>
     </header>
+    <nav class="rail" aria-label="Chapters" data-rise style="--i:16">
+      <a href="#c0" aria-current="true"><span>Vireon</span></a><a href="#c1"><span>What do I build?</span></a><a href="#c2"><span>How do I work?</span></a><a href="#c3"><span>What is my stack?</span></a>
+    </nav>
   </div>
 
   <section class="ch first" id="c0">
@@ -210,9 +213,11 @@ void main(){
     const w = canvas.clientWidth, h = canvas.clientHeight; s.dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.round(w * s.dpr); canvas.height = Math.round(h * s.dpr); gl.viewport(0, 0, canvas.width, canvas.height);
     if (Math.abs(w / h - s.aspect) > .01) { s.aspect = w / h; typeset(s.aspect); gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, shapes[0]); }
   }
+  const rail = [...document.querySelectorAll('.rail a')];
   function scrolled() {
     const box = story.getBoundingClientRect(), x = Math.max(0, Math.min(1, -box.top / (box.height - innerHeight))) * 3, i = Math.floor(x), f = x - i;
     s.want = reduced ? Math.round(x) : Math.min(3, i + Math.max(0, Math.min(1, (f - .18) / .64)));                         // each shape holds for a while at the top and bottom of its chapter
+    const at = Math.round(x); rail.forEach((a, k) => k === at ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
     if (reduced) draw(performance.now());
   }
   let last = 0, raf = 0, seen = true;
