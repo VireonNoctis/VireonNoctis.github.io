@@ -2,7 +2,7 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import { VGlass } from "@daisigu/vue-liquid-glass";
 
-type Theme = "nothing" | "mono";
+type Theme = "nothing" | "mono" | "liquid";
 
 const currentTheme = ref<Theme>("nothing");
 const isOpen = ref(false);
@@ -20,8 +20,8 @@ function applyTheme(theme: Theme) {
   }
 }
 
-function toggleMonochrome() {
-  applyTheme(currentTheme.value === "mono" ? "nothing" : "mono");
+function toggleTheme(theme: "mono" | "liquid") {
+  applyTheme(currentTheme.value === theme ? "nothing" : theme);
   isOpen.value = false;
 }
 
@@ -43,9 +43,8 @@ function handleKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  const savedTheme = document.documentElement.dataset.theme === "mono"
-    ? "mono"
-    : "nothing";
+  const saved = document.documentElement.dataset.theme;
+  const savedTheme: Theme = saved === "mono" || saved === "liquid" ? saved : "nothing";
   applyTheme(savedTheme);
 
   window.addEventListener("scroll", closeForScroll, { passive: true });
@@ -94,16 +93,40 @@ onBeforeUnmount(() => {
       aria-label="Available themes"
     >
       <button
+        class="theme-option theme-option-liquid"
+        type="button"
+        :aria-pressed="currentTheme === 'liquid'"
+        @click="toggleTheme('liquid')"
+      >
+        <VGlass
+          as="span"
+          class="theme-option-glass"
+          :blur="4"
+          :scale="22"
+          :base-frequency="0.01"
+          :num-octaves="2"
+        />
+        <span class="theme-option-content">
+          <span class="theme-option-swatch theme-option-swatch-liquid" aria-hidden="true" />
+          <span>Liquid Glass</span>
+          <svg v-if="currentTheme === 'liquid'" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m3 8 3.2 3.2L13 4.5" />
+          </svg>
+        </span>
+      </button>
+      <button
         class="theme-option"
         type="button"
         :aria-pressed="currentTheme === 'mono'"
-        @click="toggleMonochrome"
+        @click="toggleTheme('mono')"
       >
-        <span class="theme-option-swatch" aria-hidden="true" />
-        <span>Monochrome</span>
-        <svg v-if="currentTheme === 'mono'" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="m3 8 3.2 3.2L13 4.5" />
-        </svg>
+        <span class="theme-option-content">
+          <span class="theme-option-swatch" aria-hidden="true" />
+          <span>Monochrome</span>
+          <svg v-if="currentTheme === 'mono'" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m3 8 3.2 3.2L13 4.5" />
+          </svg>
+        </span>
       </button>
     </div>
   </div>

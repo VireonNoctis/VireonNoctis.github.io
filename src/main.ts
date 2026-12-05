@@ -12,10 +12,12 @@ import "./styles/chapters.css";
 import "./styles/portfolio-rest.css";
 import "./styles/portfolio-overrides.css";
 import "./styles/portfolio-redesign.css";
+import "./styles/liquid-glass.css";
 
-let initialTheme: "nothing" | "mono" = "nothing";
+let initialTheme: "nothing" | "mono" | "liquid" = "nothing";
 try {
-  initialTheme = localStorage.getItem("vireon-theme") === "mono" ? "mono" : "nothing";
+  const savedTheme = localStorage.getItem("vireon-theme");
+  initialTheme = savedTheme === "mono" || savedTheme === "liquid" ? savedTheme : "nothing";
 } catch {
   // Default to the site's warm palette when storage is unavailable.
 }
