@@ -48,7 +48,7 @@ html[data-theme="ocean"] body::after { display: none !important; }
   outline-offset: 3px;
   border-radius: 999px;
 }
-.ocean-theme-page > :not(canvas):not(.ocean-scene-host) {
+.ocean-theme-page > :not(canvas):not(.ocean-scene-host):not(.ocean-fallback) {
   position: relative;
   z-index: 1;
   text-shadow: 0 1px 18px rgba(7,25,35,.36);
@@ -71,11 +71,14 @@ html[data-theme="ocean"] body::after { display: none !important; }
 .ocean-fallback {
   position: absolute;
   z-index: 0;
+  opacity: 0;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
   background: linear-gradient(180deg, #164c56 0%, #164c56 58%, #071923 58.2%, #071923 100%);
 }
+.ocean-theme-page.has-ocean-fallback > .ocean-fallback { opacity: 1; }
+.ocean-theme-page > .ocean-water.is-fallback { opacity: 0; }
 .ocean-fallback__sun {
   position: absolute;
   top: 37%;

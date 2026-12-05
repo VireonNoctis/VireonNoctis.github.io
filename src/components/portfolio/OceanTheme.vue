@@ -7,12 +7,12 @@ import OceanScene from "./OceanScene.vue";
     <main class="ocean-theme-page" id="ocean-page">
       <OceanScene />
 
-      <div class="ocean-copy" data-rise style="--i:10">
-        <h1 data-split>Vireon</h1>
+      <div class="ocean-copy">
+        <h1>Vireon</h1>
         <p>What I build: software, developer tools and connected experiences, from the first interaction to the underlying system.</p>
       </div>
 
-      <div class="ocean-docks" data-rise style="--i:12">
+      <div class="ocean-docks">
         <div class="dock glass swell" aria-label="Swell fixed at maximum">
           <span>Swell</span>
           <output>2.5 m</output>

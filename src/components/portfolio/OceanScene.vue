@@ -231,7 +231,10 @@ function attach(root: HTMLElement) {
   root.prepend(target);
   canvas = target;
 
-  if (!createRenderer(target)) target.classList.add("is-fallback");
+  if (!createRenderer(target)) {
+    target.classList.add("is-fallback");
+    root.classList.add("has-ocean-fallback");
+  }
   setupControls(root);
 
   pointerListener = (event: PointerEvent) => {
@@ -292,6 +295,7 @@ onBeforeUnmount(() => {
   if (gl && program) gl.deleteProgram(program);
   canvas?.remove();
   fallback?.remove();
+  page?.classList.remove("has-ocean-fallback");
   listeners.length = 0;
   page = null;
   canvas = null;
