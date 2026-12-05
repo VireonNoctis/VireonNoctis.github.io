@@ -12,11 +12,12 @@ import "./styles/chapters.css";
 import "./styles/portfolio-rest.css";
 import "./styles/portfolio-overrides.css";
 import "./styles/portfolio-redesign.css";
-import "./styles/liquid-glass.css";
+import "./styles/ocean-theme.css";
 
-let initialTheme: "space" | "liquid" = "space";
+let initialTheme: "space" | "ocean" = "space";
 try {
-  initialTheme = localStorage.getItem("vireon-theme") === "liquid" ? "liquid" : "space";
+  const savedTheme = localStorage.getItem("vireon-theme");
+  initialTheme = savedTheme === "ocean" || savedTheme === "liquid" ? "ocean" : "space";
 } catch {
   // Default to the original space experience when storage is unavailable.
 }

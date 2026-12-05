@@ -103,6 +103,12 @@ function animate(fromZero = false) {
 
 onMounted(() => {
   mounted = true;
+  if (props.immediate) {
+    displayed.value = safeValue.value;
+    isInView = true;
+    hasEnteredView = true;
+    return;
+  }
   const node = element.value;
 
   if (!node || typeof IntersectionObserver === "undefined") {
@@ -133,7 +139,15 @@ onMounted(() => {
 
 watch(() => safeValue.value, () => {
   // Hold off-screen values until first view; live updates animate when visible.
-  if (mounted && isInView) animate(false);
+  if (mounted && isInView) {
+    if (props.immediate) {
+      stopFrame();
+      displayed.value = safeValue.value;
+      isCounting.value = false;
+    } else {
+      animate(false);
+    }
+  }
 });
 watch(() => props.decimals, () => {
   if (mounted) pulse();

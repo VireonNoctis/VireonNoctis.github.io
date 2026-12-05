@@ -3,9 +3,8 @@ import { proxyRefs } from "vue";
 import ParticleStory from "./components/portfolio/ParticleStory.vue";
 import FilmGrain from "./components/portfolio/FilmGrain.vue";
 import ShowcaseSection from "./components/portfolio/ShowcaseSection.vue";
-import PortfolioStats from "./components/portfolio/PortfolioStats.vue";
 import ArchiveSection from "./components/portfolio/ArchiveSection.vue";
-import LiquidGlassScene from "./components/portfolio/LiquidGlassScene.vue";
+import OceanScene from "./components/portfolio/OceanScene.vue";
 import { usePortfolioPage } from "./composables/usePortfolioPage";
 
 const page = proxyRefs(usePortfolioPage());
@@ -16,10 +15,9 @@ const page = proxyRefs(usePortfolioPage());
     <a class="skip-link" href="#work">Skip to content</a>
     <ParticleStory>
       <ShowcaseSection :context="page" />
-      <PortfolioStats :context="page" />
       <ArchiveSection :context="page" />
     </ParticleStory>
-    <LiquidGlassScene />
+    <OceanScene />
     <FilmGrain />
   </div>
 </template>

@@ -16,7 +16,6 @@ type LightMode = keyof typeof HOURS;
 let stage: HTMLElement | null = null;
 let canvas: HTMLCanvasElement | null = null;
 let oceanFallback: HTMLDivElement | null = null;
-let fallbackWater: HTMLSpanElement | null = null;
 let gl: WebGLRenderingContext | null = null;
 let program: WebGLProgram | null = null;
 let buffer: WebGLBuffer | null = null;
@@ -28,8 +27,6 @@ let lastFrame = 0;
 let elapsed = 0;
 let visible = true;
 let reducedMotion = false;
-let swellInput: HTMLInputElement | null = null;
-let swellOutput: HTMLOutputElement | null = null;
 const listeners: Array<{ target: HTMLElement; type: string; listener: EventListener }> = [];
 let resizeListener: (() => void) | null = null;
 let visibilityListener: (() => void) | null = null;
@@ -39,8 +36,6 @@ let themeMode = false;
 const state = {
   hour: 1,
   targetHour: 1,
-  swell: 0.6,
-  targetSwell: 0.6,
   sunX: 0.32,
   targetSunX: 0.32
 };
@@ -133,11 +128,9 @@ function draw(now: number) {
   lastFrame = now;
   elapsed += delta;
   state.hour += (state.targetHour - state.hour) * Math.min(1, delta * 1.6);
-  state.swell += (state.targetSwell - state.swell) * Math.min(1, delta * 2.5);
   state.sunX += (state.targetSunX - state.sunX) * Math.min(1, delta * 2);
   if (reducedMotion) {
     state.hour = state.targetHour;
-    state.swell = state.targetSwell;
     state.sunX = state.targetSunX;
   }
 
@@ -146,7 +139,7 @@ function draw(now: number) {
   const wide = canvas.width > canvas.height * 1.1;
   gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
   gl.uniform1f(uniforms.time, elapsed);
-  gl.uniform3f(uniforms.state, state.hour, Math.min(1, state.swell / 2.5), 0);
+  gl.uniform3f(uniforms.state, state.hour, 0.6 / 2.5, 0);
   gl.uniform2f(uniforms.sun, state.sunX, 0);
   gl.uniform1f(uniforms.horizon, wide ? -0.13 : -0.2);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -176,61 +169,59 @@ function sleep() {
 
 function setLightMode(mode: LightMode) {
   state.targetHour = HOURS[mode];
-  document.documentElement.dataset.liquidLight = mode;
+  document.documentElement.dataset.oceanLight = mode;
+  try { localStorage.setItem("vireon-ocean-light", mode); } catch { /* Session-only preset. */ }
   wake();
 }
 
-function setSwell(value: string) {
-  if (!swellInput) return;
-  const raw = Number(value);
-  if (!Number.isFinite(raw)) return;
-  const clamped = Math.max(2, Math.min(25, Math.round(raw)));
-  state.targetSwell = clamped / 10;
-  swellInput.value = String(clamped);
-  swellInput.style.setProperty("--at", ((clamped - 2) / 23 * 100) + "%");
-  swellInput.setAttribute("aria-valuetext", state.targetSwell.toFixed(1) + " metres");
-  if (swellOutput) swellOutput.textContent = state.targetSwell.toFixed(1) + " m";
-  fallbackWater?.style.setProperty("--ocean-swell", String(Math.min(1, state.targetSwell / 2.5)));
-  wake();
+function mountOceanControls(root: HTMLElement): HTMLElement | null {
+  const legacyControls = root.querySelector<HTMLElement>(".liquid-controls");
+  if (!legacyControls) return null;
+  const timeControl = legacyControls.querySelector<HTMLFieldSetElement>(".liquid-time");
+  legacyControls.remove();
+  if (!timeControl) return null;
+  const docks = document.createElement("div");
+  docks.className = "docks ocean-docks";
+  docks.setAttribute("aria-label", "Ocean scene controls");
+  const dock = document.createElement("div");
+  dock.className = "dock glass ocean-time-dock";
+  const label = document.createElement("span");
+  label.className = "ocean-light-label";
+  label.id = "ocean-light-label";
+  label.textContent = "Light";
+  timeControl.className = "seg ocean-time";
+  timeControl.setAttribute("aria-label", "Time of day");
+  timeControl.setAttribute("aria-labelledby", label.id);
+  dock.append(label, timeControl);
+  docks.append(dock);
+  root.append(docks);
+  return docks;
 }
 
 function setupControls(root: HTMLElement) {
-  const modeInputs = [...root.querySelectorAll<HTMLInputElement>('.liquid-time input[name="liquid-light"]')];
+  const modeInputs = [...root.querySelectorAll<HTMLInputElement>('.ocean-time input[name="liquid-light"]')];
   const now = new Date().getHours();
-  const initialMode: LightMode = now < 5 ? "night" : now < 9 ? "dawn" : now < 17 ? "day" : now < 21 ? "dusk" : "night";
+  let savedMode: string | null = null;
+  try { savedMode = localStorage.getItem("vireon-ocean-light"); } catch { /* Use local time. */ }
+  const initialMode: LightMode =
+    savedMode && Object.prototype.hasOwnProperty.call(HOURS, savedMode)
+      ? savedMode as LightMode
+      : now < 5 ? "night" : now < 9 ? "dawn" : now < 17 ? "day" : now < 21 ? "dusk" : "night";
   modeInputs.forEach((input) => {
     input.checked = input.value === initialMode;
     const listener: EventListener = () => {
-      if (input.checked && input.value in HOURS) setLightMode(input.value as LightMode);
+      if (input.checked && Object.prototype.hasOwnProperty.call(HOURS, input.value)) {
+        setLightMode(input.value as LightMode);
+      }
     };
     input.addEventListener("change", listener);
     listeners.push({ target: input, type: "change", listener });
   });
   setLightMode(initialMode);
-
-  const range = root.querySelector<HTMLInputElement>(".liquid-swell input[type=range]");
-  swellInput = range;
-  swellOutput = root.querySelector<HTMLOutputElement>(".liquid-swell output");
-  if (range) {
-    range.disabled = false;
-    range.min = "2";
-    range.max = "25";
-    range.step = "1";
-    range.value = "25";
-    range.setAttribute("aria-label", "Swell height");
-    range.closest<HTMLElement>(".liquid-swell")?.setAttribute(
-      "aria-label",
-      "Adjust swell from 0.2 to 2.5 metres"
-    );
-    const listener: EventListener = () => setSwell(range.value);
-    range.addEventListener("input", listener);
-    listeners.push({ target: range, type: "input", listener });
-    setSwell(range.value);
-  }
 }
 
 function syncTheme() {
-  themeMode = document.documentElement.dataset.theme === "liquid";
+  themeMode = document.documentElement.dataset.theme === "ocean";
   if (themeMode) wake();
   else sleep();
 }
@@ -239,25 +230,25 @@ function attach(stageElement: HTMLElement) {
   if (stage === stageElement || canvas) return;
   stage = stageElement;
   const fallback = document.createElement("div");
-  fallback.className = "liquid-glass-ocean-fallback";
+  fallback.className = "ocean-fallback";
   fallback.setAttribute("aria-hidden", "true");
   const sun = document.createElement("span");
-  sun.className = "liquid-glass-ocean-fallback__sun";
+  sun.className = "ocean-fallback__sun";
   const water = document.createElement("span");
-  water.className = "liquid-glass-ocean-fallback__water";
+  water.className = "ocean-fallback__water";
   fallback.append(sun, water);
   stage.prepend(fallback);
   oceanFallback = fallback;
-  fallbackWater = water;
   const target = document.createElement("canvas");
-  target.className = "liquid-glass-ocean";
+  target.className = "ocean-water";
   target.setAttribute("aria-hidden", "true");
   target.setAttribute("role", "presentation");
   stage.prepend(target);
   canvas = target;
 
   if (!createRenderer(target)) target.classList.add("is-fallback");
-  setupControls(stage);
+  const controls = mountOceanControls(stage);
+  if (controls) setupControls(controls);
 
   pointerListener = (event: PointerEvent) => {
     state.targetSunX = 0.32 + (event.clientX / Math.max(1, window.innerWidth) - 0.5) * 0.16;
@@ -318,7 +309,6 @@ onBeforeUnmount(() => {
   canvas?.remove();
   oceanFallback?.remove();
   oceanFallback = null;
-  fallbackWater = null;
   listeners.length = 0;
   stage = null;
   canvas = null;
@@ -326,11 +316,9 @@ onBeforeUnmount(() => {
   program = null;
   buffer = null;
   uniforms = null;
-  swellInput = null;
-  swellOutput = null;
 });
 </script>
 
 <template>
-  <span class="liquid-glass-scene-host" aria-hidden="true"></span>
+  <span class="ocean-scene-host" aria-hidden="true"></span>
 </template>
