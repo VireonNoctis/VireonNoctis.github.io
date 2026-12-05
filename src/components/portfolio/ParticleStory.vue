@@ -1,12 +1,10 @@
 <script setup lang="ts">
-import { createApp, onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
 import sourceHtml from "./particle-morph.html?raw";
-import ThemeSwitcher from "./ThemeSwitcher.vue";
 
 const mount = ref<HTMLDivElement | null>(null);
 const injected: HTMLElement[] = [];
 let header: HTMLElement | null = null;
-let themeApplication: ReturnType<typeof createApp> | null = null;
 let onWindowScroll: (() => void) | null = null;
 
 onMounted(() => {
@@ -68,16 +66,9 @@ onMounted(() => {
   window.addEventListener("scroll", onWindowScroll, { passive: true });
   onWindowScroll();
 
-  const themeTarget = document.createElement("div");
-  themeTarget.className = "theme-switcher-slot";
-  header.append(themeTarget);
-  themeApplication = createApp(ThemeSwitcher);
-  themeApplication.mount(themeTarget);
 });
 
 onBeforeUnmount(() => {
-  themeApplication?.unmount();
-  themeApplication = null;
   if (onWindowScroll) window.removeEventListener("scroll", onWindowScroll);
   header = null;
   onWindowScroll = null;
@@ -88,7 +79,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="source-html-hero">
-    <div ref="mount"></div>
+    <div ref="mount" class="space-scene"></div>
     <slot />
   </div>
 </template>
