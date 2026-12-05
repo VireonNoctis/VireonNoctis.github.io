@@ -4,6 +4,7 @@ type Theme = "space" | "ocean";
 const currentTheme = ref<Theme>("space");
 const currentThemeLabel = computed(() => currentTheme.value === "ocean" ? "OCEAN" : "SPACE");
 const isOpen = ref(false);
+const isScrolled = ref(false);
 const switcher = ref<HTMLDivElement | null>(null);
 function applyTheme(theme: Theme) {
   currentTheme.value = theme;
@@ -12,7 +13,10 @@ function applyTheme(theme: Theme) {
   try { localStorage.setItem("vireon-theme", theme); } catch { /* Session-only theme. */ }
 }
 function selectTheme(theme: Theme) { applyTheme(theme); isOpen.value = false; }
-function closeForScroll() { if (window.scrollY > 4) isOpen.value = false; }
+function syncScroll() {
+  isScrolled.value = window.scrollY > 4;
+  if (isScrolled.value) isOpen.value = false;
+}
 function closeOnOutsidePointer(event: PointerEvent) {
   if (event.target instanceof Node && !switcher.value?.contains(event.target)) isOpen.value = false;
 }
@@ -26,20 +30,27 @@ onMounted(() => {
   let saved: string | null = null;
   try { saved = localStorage.getItem("vireon-theme"); } catch { /* Use Space by default. */ }
   applyTheme(saved === "ocean" || saved === "liquid" ? "ocean" : "space");
-  window.addEventListener("scroll", closeForScroll, { passive: true });
+  window.addEventListener("scroll", syncScroll, { passive: true });
+  syncScroll();
   document.addEventListener("pointerdown", closeOnOutsidePointer);
   document.addEventListener("keydown", handleKeydown);
 });
 onBeforeUnmount(() => {
-  window.removeEventListener("scroll", closeForScroll);
+  window.removeEventListener("scroll", syncScroll);
   document.removeEventListener("pointerdown", closeOnOutsidePointer);
   document.removeEventListener("keydown", handleKeydown);
 });
 </script>
 
 <template>
-  <div ref="switcher" class="theme-switcher" :class="{ 'is-open': isOpen }">
-    <button class="theme-trigger glass" type="button" :aria-expanded="isOpen" aria-controls="theme-menu"
+  <div
+    ref="switcher"
+    class="theme-switcher"
+    :class="{ 'is-open': isOpen, 'is-scrolled': isScrolled }"
+    :inert="isScrolled"
+    :aria-hidden="isScrolled ? 'true' : 'false'"
+  >
+    <button class="theme-trigger glass" type="button" :disabled="isScrolled" :aria-expanded="isOpen" aria-controls="theme-menu"
       :aria-label="'Current theme: ' + currentThemeLabel + '. Open theme options'" @click="isOpen = !isOpen">
       <span class="theme-trigger-content">
         <span class="theme-trigger-label">{{ currentThemeLabel }}</span>
