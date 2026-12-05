@@ -4,3 +4,90 @@ html[data-theme="liquid"]{color-scheme:dark;--ink:#080b10;--raised:rgba(232,239,
 @media(max-width:760px){html[data-theme="liquid"] .source-html-hero .bar{flex-wrap:wrap;gap:8px}html[data-theme="liquid"] .liquid-controls{order:3;max-width:100%;width:100%;justify-content:space-between}html[data-theme="liquid"] .theme-switcher-slot{margin-left:auto}html[data-theme="liquid"] .liquid-time label{min-width:0;padding:6px 8px}html[data-theme="liquid"] .liquid-swell input{width:44px}}
 @media(max-width:420px){html[data-theme="liquid"] .liquid-swell>span{display:none}}
 @media(prefers-reduced-motion:reduce){html[data-theme="liquid"] *,html[data-theme="liquid"] *::before,html[data-theme="liquid"] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* Full-stage WebGL ocean used only by the Ocean theme. */
+.liquid-glass-scene-host{display:none!important}
+.source-html-hero .stage{isolation:isolate}
+.source-html-hero .stage>.liquid-glass-ocean{
+  position:absolute;
+  z-index:0;
+  inset:0;
+  display:block;
+  width:100%;
+  height:100%;
+  opacity:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,#27407f 0%,#ffb99a 57%,#0c2a44 57.2%,#071a2c 100%);
+  transition:opacity .8s cubic-bezier(.16,1,.3,1);
+}
+.source-html-hero .stage>.liquid-glass-ocean.is-fallback{
+  background:
+    radial-gradient(ellipse at 50% 56%,rgba(255,235,204,.9),transparent 25%),
+    linear-gradient(180deg,#1d3265 0%,#c88e92 54%,#17405a 56%,#061a2b 100%);
+}
+html[data-theme="liquid"] .source-html-hero .stage>.liquid-glass-ocean{opacity:1}
+html[data-theme="liquid"] .source-html-hero .stage #dust{opacity:0!important;visibility:hidden}
+html[data-theme="liquid"] .source-html-hero .stage::after{
+  z-index:1;
+  background:linear-gradient(180deg,rgba(3,8,16,.08),transparent 34%,rgba(3,8,16,.24));
+}
+html[data-theme="liquid"] .source-html-hero .stage .bar,
+html[data-theme="liquid"] .source-html-hero .stage .rail{z-index:3}
+html[data-theme="liquid"] .source-html-hero .bar{
+  background:linear-gradient(120deg,rgba(7,22,36,.48),rgba(7,22,36,.12) 48%,rgba(7,22,36,.36));
+  border:1px solid rgba(255,255,255,.23);
+  border-top:0;
+  border-radius:0 0 24px 24px;
+  -webkit-backdrop-filter:blur(26px) saturate(180%);
+  backdrop-filter:blur(26px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 18px 58px rgba(0,0,0,.2);
+}
+html[data-theme="liquid"] .source-html-hero .bar .mark{color:#fff}
+html[data-theme="liquid"] .evidence-console{
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:24px;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 54%,rgba(255,255,255,.085)),rgba(7,22,36,.48);
+  -webkit-backdrop-filter:blur(32px) saturate(190%) contrast(106%);
+  backdrop-filter:blur(32px) saturate(190%) contrast(106%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),0 24px 64px rgba(0,0,0,.3);
+}
+html[data-theme="liquid"] .evidence-question-bubble{
+  border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.065)),rgba(7,22,36,.3);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);
+  backdrop-filter:blur(18px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32);
+}
+html[data-theme="liquid"] .assistant-response{
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:19px;
+  background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.025)),rgba(7,22,36,.28);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24);
+}
+html[data-theme="liquid"] .favorites-controls{
+  padding:7px;
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.025));
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(20px) saturate(180%);
+}
+html[data-theme="liquid"] .anilist-favorite-card{
+  border:1px solid rgba(255,255,255,.16);
+  border-radius:17px;
+  background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.025));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22);
+  -webkit-backdrop-filter:blur(18px) saturate(180%);
+  backdrop-filter:blur(18px) saturate(180%);
+}
+html[data-theme="liquid"] .liquid-swell input:disabled{opacity:1;cursor:pointer}
+html[data-theme="liquid"] .liquid-swell input{accent-color:#fff}
+@media(max-width:760px){
+  html[data-theme="liquid"] .source-html-hero .bar{padding:12px 14px}
+  html[data-theme="liquid"] .source-html-hero .liquid-controls{width:100%;max-width:100%;order:3}
+  html[data-theme="liquid"] .source-html-hero .liquid-time{flex:1}
+  html[data-theme="liquid"] .source-html-hero .liquid-time label{min-width:0;padding:6px 5px}
+}
