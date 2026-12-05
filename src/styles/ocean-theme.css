@@ -8,14 +8,6 @@
   --ocean-dim: rgba(237,248,245,.78);
   --ocean-edge: rgba(165,230,211,.25);
   --ocean-shine: rgba(165,230,211,.36);
-  --spring: linear(0, 0.002 0.5%, 0.009 1%, 0.034 2%, 0.137 4.2%, 0.285 6.5%, 0.781 13.2%, 0.94 16%, 1.02 17.8%, 1.09 19.8%, 1.138 21.8%, 1.162 23.5%, 1.172 24.8%, 1.175 26%, 1.172 27.5%, 1.163 29%, 1.133 32%, 1.061 37.5%, 1.016 41.5%, 0.999 43.5%, 0.985 45.8%, 0.972 49.2%, 0.969 52%, 0.971 55%, 0.997 67.5%, 1.004 74%, 1.005 80.2%, 1);
-  --spring-soft: linear(0, 0.006 1.2%, 0.028 2.8%, 0.061 4.2%, 0.104 5.8%, 0.189 8.2%, 0.521 17%, 0.636 20.5%, 0.72 23.5%, 0.787 26.2%, 0.846 29.2%, 0.893 32.2%, 0.938 36%, 0.967 39.5%, 0.989 43.2%, 1.004 47.8%, 1.011 52.5%, 1.013 60.5%, 1.004 82.2%, 1);
-  --spring-snap: linear(0, 0.002 0.5%, 0.009 1.2%, 0.029 2.2%, 0.103 4.5%, 0.259 7.8%, 0.616 14.2%, 0.758 17.2%, 0.828 19%, 0.889 20.8%, 0.967 23.5%, 1.005 25.2%, 1.03 26.8%, 1.055 28.7%, 1.069 30.2%, 1.079 32%, 1.084 33.8%, 1.085 35.8%, 1.083 37.5%, 1.074 40.5%, 1.037 48.5%, 1.018 53.2%, 1.004 58%, 0.998 61.5%, 0.994 65.8%, 0.993 71%, 1);
-  --spring-t: 1020ms;
-  --soft-t: 700ms;
-  --snap-t: 630ms;
-  --out: cubic-bezier(.16, 1, .3, 1);
-  --inout: cubic-bezier(.65, 0, .35, 1);
 }
 
 .ocean-theme { display: none; }
@@ -31,6 +23,14 @@ html[data-theme="ocean"] body::after { display: none !important; }
 .ocean-theme-page,
 .ocean-theme-page * { box-sizing: border-box; }
 .ocean-theme-page {
+  --spring: linear(0, 0.002 0.5%, 0.009 1%, 0.034 2%, 0.137 4.2%, 0.285 6.5%, 0.781 13.2%, 0.94 16%, 1.02 17.8%, 1.09 19.8%, 1.138 21.8%, 1.162 23.5%, 1.172 24.8%, 1.175 26%, 1.172 27.5%, 1.163 29%, 1.133 32%, 1.061 37.5%, 1.016 41.5%, 0.999 43.5%, 0.985 45.8%, 0.972 49.2%, 0.969 52%, 0.971 55%, 0.997 67.5%, 1.004 74%, 1.005 80.2%, 1);
+  --spring-soft: linear(0, 0.006 1.2%, 0.028 2.8%, 0.061 4.2%, 0.104 5.8%, 0.189 8.2%, 0.521 17%, 0.636 20.5%, 0.72 23.5%, 0.787 26.2%, 0.846 29.2%, 0.893 32.2%, 0.938 36%, 0.967 39.5%, 0.989 43.2%, 1.004 47.8%, 1.011 52.5%, 1.013 60.5%, 1.004 82.2%, 1);
+  --spring-snap: linear(0, 0.002 0.5%, 0.009 1.2%, 0.029 2.2%, 0.103 4.5%, 0.259 7.8%, 0.616 14.2%, 0.758 17.2%, 0.828 19%, 0.889 20.8%, 0.967 23.5%, 1.005 25.2%, 1.03 26.8%, 1.055 28.7%, 1.069 30.2%, 1.079 32%, 1.084 33.8%, 1.085 35.8%, 1.083 37.5%, 1.074 40.5%, 1.037 48.5%, 1.018 53.2%, 1.004 58%, 0.998 61.5%, 0.994 65.8%, 0.993 71%, 1);
+  --spring-t: 1020ms;
+  --soft-t: 700ms;
+  --snap-t: 630ms;
+  --out: cubic-bezier(.16, 1, .3, 1);
+  --inout: cubic-bezier(.65, 0, .35, 1);
   position: relative;
   height: 100svh;
   min-height: 560px;
@@ -241,7 +241,7 @@ html[data-theme="ocean"] body::after { display: none !important; }
   -webkit-backdrop-filter: blur(22px) saturate(180%);
   backdrop-filter: blur(22px) saturate(180%);
   box-shadow: inset 0 0 0 1px var(--ocean-edge), inset 0 1px 0 var(--ocean-shine), 0 22px 60px -22px rgba(0,0,0,.7);
-  transition: scale var(--snap-t) var(--spring-snap);
+  transition: scale 630ms cubic-bezier(.16, 1, .3, 1);
 }
 .theme-trigger:hover { scale: 1.035; }
 .theme-trigger:active { scale: .97; }
@@ -284,7 +284,7 @@ html[data-theme="ocean"] body::after { display: none !important; }
   background: transparent;
   text-align: left;
   cursor: pointer;
-  transition: background 250ms, border-color 250ms, scale var(--snap-t) var(--spring-snap);
+  transition: background 250ms, border-color 250ms, scale 630ms cubic-bezier(.16, 1, .3, 1);
 }
 .theme-option:hover,
 .theme-option[aria-pressed="true"] { border-color: var(--ocean-edge); background: color-mix(in oklab, var(--ocean-water-30) 44%, transparent); }
@@ -360,7 +360,6 @@ html[data-theme="ocean"] .genre-bar i { background: var(--ocean-accent-10) !impo
   .theme-trigger { min-height: 40px; padding-inline: 14px; }
 }
 @media (max-width: 380px) {
-  .ocean-docks .swell { display: none; }
   .ocean-theme-page .seg label { padding-inline: 9px; }
 }
 @media (prefers-reduced-motion: reduce) {
