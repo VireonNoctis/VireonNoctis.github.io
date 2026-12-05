@@ -206,6 +206,24 @@ class LastFmRssTests(unittest.TestCase):
             {"artist": None, "album": None, "track": None},
         )
 
+    def test_library_count_parser_accepts_div_metadata_cards(self):
+        markup = (
+            '<div class="header-metadata-item">'
+            '<h4 class="header-metadata-title">Scrobbles</h4>'
+            '<div class="header-metadata-display"><p>3,719</p></div>'
+            '</div>'
+        )
+        self.assertEqual(MODULE.parse_library_play_count(markup), 3719)
+
+    def test_library_count_parser_accepts_total_plays_label(self):
+        markup = (
+            '<li class="header-metadata-item">'
+            '<h4 class="header-metadata-title">Total plays</h4>'
+            '<div class="header-metadata-display"><p>4,204</p></div>'
+            '</li>'
+        )
+        self.assertEqual(MODULE.parse_library_play_count(markup), 4204)
+
     def test_all_time_chart_and_library_counts_are_used(self):
         current = {"name": "Track A", "artist": "Artist A", "album": "Album A"}
         self.assertEqual(

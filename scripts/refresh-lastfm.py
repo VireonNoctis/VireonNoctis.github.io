@@ -112,7 +112,24 @@ def fetch_profile() -> dict[str, str]:
         for future in as_completed(library_jobs):
             name = library_jobs[future]
             try:
-                feeds[name] = future.result()
+                markup = future.result()
+                feeds[name] = markup
+                parsed_count = parse_library_play_count(markup)
+                flattened = " ".join(markup.split())
+                excerpts: list[str] = []
+                for needle in ("header-metadata-item", "Scrobbles", "scrobbles", "Play count", "playcount", "Plays"):
+                    position = flattened.casefold().find(needle.casefold())
+                    if position >= 0:
+                        excerpts.append(flattened[max(0, position - 100):position + 260])
+                    if len(excerpts) >= 3:
+                        break
+                print(
+                    "Last.fm Reader " + name
+                    + ": bytes=" + str(len(markup))
+                    + ", parsedLifetimeCount=" + str(parsed_count)
+                    + ", markup=" + " | ".join(excerpts)[:1200],
+                    file=sys.stderr,
+                )
             except Exception as error:
                 print("Last.fm all-time source " + name + " unavailable: " + str(error), file=sys.stderr)
 
@@ -185,6 +202,10 @@ class PublicProfileHTMLParser(HTMLParser):
             "play count": "playCount",
             "playcount": "playCount",
             "scrobble count": "playCount",
+            "total plays": "playCount",
+            "total scrobbles": "playCount",
+            "album plays": "playCount",
+            "track plays": "playCount",
         }
         field_name = field_names.get(label)
         if field_name and value is not None:
@@ -217,7 +238,7 @@ class PublicProfileHTMLParser(HTMLParser):
         values = {key: value or "" for key, value in attrs}
         classes = set(values.get("class", "").split())
 
-        if tag == "li" and "header-metadata-item" in classes:
+        if tag in {"li", "div", "section"} and "header-metadata-item" in classes:
             if self._metadata is not None:
                 self._finish_metadata()
             self._metadata = {"depth": 1, "title": [], "value": []}
@@ -227,7 +248,9 @@ class PublicProfileHTMLParser(HTMLParser):
             self._metadata["depth"] += 1
             if tag == "h4" and "header-metadata-title" in classes:
                 self._metadata_target = "title"
-            elif tag == "p" and self._metadata_target is None:
+            elif self._metadata_target is None and (
+                tag == "p" or "header-metadata-display" in classes
+            ):
                 self._metadata_target = "value"
             return
 
