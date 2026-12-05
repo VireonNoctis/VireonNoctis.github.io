@@ -325,7 +325,7 @@ class LastFmRssTests(unittest.TestCase):
     def test_missing_album_metadata_is_unknown(self):
         track = {"name": "Track", "artist": "Artist"}
         self.assertEqual(
-            MODULE.current_track_plays(track, [], [], {}),
+            MODULE.current_track_plays(track, [], []),
             {"artist": None, "album": None, "track": None},
         )
 
