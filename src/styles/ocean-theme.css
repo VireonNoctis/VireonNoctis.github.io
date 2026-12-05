@@ -114,6 +114,10 @@ html[data-theme="ocean"] .source-html-hero .stage > .bar,
 html[data-theme="ocean"] .source-html-hero .stage > .rail,
 html[data-theme="ocean"] .source-html-hero .story > .ch { display: none !important; }
 html[data-theme="ocean"] .source-html-hero .stage::after { display: none !important; }
+.source-html-hero .stage > .ocean-water,
+.source-html-hero .stage > .ocean-fallback,
+.source-html-hero .stage > .ocean-copy,
+.source-html-hero .stage > .ocean-docks { display: none; }
 html[data-theme="ocean"] .source-html-hero .stage > .ocean-water {
   position: absolute;
   z-index: 0;
@@ -131,6 +135,7 @@ html[data-theme="ocean"] .source-html-hero .stage > .ocean-water:not(.is-fallbac
 html[data-theme="ocean"] .source-html-hero .stage #dust { opacity: 0 !important; visibility: hidden; }
 
 .ocean-copy {
+  display: none;
   position: absolute;
   z-index: 2;
   top: clamp(72px, 13vh, 132px);
@@ -351,7 +356,7 @@ html[data-theme="ocean"] .evidence-question-bubble {
   backdrop-filter: blur(22px) saturate(180%);
   box-shadow: inset 0 1px 0 var(--shine);
 }
-html[data-theme="ocean"] .assistant-response {
+.assistant-response {
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -367,7 +372,7 @@ html[data-theme="ocean"] .listening-copy p { color: rgba(255,255,255,.76); }
   .ocean-copy-eyebrow { margin-bottom: 22px; }
   .ocean-copy h1 { max-width: 9ch; font-size: clamp(44px, 11vw, 68px); }
   .ocean-copy p { max-width: 34ch; font-size: 15px; }
-  .docks.ocean-docks { bottom: 14px; gap: 8px; padding-inline: 12px; }
+  html[data-theme="ocean"] .docks.ocean-docks { bottom: 14px; gap: 8px; padding-inline: 12px; }
   .ocean-time-dock { max-width: 100%; gap: 8px; padding: 6px 6px 6px 13px; }
   .seg.ocean-time label { min-width: 0; padding: 7px 11px; font-size: 12px; }
   .theme-trigger { min-height: 42px; padding-inline: 14px; }
