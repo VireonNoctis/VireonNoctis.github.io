@@ -486,7 +486,7 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
         else "public Last.fm RSS mirror"
     )
     source_url = PROFILE_URL if profile_page_available else FEED_URLS["recent"]
-    counts_recent_tracks = recent_tracks
+    counts_recent_tracks = recent_tracks or public_recent_tracks
     if public_recent_track and rss_recent_track and (
         str(public_recent_track.get("name", "")).casefold()
         != str(rss_recent_track.get("name", "")).casefold()

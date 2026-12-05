@@ -146,7 +146,7 @@ class LastFmRssTests(unittest.TestCase):
     def test_snapshot_prefers_public_profile_and_preserves_rss_artwork_resolution(self):
         result = MODULE.build_snapshot({**self.feeds, "profile_html": PUBLIC_PROFILE_HTML})
         self.assertEqual(result["schemaVersion"], 6)
-        self.assertEqual(result["sourceType"], "public Last.fm profile HTML + RSS chart mirror")
+        self.assertEqual(result["sourceType"], "public Last.fm profile HTML with available RSS chart data")
         self.assertEqual(result["sourceUrl"], MODULE.PROFILE_URL)
         self.assertEqual(result["profile"], {
             "scrobbles": 92768, "artists": 4191, "lovedTracks": 409
