@@ -1,26 +1,26 @@
 {
   "schemaVersion": 6,
-  "generatedAt": "2026-12-04T18:44:32Z",
+  "generatedAt": "2026-12-05T01:25:22Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 92768,
-    "artists": 4191,
+    "scrobbles": 92980,
+    "artists": 4192,
     "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "BbY WOW",
-    "artist": "KAROL G",
-    "album": "NO ME ARREPIENTO DE SENTIR TANTO",
-    "url": "https://www.last.fm/music/KAROL+G/_/BbY+WOW",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/1660d2cd91de3015537c77e1cd066062.jpg",
+    "name": "i guess i should've known",
+    "artist": "whatsaheart",
+    "album": "katsubō",
+    "url": "https://www.last.fm/music/whatsaheart/_/i+guess+i+should%27ve+known",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/e6c6856f5f10f1827efc957284ed198f.jpg",
     "nowPlaying": false
   },
   "currentTrackPlays": {
-    "artist": 3,
+    "artist": 48,
     "artistScope": "LAST_50_SCROBBLES",
-    "albumRecent": 3,
-    "track": 3,
+    "albumRecent": 7,
+    "track": 1,
     "trackScope": "LAST_50_SCROBBLES"
   }
 }
