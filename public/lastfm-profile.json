@@ -1,27 +1,24 @@
 {
   "schemaVersion": 7,
-  "generatedAt": "2026-12-05T18:33:14Z",
+  "generatedAt": "2026-12-05T18:41:58Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93084,
+    "scrobbles": 93094,
     "artists": 4192,
     "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "reincarnated",
-    "artist": "Kendrick Lamar",
-    "album": "GNX",
-    "url": "https://www.last.fm/music/Kendrick+Lamar/_/reincarnated",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/a79564a9768d05272682b252deb02079.png",
-    "nowPlaying": true,
-    "libraryArtistUrl": "https://www.last.fm/user/reasfeetadmirer/library/music/Kendrick%20Lamar",
-    "libraryAlbumUrl": "https://www.last.fm/user/reasfeetadmirer/library/music/Kendrick%20Lamar/GNX",
-    "libraryTrackUrl": "https://www.last.fm/user/reasfeetadmirer/library/music/Kendrick%20Lamar/_/reincarnated"
+    "name": "TF?",
+    "artist": "Don Toliver",
+    "album": "Grand Theft Auto VI: The Album",
+    "url": "https://www.last.fm/music/Don+Toliver/_/TF%3F",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/7f981d497dde0bd262a8cf226d4e6991.jpg",
+    "nowPlaying": true
   },
   "currentTrackPlays": {
-    "artist": 632,
+    "artist": 888,
     "album": null,
-    "track": 137
+    "track": null
   }
 }
