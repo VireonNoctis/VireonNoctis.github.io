@@ -1,14 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { createApp, onBeforeUnmount, onMounted, ref } from "vue";
 import sourceHtml from "./particle-morph.html?raw";
-
-const emit = defineEmits<{
-  ready: [target: HTMLElement];
-}>();
+import ThemeSwitcher from "./ThemeSwitcher.vue";
 
 const mount = ref<HTMLDivElement | null>(null);
 const injected: HTMLElement[] = [];
 let header: HTMLElement | null = null;
+let themeApplication: ReturnType<typeof createApp> | null = null;
 let onWindowScroll: (() => void) | null = null;
 
 onMounted(() => {
@@ -73,10 +71,13 @@ onMounted(() => {
   const themeTarget = document.createElement("div");
   themeTarget.className = "theme-switcher-slot";
   header.append(themeTarget);
-  emit("ready", themeTarget);
+  themeApplication = createApp(ThemeSwitcher);
+  themeApplication.mount(themeTarget);
 });
 
 onBeforeUnmount(() => {
+  themeApplication?.unmount();
+  themeApplication = null;
   if (onWindowScroll) window.removeEventListener("scroll", onWindowScroll);
   header = null;
   onWindowScroll = null;

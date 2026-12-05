@@ -318,15 +318,15 @@ def parse_recent(items: list[ET.Element]) -> list[dict[str, Any]]:
     result: list[dict[str, Any]] = []
     seen: set[tuple[str, str, int]] = set()
 
-    for item in items:
+    for index, item in enumerate(items[:50]):
         name = field(item, "track")
         artist = field(item, "artist")
         if not name or not artist:
             continue
 
+        published = item.findtext("pubDate") or item.findtext("pubdate") or ""
         timestamp = integer(field(item, "date_uts"))
-        if timestamp is None:
-            published = item.findtext("pubDate") or item.findtext("pubdate") or ""
+        if timestamp is None and published.strip():
             try:
                 parsed = parsedate_to_datetime(published.strip())
                 if parsed.tzinfo is None:
@@ -341,13 +341,20 @@ def parse_recent(items: list[ET.Element]) -> list[dict[str, Any]]:
                 continue
             seen.add(key)
 
+        explicit_now_playing = field(item, "nowplaying").lower() in {"1", "true"}
+        # The Last.fm recent-tracks RSS omits pubDate on its first row while
+        # that track is currently playing. Dated rows are completed scrobbles.
+        now_playing = explicit_now_playing or (
+            index == 0 and not published.strip() and timestamp is None
+        )
+
         entry: dict[str, Any] = {
             "name": name,
             "artist": artist,
             "album": field(item, "album") or None,
             "url": field(item, "track_url") or item.findtext("link"),
             "image": feed_image(item),
-            "nowPlaying": field(item, "nowplaying").lower() in {"1", "true"},
+            "nowPlaying": now_playing,
         }
         if timestamp is not None:
             entry["timestamp"] = timestamp
@@ -433,20 +440,23 @@ def current_track_plays(
 
     artist_scope = "ALL_TIME_TOP_50" if artist_plays is not None else "LAST_50_SCROBBLES"
     track_scope = "ALL_TIME_TOP_50" if track_plays is not None else "LAST_50_SCROBBLES"
+    completed_scrobbles = [
+        item for item in recent_tracks if item.get("nowPlaying") is not True
+    ]
     if artist_plays is None:
         artist_plays = sum(
-            1 for item in recent_tracks
+            1 for item in completed_scrobbles
             if str(item.get("artist", "")).casefold() == artist_key
         )
     if track_plays is None:
         track_plays = sum(
-            1 for item in recent_tracks
+            1 for item in completed_scrobbles
             if str(item.get("artist", "")).casefold() == artist_key
             and str(item.get("name", "")).casefold() == track_key
         )
     album_plays_recent = (
         sum(
-            1 for item in recent_tracks
+            1 for item in completed_scrobbles
             if album_key
             and str(item.get("artist", "")).casefold() == artist_key
             and str(item.get("album", "")).casefold() == album_key
@@ -561,7 +571,13 @@ def main() -> int:
                 previous = json.loads(primary_output.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 previous = None
-            if isinstance(previous, dict) and not snapshot_data_changed(snapshot, previous):
+            current_track = snapshot.get("recentTrack")
+            is_now_playing = isinstance(current_track, dict) and current_track.get("nowPlaying") is True
+            if (
+                isinstance(previous, dict)
+                and not snapshot_data_changed(snapshot, previous)
+                and not is_now_playing
+            ):
                 snapshot["generatedAt"] = previous.get("generatedAt", snapshot["generatedAt"])
 
         serialized = serialize_snapshot(snapshot)

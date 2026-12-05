@@ -224,8 +224,9 @@ export function usePortfolioData() {
       const profileUpdatedAt = stringValue(payload.generatedAt);
       const profileTimestamp = profileUpdatedAt ? Date.parse(profileUpdatedAt) : Number.NaN;
       if (!Number.isFinite(profileTimestamp)) throw new Error("Last.fm snapshot has no valid update timestamp");
-      const profileIsFresh = Date.now() >= profileTimestamp &&
-        Date.now() - profileTimestamp < 24 * 60 * 60 * 1000;
+      const snapshotAge = Date.now() - profileTimestamp;
+      const freshnessWindow = track?.nowPlaying === true ? 15 * 60 * 1000 : 24 * 60 * 60 * 1000;
+      const profileIsFresh = snapshotAge >= 0 && snapshotAge < freshnessWindow;
       const rawCurrentTrackPlays = payload.currentTrackPlays;
       const nullableCount = (value: unknown): number | null | undefined =>
         value === null ? null : count(value);

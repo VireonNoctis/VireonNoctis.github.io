@@ -6,7 +6,7 @@ type Theme = "space" | "liquid";
 
 const currentTheme = ref<Theme>("space");
 const currentThemeLabel = computed(() =>
-  currentTheme.value === "liquid" ? "LIQUID GLASS" : "SPACE"
+  currentTheme.value === "liquid" ? "OCEAN" : "SPACE"
 );
 const isOpen = ref(false);
 const switcher = ref<HTMLDivElement | null>(null);
@@ -110,7 +110,7 @@ onBeforeUnmount(() => {
         />
         <span class="theme-option-content">
           <span class="theme-option-swatch theme-option-swatch-liquid" aria-hidden="true" />
-          <span>Liquid Glass</span>
+          <span>Ocean</span>
           <svg v-if="currentTheme === 'liquid'" viewBox="0 0 16 16" aria-hidden="true">
             <path d="m3 8 3.2 3.2L13 4.5" />
           </svg>

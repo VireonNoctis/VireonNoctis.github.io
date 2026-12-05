@@ -158,10 +158,87 @@ class LastFmRssTests(unittest.TestCase):
         self.assertEqual(len(result["recentTracks"]), 2)
 
 
+    def test_rss_row_without_pubdate_is_the_current_playing_track(self):
+        recent_feed = feed(
+            """
+            <item>
+              <lfm:artist>Jennifer Lopez</lfm:artist>
+              <lfm:track>If You Had My Love</lfm:track>
+              <lfm:track_url>https://www.last.fm/music/Jennifer+Lopez/_/If+You+Had+My+Love</lfm:track_url>
+              <lfm:album>On the 6</lfm:album>
+              <enclosure url="https://lastfm-img.freetls.fastly.net/i/u/174s/on-the-6.jpg"/>
+            </item>
+            <item>
+              <lfm:artist>Craig David</lfm:artist>
+              <lfm:track>Can't Be Messin' Around</lfm:track>
+              <lfm:album>Born to Do It</lfm:album>
+              <pubDate>Sat, 05 Dec 2026 17:38:00 -0000</pubDate>
+            </item>
+            """,
+            93071,
+        )
+        _, _, items = MODULE.parse_feed(recent_feed)
+        recent = MODULE.parse_recent(items)
+        self.assertEqual(recent[0]["name"], "If You Had My Love")
+        self.assertTrue(recent[0]["nowPlaying"])
+        self.assertNotIn("timestamp", recent[0])
+        self.assertEqual(
+            recent[0]["image"],
+            "https://lastfm-img.freetls.fastly.net/i/u/174s/on-the-6.jpg",
+        )
+        self.assertFalse(recent[1]["nowPlaying"])
+        self.assertEqual(recent[1]["timestamp"], 1796492280)
+
+    def test_currently_playing_row_is_not_counted_as_a_completed_scrobble(self):
+        current = {
+            "name": "If You Had My Love",
+            "artist": "Jennifer Lopez",
+            "album": "On the 6",
+            "nowPlaying": True,
+        }
+        completed = {
+            "name": "If You Had My Love",
+            "artist": "Jennifer Lopez",
+            "album": "On the 6",
+            "nowPlaying": False,
+        }
+        self.assertEqual(
+            MODULE.current_track_plays(current, [current, completed], [], []),
+            {
+                "artist": 1,
+                "artistScope": "LAST_50_SCROBBLES",
+                "albumRecent": 1,
+                "track": 1,
+                "trackScope": "LAST_50_SCROBBLES",
+            },
+        )
+
+    def test_now_playing_snapshot_refreshes_its_timestamp_heartbeat(self):
+        snapshot = MODULE.build_snapshot(self.feeds)
+        snapshot["recentTrack"]["nowPlaying"] = True
+        previous = {**snapshot, "generatedAt": "2026-12-05T17:38:00Z"}
+        fresh = {**snapshot, "generatedAt": "2026-12-05T17:43:00Z"}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "lastfm-profile.json"
+            public = Path(directory) / "public" / "lastfm-profile.json"
+            public.parent.mkdir(parents=True)
+            root.write_text(MODULE.serialize_snapshot(previous), encoding="utf-8")
+            public.write_text(MODULE.serialize_snapshot(previous), encoding="utf-8")
+
+            with patch.object(MODULE, "OUTPUTS", (public, root)), patch.object(
+                MODULE, "fetch_profile", return_value=self.feeds
+            ), patch.object(MODULE, "build_snapshot", return_value=fresh):
+                self.assertEqual(MODULE.main(), 0)
+
+            self.assertEqual(json.loads(root.read_text(encoding="utf-8"))["generatedAt"], fresh["generatedAt"])
+            self.assertEqual(json.loads(public.read_text(encoding="utf-8"))["generatedAt"], fresh["generatedAt"])
+
     def test_recent_mirror_items_are_sorted_and_duplicate_rows_are_removed(self):
         recent_feed = feed(
             """
-            <item><lfm:artist>Old Artist</lfm:artist><lfm:track>Old Track</lfm:track></item>
+            <item><lfm:artist>Old Artist</lfm:artist><lfm:track>Old Track</lfm:track>
+              <pubDate>Sat, 05 Dec 2026 16:40:00 -0000</pubDate></item>
             <item><lfm:artist>Jentzen</lfm:artist><lfm:track>Flippin</lfm:track>
               <pubDate>Sat, 05 Dec 2026 16:57:00 -0000</pubDate></item>
             <item><lfm:artist>Jentzen</lfm:artist><lfm:track>Flippin</lfm:track>
