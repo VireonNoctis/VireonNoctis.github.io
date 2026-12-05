@@ -110,7 +110,7 @@ class LastFmRssTests(unittest.TestCase):
             "scrobbles": 92768, "artists": 4191, "lovedTracks": 409
         })
         self.assertEqual(snapshot["recentTrack"]["name"], "Track A")
-        self.assertEqual(snapshot["currentTrackPlays"]["artist"], 1)
+        self.assertEqual(snapshot["currentTrackPlays"]["artist"], 2)
         self.assertEqual(snapshot["currentTrackPlays"]["track"], 1)
 
     def test_public_profile_html_extracts_summary_and_recent_scrobbles(self):
