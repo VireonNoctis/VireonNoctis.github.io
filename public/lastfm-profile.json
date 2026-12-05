@@ -1,26 +1,26 @@
 {
   "schemaVersion": 6,
-  "generatedAt": "2026-12-05T17:13:27Z",
+  "generatedAt": "2026-12-05T17:49:38Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93054,
+    "scrobbles": 93071,
     "artists": 4192,
     "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "MY RIDER",
-    "artist": "louar",
-    "album": "STUNNAMAN",
-    "url": "https://www.last.fm/music/louar/_/MY+RIDER",
-    "nowPlaying": false,
-    "timestamp": 1796490720
+    "name": "If You Had My Love",
+    "artist": "Jennifer Lopez",
+    "album": "On the 6",
+    "url": "https://www.last.fm/music/Jennifer+Lopez/_/If+You+Had+My+Love",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/753d9a19243da532d74b6fd157943efb.jpg",
+    "nowPlaying": true
   },
   "currentTrackPlays": {
-    "artist": 2,
+    "artist": 0,
     "artistScope": "LAST_50_SCROBBLES",
-    "albumRecent": 2,
-    "track": 2,
+    "albumRecent": 0,
+    "track": 0,
     "trackScope": "LAST_50_SCROBBLES"
   }
 }
