@@ -148,6 +148,7 @@ onMounted(() => {
     if (document.documentElement.dataset.theme !== "ocean" && !spaceActivationFrame) {
       spaceActivationFrame = window.requestAnimationFrame(() => {
         spaceActivationFrame = 0;
+        if (document.documentElement.dataset.theme === "ocean") return;
         activateSpaceExperience();
         window.dispatchEvent(new Event("vireon:space-activate"));
       });
