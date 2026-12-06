@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Vireon | Ocean</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  h1, h2, h3, p, ul, ol, figure, dl, dd { margin: 0; padding: 0; } ul, ol { list-style: none; }
+  a { color: inherit; text-decoration: none; } button, input { font: inherit; color: inherit; } button { padding: 0; border: 0; background: none; cursor: pointer; }
+  svg, canvas { display: block; } [hidden] { display: none !important; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Springs as CSS easings: each curve is a simulated damped spring, sampled into linear(). Pair each with its own duration. */
+  :root {
+    --spring: linear(0, 0.002 0.5%, 0.009 1%, 0.034 2%, 0.137 4.2%, 0.285 6.5%, 0.781 13.2%, 0.94 16%, 1.02 17.8%, 1.09 19.8%, 1.138 21.8%, 1.162 23.5%, 1.172 24.8%, 1.175 26%, 1.172 27.5%, 1.163 29%, 1.133 32%, 1.061 37.5%, 1.016 41.5%, 0.999 43.5%, 0.985 45.8%, 0.972 49.2%, 0.969 52%, 0.971 55%, 0.997 67.5%, 1.004 74%, 1.005 80.2%, 1);
+    --spring-soft: linear(0, 0.006 1.2%, 0.028 2.8%, 0.061 4.2%, 0.104 5.8%, 0.189 8.2%, 0.521 17%, 0.636 20.5%, 0.72 23.5%, 0.787 26.2%, 0.846 29.2%, 0.893 32.2%, 0.938 36%, 0.967 39.5%, 0.989 43.2%, 1.004 47.8%, 1.011 52.5%, 1.013 60.5%, 1.004 82.2%, 1);
+    --spring-snap: linear(0, 0.002 0.5%, 0.009 1.2%, 0.029 2.2%, 0.103 4.5%, 0.259 7.8%, 0.616 14.2%, 0.758 17.2%, 0.828 19%, 0.889 20.8%, 0.967 23.5%, 1.005 25.2%, 1.03 26.8%, 1.055 28.7%, 1.069 30.2%, 1.079 32%, 1.084 33.8%, 1.085 35.8%, 1.083 37.5%, 1.074 40.5%, 1.037 48.5%, 1.018 53.2%, 1.004 58%, 0.998 61.5%, 0.994 65.8%, 0.993 71%, 1);
+    --spring-t: 1020ms; --soft-t: 700ms; --snap-t: 630ms;
+    --out: cubic-bezier(.16, 1, .3, 1); --inout: cubic-bezier(.65, 0, .35, 1);
+  }
+  /* Load sequence. [data-rise] blocks sharpen and settle in order of --i; [data-split] headings rise word by word out of their own clip. */
+  [data-rise] { opacity: 0; transform: translateY(26px); filter: blur(12px); }
+  .ready [data-rise] { opacity: 1; transform: none; filter: none; transition: opacity 900ms var(--out), filter 900ms var(--out), transform var(--soft-t) var(--spring-soft); transition-delay: calc(var(--i, 0) * 90ms + var(--wait, 0ms)); }
+  [data-split] .w { display: inline-block; overflow: clip; overflow-clip-margin: .12em; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
+  [data-split] .w > span { display: inline-block; transform: translateY(112%) rotate(5deg); transform-origin: 0 100%; }
+  .ready [data-split] .w > span { transform: none; transition: transform 1100ms var(--out); transition-delay: calc(var(--n) * 60ms + var(--wait, 0ms)); }
+  @media (prefers-reduced-motion: reduce) { [data-rise], [data-split] .w > span { opacity: 1; transform: none; filter: none; transition: none !important; } }
+  /* Glass: a tinted, blurred pane with a hairline edge and a top highlight. --glass is its tint, --on the ink used on it. */
+  .glass { color: var(--on); background: color-mix(in oklab, var(--glass) 48%, transparent); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 var(--shine), 0 22px 60px -22px #000c; }
+  /* Segmented control built from radio inputs: the thumb is one pseudo-element that slides on a spring to the checked option (--n options, --at index set with :has) */
+  .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; padding: 3px; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--on) 10%, transparent); min-width: 0; }
+  .seg::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc((100% - 6px) / var(--n, 2)); border-radius: 999px; background: var(--on); translate: calc(var(--at, 0) * 100%) 0; transition: translate var(--snap-t) var(--spring-snap); }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { position: relative; min-width: 56px; padding: 7px 14px; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color 300ms; }
+  .seg input:checked + label { color: var(--glass); } .seg input:focus-visible + label { outline: 2px solid var(--on); outline-offset: 1px; border-radius: 999px; }
+  .seg:has(input:nth-of-type(2):checked) { --at: 1; } .seg:has(input:nth-of-type(3):checked) { --at: 2; } .seg:has(input:nth-of-type(4):checked) { --at: 3; }
+  .grain { position: fixed; inset: -64px; z-index: 90; pointer-events: none; background: var(--grain); opacity: .09; mix-blend-mode: overlay; animation: grain 900ms steps(6) infinite; }
+  @keyframes grain { to { transform: translate3d(48px, 32px, 0); } }
+  @media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
+  :root { color-scheme: dark; --ink: #fff; --dim: #ffffffc4; --glass: #071624; --on: #fff; --edge: #ffffff2e; --shine: #ffffff40; --accent: #FF6B2C; --pad: clamp(18px, 3.6vw, 56px); }
+  html, body { height: 100%; }
+  body { overflow: hidden; background: #06121f; color: var(--ink); font: 17px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 999px; }
+  .page { position: relative; height: 100svh; min-height: 620px; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; padding: clamp(14px, 2vw, 26px) var(--pad) clamp(16px, 3vh, 30px); }
+  #sea { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .page > :not(canvas) { position: relative; text-shadow: 0 1px 18px #0a1d3355; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 56px; } .mark { font-size: 22px; font-weight: 680; letter-spacing: -.04em; }
+  .mark .mark-piece { display: inline-block; font-style: normal; opacity: 1; filter: blur(0); transform: translate3d(0,0,0) rotate(0) scale(1); transition: transform .76s cubic-bezier(.16,1,.3,1), opacity .38s ease, filter .48s ease; transition-delay: calc(var(--piece-index) * 24ms); will-change: transform, opacity, filter; }
+  .bar.is-scrolled .mark .mark-piece { opacity: 0; filter: blur(6px); transform: translate3d(var(--scatter-x),var(--scatter-y),0) rotate(var(--scatter-rotate)) scale(.12); }
+  .bar.is-scrolled .mark { pointer-events: none; }
+  .bar dl { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 34px); height: 46px; padding: 0 20px; border-radius: 23px; font-size: 14.500px; text-shadow: none; } .bar dt { color: var(--dim); display: inline; } .bar dd { display: inline; font-weight: 620; font-variant-numeric: tabular-nums; margin-left: 6px; }
+  .copy { align-self: start; max-width: 860px; margin-top: clamp(6px, 3vh, 40px); }
+  h1 { font-size: clamp(40px, 5.2vw, 88px); font-weight: 650; line-height: .93; letter-spacing: -.05em; }
+  .copy p { max-width: 40ch; margin: clamp(14px, 2.4vh, 22px) 0 clamp(18px, 3vh, 28px); color: var(--dim); font-size: clamp(16px, 1.3vw, 19px); text-wrap: pretty; }
+  .join { display: flex; gap: 8px; max-width: 480px; padding: 7px; border-radius: 34px; text-shadow: none; transition: box-shadow 300ms; } .join:focus-within { box-shadow: inset 0 0 0 1.500px #fff, 0 22px 60px -22px #000c; } .join.bad { box-shadow: inset 0 0 0 1.500px var(--accent), 0 22px 60px -22px #000c; }
+  .join input { flex: 1; min-width: 0; height: 50px; padding: 0 18px; border: 0; background: none; outline: 0; font-size: 17px; } .join input::placeholder { color: #ffffff8c; }
+  .join button { height: 50px; padding: 0 24px; border-radius: 25px; background: var(--accent); color: #1c0800; font-weight: 680; white-space: nowrap; transition: scale var(--snap-t) var(--spring-snap), box-shadow 300ms; } .join button:hover { scale: 1.04; box-shadow: 0 0 40px -6px var(--accent); } .join button:active { scale: .96; }
+  .status { min-height: 24px; margin-top: 12px; font-size: 15px; color: var(--dim); font-variant-numeric: tabular-nums; } .status.bad { color: #FFD0BA; }
+  .done { max-width: 480px; padding: 22px 24px; border-radius: 28px; text-shadow: none; animation: land var(--soft-t) var(--spring-soft) both; } @keyframes land { from { opacity: 0; transform: translateY(24px) scale(.96); } } .done b { display: block; font-size: clamp(26px, 2.6vw, 38px); font-weight: 650; letter-spacing: -.03em; line-height: 1.1; } .done span { color: var(--dim); }
+  .docks { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; text-shadow: none; } .dock { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 18px; border-radius: 999px; font-size: 14px; } .dock.swell { padding-right: 18px; } .dock output { min-width: 4.4ch; font-weight: 650; font-variant-numeric: tabular-nums; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: clamp(110px, 13vw, 190px); height: 30px; background: none; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #fff var(--at, 20%), #ffffff40 0); } input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #ffffff40; } input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: #fff; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px #0008; transition: scale var(--snap-t) var(--spring-snap); } input[type=range]:active::-webkit-slider-thumb { scale: 1.25; } input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; }
+  @media (max-width: 760px) { .bar dl div:not(:first-child) { display: none; } .join { flex-direction: column; border-radius: 30px; } .join button { width: 100%; } .dock.swell span:first-child { display: none; } .seg label { min-width: 0; padding: 7px 11px; } }
+</style>
+</head>
+<body>
+<main class="page" id="page">
+  <canvas id="sea" aria-hidden="true"></canvas>
+  <header class="bar" data-rise style="--i:8"><a class="mark" href="#" aria-label="Vireon home">VIREON</a></header>
+  <div class="copy">
+    <h1 data-split style="--wait:250ms">What I build.</h1>
+    <div data-rise style="--i:10">
+      <p>Software, developer tools and connected experiences, from the first interaction to the underlying system.</p>
+    </div>
+  </div>
+  <div class="docks" data-rise style="--i:12">
+    <label class="dock glass swell"><span>Swell</span><input type="range" id="swell" min="2" max="25" value="25" aria-label="Swell height in meters" aria-valuetext="2.5 meters"><output id="swellOut" for="swell">2.5 m</output></label>
+    <form class="dock glass" aria-label="Time of day"><span id="hourLabel">Light</span><fieldset class="seg" style="--n:4" aria-labelledby="hourLabel"><input type="radio" name="hour" id="t0" value="0"><label for="t0">Dawn</label><input type="radio" name="hour" id="t1" value="1"><label for="t1">Day</label><input type="radio" name="hour" id="t2" value="2"><label for="t2">Dusk</label><input type="radio" name="hour" id="t3" value="3"><label for="t3">Night</label></fieldset></form>
+  </div>
+</main>
+<div class="grain" aria-hidden="true"></div>
+
+<script data-cfasync="false">
+(() => {
+  'use strict';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = id => document.getElementById(id), canvas = $('sea');
+  const mark = document.querySelector('.mark');
+  if (mark && !mark.dataset.disintegrated) {
+    const scatter = [[-13,-22,-42],[10,-28,38],[-18,12,-30],[15,20,45],[-8,29,-24],[21,-11,34]];
+    const label = mark.textContent.trim() || 'VIREON';
+    mark.setAttribute('aria-label', label);
+    mark.replaceChildren(...Array.from(label).map((letter, index) => {
+      const piece = document.createElement('i');
+      const [x,y,rotate] = scatter[index % scatter.length];
+      piece.className = 'mark-piece';
+      piece.textContent = letter;
+      piece.setAttribute('aria-hidden','true');
+      piece.style.setProperty('--piece-index', String(index));
+      piece.style.setProperty('--scatter-x', x + 'px');
+      piece.style.setProperty('--scatter-y', y + 'px');
+      piece.style.setProperty('--scatter-rotate', rotate + 'deg');
+      return piece;
+    }));
+    mark.dataset.disintegrated = 'true';
+  }
+  if (window.parent !== window) {
+    const syncBrand = () => document.querySelector('.bar')?.classList.toggle('is-scrolled', window.parent.scrollY > 4);
+    window.parent.addEventListener('scroll', syncBrand, { passive: true });
+    syncBrand();
+  }
+  // Load sequence: wrap the words of [data-split] headings, then flag the page ready two frames later so the first paint is the hidden state
+  document.querySelectorAll('[data-split]').forEach(h => {
+    let n = 0; const wrap = node => [...node.childNodes].forEach(c => {
+      if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(part => { if (!part.trim()) return f.append(part); const w = document.createElement('span'), s = document.createElement('span'); w.className = 'w'; s.textContent = part; s.style.setProperty('--n', n++); w.append(s); f.append(w); }); c.replaceWith(f); }
+      else if (c.nodeType === 1 && c.tagName !== 'BR') wrap(c);
+    }); wrap(h);
+  });
+  document.querySelectorAll('[data-rise]').forEach(el => el.addEventListener('transitionend', e => { if (e.target === el && e.propertyName === 'opacity') el.removeAttribute('data-rise'); }));      // once an element has arrived it gives up the intro's transition, so its own transitions work again
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')));
+  // Film grain: one small noise tile made at load and laid over the page by CSS (.grain)
+  { const c = document.createElement('canvas'), x = c.getContext('2d'), d = x.createImageData(c.width = 128, c.height = 128); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = 255 * Math.random(); d.data[i + 3] = 255; } x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`); }
+  // Fullscreen fragment shader: one oversized triangle, resolution that adapts to the frame rate, paused while hidden or off screen.
+  // uRes and uTime are always provided; set() sends anything else. Returns null where WebGL is missing.
+  function shader(canvas, frag, { dpr = 1.75, still = false, frame } = {}) {
+    const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'high-performance' }); if (!gl) return null;
+    const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const prog = gl.createProgram(); gl.attachShader(prog, make(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(prog, make(gl.FRAGMENT_SHADER, 'precision highp float;uniform vec2 uRes;uniform float uTime;' + frag));
+    gl.bindAttribLocation(prog, 0, 'p'); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog)); gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const where = {}, loc = n => where[n] ??= gl.getUniformLocation(prog, n), set = (n, ...v) => gl['uniform' + v.length + 'f'](loc(n), ...v);
+    let quality = 1, slow = 0, fast = 0, last = 0, time = 0, raf = 0;
+    function fit() { const k = Math.min(devicePixelRatio || 1, dpr) * quality, w = Math.max(2, Math.round(canvas.clientWidth * k)), h = Math.max(2, Math.round(canvas.clientHeight * k)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); } set('uRes', w, h); }
+    function draw(now) {
+      const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; time += dt;
+      if (dt > .024) { fast = 0; if (++slow > 20 && quality > .5) { quality -= .125; slow = 0; } } else if (dt && dt < .0175) { slow = 0; if (++fast > 240 && quality < 1) { quality += .125; fast = 0; } }      // drop resolution before dropping frames
+      fit(); set('uTime', time); if (frame) frame(set, time, dt); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      raf = still ? 0 : requestAnimationFrame(draw);
+    }
+    let seen = true; const sleep = () => { cancelAnimationFrame(raf); raf = 0; }, wake = () => { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(draw); } };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else if (!still) wake(); });
+    new IntersectionObserver(es => { seen = es[0].isIntersecting; if (!seen) sleep(); else if (!still) wake(); }).observe(canvas);      // nothing is drawn while the canvas is off screen
+    if (still) addEventListener('resize', wake); wake();
+    return { gl, prog, set, wake };
+  }
+
+  // ---------- The sea. No ray marching: every pixel below the horizon finds the spot on the water it is looking at, takes the slope of seven wave trains there, and reflects the sky. ----------
+  const FRAG = `
+uniform vec3 uState; uniform vec2 uSun; uniform float uHorizon;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec3 pick(vec3 a, vec3 b, vec3 c, vec3 d){ float h = uState.x; return h < 1. ? mix(a, b, h) : h < 2. ? mix(b, c, h - 1.) : mix(c, d, h - 2.); }
+float pick1(float a, float b, float c, float d){ float h = uState.x; return h < 1. ? mix(a, b, h) : h < 2. ? mix(b, c, h - 1.) : mix(c, d, h - 2.); }
+vec3 sunDir, zenith, horiz, sunCol;
+vec3 sky(vec3 d){
+  float y = max(d.y, 0.), sd = max(dot(d, sunDir), 0.), night = smoothstep(2.2, 3., uState.x);
+  vec3 c = mix(horiz, zenith, 1. - exp(-y * 3.2));
+  c += sunCol * (smoothstep(.99935, .99965, sd) * 2.2 + pow(sd, 420.) * .55 + pow(sd, 40.) * .2 + pow(sd, 6.) * (.14 + uState.z * .6));      // the disc, its glare, and a wide warmth around it
+  vec2 sp = d.xy / (d.z - .0001) * 70., id = floor(sp); c += vec3(.75, .84, 1.) * step(.86, hash(id)) * smoothstep(.1, .0, length(fract(sp) - .5 - (vec2(hash(id + 1.), hash(id + 2.)) - .5) * .7)) * (.4 + hash(id + 3.)) * night * smoothstep(.02, .3, y);      // stars, only at night
+  return c;
+}
+void main(){
+  vec2 uv = (gl_FragCoord.xy - .5 * uRes) / uRes.y; vec3 rd = normalize(vec3(uv.x, uv.y - uHorizon, -1.4));
+  zenith = pick(vec3(.15, .25, .56), vec3(.09, .34, .8), vec3(.14, .1, .34), vec3(.008, .016, .06)); horiz = pick(vec3(1., .72, .6), vec3(.7, .86, .98), vec3(1., .46, .26), vec3(.05, .09, .2));
+  sunCol = pick(vec3(1., .88, .74), vec3(1., .98, .92), vec3(1., .58, .28), vec3(.8, .87, 1.)) * pick1(1., 1.1, 1.3, .5); sunDir = normalize(vec3(uSun.x, pick1(.075, .5, .05, .3), -1.));
+  vec3 col;
+  if (rd.y > 0.) col = sky(rd);
+  else {
+    float t = 1.1 / -rd.y; vec2 p = rd.xz * t * .9, g = vec2(0.), dir = normalize(vec2(.8, .6)); float a = 1., f = 1., h = 0.;
+    for (int i = 0; i < 7; i++){                                                                                       // seven trains, each shorter, weaker and turned from the last; long waves travel faster
+      float ph = dot(p, dir) * f + uTime * sqrt(f) * 1.15 + float(i) * 1.7, e = exp(sin(ph) - 1.), keep = 1. / (1. + t * f * .014);      // exp(sin - 1) gives broad troughs and sharp crests; far away the short trains fade so nothing shimmers
+      h += a * e * keep; g += a * e * cos(ph) * f * dir * keep; p += dir * e * a * .12; a *= .62; f *= 1.72; dir = mat2(.8, -.6, .6, .8) * dir;
+    }
+    vec3 n = normalize(vec3(-g.x, 1. / (.22 + 1.5 * uState.y), -g.y)), r = reflect(rd, n); r.y = abs(r.y);
+    float fres = .03 + .97 * pow(1. - max(dot(n, -rd), 0.), 5.);
+    vec3 deep = pick(vec3(.03, .12, .22), vec3(.015, .17, .3), vec3(.045, .05, .15), vec3(.006, .016, .045));
+    col = mix(deep * (.7 + .45 * h * uState.y), sky(r), fres);
+    col = mix(col, horiz * .92, 1. - exp(-t * .0075));                                                                 // haze toward the horizon
+  }
+  col *= 1. - .22 * dot(uv, uv);
+  gl_FragColor = vec4(col + (hash(gl_FragCoord.xy + uTime) - .5) * .02, 1.);
+}`;
+  const hourNow = new Date().getHours(), s = { hour: hourNow < 5 ? 3 : hourNow < 9 ? 0 : hourNow < 17 ? 1 : hourNow < 21 ? 2 : 3, at: 0, swell: 2.5, sw: 2.5, flash: 0, sx: .32, tx: .32 }; s.at = s.hour;
+  document.querySelector(`[name=hour][value="${s.hour}"]`).checked = true;
+  let S = null; try { S = shader(canvas, FRAG, { dpr: 1.5, still: reduced, frame }); } catch (e) { S = null; }
+  if (!S) canvas.style.background = 'linear-gradient(#27407f, #ffb99a 58%, #0c2a44 58.2%, #071a2c)';
+  function frame(set, time, dt) {
+    s.at += (s.hour - s.at) * Math.min(1, dt * 1.6); s.sw += (s.swell - s.sw) * Math.min(1, dt * 2.5); s.sx += (s.tx - s.sx) * Math.min(1, dt * 2); s.flash *= Math.exp(-dt * 1.4);
+    if (reduced) { s.at = s.hour; s.sw = s.swell; }
+    const w = canvas.width, h = canvas.height, wide = w > h * 1.1, horizon = wide ? -.13 : -.2, amount = Math.min(1, s.sw / 2.5);
+    set('uState', s.at, amount, s.flash); set('uSun', s.sx, 0); set('uHorizon', horizon);
+  }
+  const redraw = () => { if (S && reduced) S.wake(); };
+  $('page').addEventListener('pointermove', e => { s.tx = .32 + (e.clientX / innerWidth - .5) * .16; });
+  document.querySelectorAll('[name=hour]').forEach(n => n.addEventListener('change', () => { s.hour = +n.value; redraw(); }));
+  const swell = $('swell'), setSwell = () => { s.swell = swell.value / 10; $('swellOut').textContent = s.swell.toFixed(1) + ' m'; swell.style.setProperty('--at', ((swell.value - 2) / 23 * 100) + '%'); swell.setAttribute('aria-valuetext', s.swell.toFixed(1) + ' meters'); redraw(); }; swell.addEventListener('input', setSwell); setSwell();
+
+
+})();
+</script>
+</body>
+</html>

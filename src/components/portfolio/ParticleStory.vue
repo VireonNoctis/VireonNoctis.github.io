@@ -2,6 +2,10 @@
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import sourceHtml from "./particle-morph.html?raw";
 
+const emit = defineEmits<{
+  "theme-target": [target: HTMLElement];
+}>();
+
 const mount = ref<HTMLDivElement | null>(null);
 const injected: HTMLElement[] = [];
 let header: HTMLElement | null = null;
@@ -66,6 +70,10 @@ onMounted(() => {
   window.addEventListener("scroll", onWindowScroll, { passive: true });
   onWindowScroll();
 
+  const themeTarget = document.createElement("div");
+  themeTarget.className = "theme-switcher-slot";
+  header.append(themeTarget);
+  emit("theme-target", themeTarget);
 });
 
 onBeforeUnmount(() => {

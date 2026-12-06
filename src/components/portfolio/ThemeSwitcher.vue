@@ -50,8 +50,9 @@ onBeforeUnmount(() => {
     :inert="isScrolled"
     :aria-hidden="isScrolled ? 'true' : 'false'"
   >
-    <button class="theme-trigger glass" type="button" :disabled="isScrolled" :aria-expanded="isOpen" aria-controls="theme-menu"
+    <button class="theme-trigger" type="button" :disabled="isScrolled" :aria-expanded="isOpen" aria-controls="theme-menu"
       :aria-label="'Current theme: ' + currentThemeLabel + '. Open theme options'" @click="isOpen = !isOpen">
+      <span class="theme-trigger-glass" aria-hidden="true"></span>
       <span class="theme-trigger-content">
         <span class="theme-trigger-label">{{ currentThemeLabel }}</span>
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4 4.5-4" /></svg>
@@ -59,6 +60,7 @@ onBeforeUnmount(() => {
     </button>
     <div v-if="isOpen" id="theme-menu" class="theme-menu glass" role="group" aria-label="Available themes">
       <button class="theme-option" type="button" :aria-pressed="currentTheme === 'ocean'" @click="selectTheme('ocean')">
+        <span class="theme-option-glass" aria-hidden="true"></span>
         <span class="theme-option-content">
           <span class="theme-option-swatch theme-option-swatch-ocean" aria-hidden="true" />
           <span>Ocean</span>
@@ -66,6 +68,7 @@ onBeforeUnmount(() => {
         </span>
       </button>
       <button class="theme-option" type="button" :aria-pressed="currentTheme === 'space'" @click="selectTheme('space')">
+        <span class="theme-option-glass" aria-hidden="true"></span>
         <span class="theme-option-content">
           <span class="theme-option-swatch theme-option-swatch-space" aria-hidden="true" />
           <span>Space</span>
