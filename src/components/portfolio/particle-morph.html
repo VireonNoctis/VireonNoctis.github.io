@@ -232,21 +232,54 @@ void main(){
   }
   const wake = () => { if (!raf && !reduced && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(draw); } };
   const layout = () => {
-    if (!fit()) return;
+    if (!fit()) return false;
     scrolled();
     if (!reduced) wake();
+    return true;
   };
-  window.addEventListener('vireon:space-activate', () => {
+  const deactivateSpace = () => {
+    seen = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+  };
+  const activateSpace = () => {
+    if (document.documentElement.dataset.theme === 'ocean') return;
     seen = true;
-    layout();
-  }, { passive: true });
+    let attempts = 0;
+    const refresh = () => {
+      if (document.documentElement.dataset.theme === 'ocean') {
+        deactivateSpace();
+        return;
+      }
+      if (layout()) return;
+      attempts += 1;
+      if (attempts < 12) requestAnimationFrame(refresh);
+    };
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    refresh();
+  };
+  window.addEventListener('vireon:space-deactivate', deactivateSpace, { passive: true });
+  window.addEventListener('vireon:space-activate', activateSpace, { passive: true });
   const resizeObserver = new ResizeObserver(layout);
   resizeObserver.observe(canvas);
   addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); s.tx = (e.clientX - r.left) / r.width * 2 - 1; s.ty = 1 - (e.clientY - r.top) / r.height * 2; s.strong = e.pointerType === 'touch' ? 0 : 1; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { s.strong = 0; });
   addEventListener('scroll', scrolled, { passive: true }); addEventListener('resize', layout, { passive: true });
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); raf = 0; wake(); });
-  new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) wake(); else { cancelAnimationFrame(raf); raf = 0; } }).observe(story);
+  const storyIsVisible = () => {
+    if (document.documentElement.dataset.theme === 'ocean') return false;
+    const bounds = story.getBoundingClientRect();
+    return bounds.bottom > 0 && bounds.top < innerHeight;
+  };
+  new IntersectionObserver(() => {
+    seen = storyIsVisible();
+    if (seen) layout();
+    else {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }).observe(story);
   layout();
 })();
 </script>
