@@ -1,1262 +1,230 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#05060B">
-  <meta name="color-scheme" content="dark">
-  <meta name="robots" content="noindex, follow">
-  <title>404 — Vireon Noctis</title>
-  <meta name="description" content="This path is outside the Vireon observatory index.">
-  <style>
-    @property --foil-color {
-      syntax: "<color>";
-      inherits: true;
-      initial-value: #7A8CFF;
-    }
-
-    @property --phase-color {
-      syntax: "<color>";
-      inherits: true;
-      initial-value: #B77A96;
-    }
-
-    :root {
-      color-scheme: dark;
-      --page: #05060B;
-      --ink: #EEF0F8;
-      --muted: #9A9EAE;
-      --line: rgba(235, 239, 255, .14);
-      --foil-color: #7A8CFF;
-      --phase-color: #B77A96;
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--page);
-      color: var(--ink);
-      font-synthesis: none;
-      text-rendering: optimizeLegibility;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body { min-width: 320px; min-height: 100%; }
-
-    body {
-      position: relative;
-      min-height: 100svh;
-      margin: 0;
-      overflow-x: hidden;
-      isolation: isolate;
-      background:
-        radial-gradient(ellipse at 50% 48%, rgba(29, 34, 64, .16), transparent 49%),
-        var(--page);
-    }
-
-    body::before,
-    body::after {
-      position: fixed;
-      z-index: -2;
-      pointer-events: none;
-      content: "";
-    }
-
-    body::before {
-      inset: -18%;
-      background: radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--foil-color) 20%, transparent), transparent 43%);
-      filter: blur(72px);
-      opacity: .7;
-      transition: background 700ms ease, opacity 700ms ease;
-    }
-
-    body::after {
-      left: 50%;
-      top: 72%;
-      width: min(760px, 88vw);
-      height: 150px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse, color-mix(in srgb, var(--foil-color) 37%, transparent), transparent 68%);
-      filter: blur(38px);
-      opacity: .52;
-      transform: translateX(-50%);
-      transition: background 700ms ease, opacity 700ms ease;
-    }
-
-    .phase-glow {
-      position: fixed;
-      z-index: -3;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(ellipse at 50% 78%, color-mix(in srgb, var(--phase-color) 10%, transparent), transparent 54%);
-      transition: background 1800ms ease;
-    }
-
-    .grain {
-      position: fixed;
-      z-index: 20;
-      inset: -50%;
-      pointer-events: none;
-      opacity: .09;
-      mix-blend-mode: soft-light;
-      background-image:
-        repeating-radial-gradient(circle at 17% 71%, rgba(255,255,255,.52) 0 .38px, transparent .7px 1.7px),
-        repeating-radial-gradient(circle at 83% 19%, rgba(255,255,255,.34) 0 .32px, transparent .7px 2.1px),
-        repeating-linear-gradient(0deg, transparent 0 2px, rgba(255,255,255,.12) 2.5px 3px);
-      background-size: 4px 4px, 5px 5px, 100% 5px;
-      transform: rotate(-7deg);
-    }
-
-    .stage {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      grid-template-columns: minmax(240px, 1fr) minmax(0, 350px) minmax(220px, 1fr);
-      align-items: center;
-      gap: clamp(32px, 5.2vw, 82px);
-      width: min(1320px, calc(100% - 64px));
-      min-height: 100svh;
-      margin: 0 auto;
-      padding: 72px 0;
-    }
-
-    .copy,
-    .controls,
-    .card-column {
-      opacity: 0;
-      filter: blur(12px);
-      transform: translateY(14px);
-    }
-
-    .ready .copy,
-    .ready .controls,
-    .ready .card-column {
-      animation: settle-in 1.05s cubic-bezier(.2,.82,.2,1) forwards;
-    }
-
-    .ready .copy { animation-delay: 80ms; }
-    .ready .card-column { animation-delay: 150ms; }
-    .ready .controls { animation-delay: 220ms; }
-
-    @keyframes settle-in {
-      0% { opacity: 0; filter: blur(12px); transform: translateY(14px); }
-      68% { opacity: 1; filter: blur(0); transform: translateY(-2px); }
-      100% { opacity: 1; filter: blur(0); transform: translateY(0); }
-    }
-
-    .copy { max-width: 420px; }
-
-    .instruction,
-    .back-kicker,
-    .back-number {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      text-transform: uppercase;
-      letter-spacing: .16em;
-    }
-
-    h1 {
-      max-width: 12ch;
-      margin: 0;
-      color: var(--ink);
-      font-size: clamp(34px, 3.8vw, 60px);
-      font-weight: 640;
-      line-height: 1.035;
-      letter-spacing: -.045em;
-      text-wrap: balance;
-    }
-
-    .copy-lines {
-      display: grid;
-      gap: 4px;
-      margin-top: 25px;
-      color: #A9ADBC;
-      font-size: 13px;
-      line-height: 1.75;
-    }
-
-    .copy-lines p { margin: 0; }
-
-    .home-link {
-      display: inline-flex;
-      align-items: center;
-      margin-top: 35px;
-      padding: 0 0 10px;
-      border-bottom: 1px solid rgba(238,240,248,.42);
-      color: var(--ink);
-      font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      letter-spacing: .13em;
-      text-decoration: none;
-      text-transform: uppercase;
-      transition: border-color 220ms ease;
-    }
-
-    .home-link:hover { border-color: var(--foil-color); }
-    .home-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 7px; }
-
-    .card-column {
-      position: relative;
-      display: grid;
-      justify-items: center;
-      gap: 22px;
-      min-width: 0;
-    }
-
-    .card-space {
-      position: relative;
-      width: min(350px, 76vw, 46vh);
-      aspect-ratio: 5 / 7;
-      container-type: inline-size;
-      perspective: 1300px;
-      isolation: isolate;
-    }
-
-    .card-aura {
-      position: absolute;
-      z-index: -1;
-      inset: -18% -28%;
-      pointer-events: none;
-      border-radius: 50%;
-      background: radial-gradient(ellipse, color-mix(in srgb, var(--foil-color) 21%, transparent), transparent 65%);
-      filter: blur(40px);
-      opacity: .9;
-      transition: background 700ms ease;
-    }
-
-    .card-shadow {
-      position: absolute;
-      z-index: -2;
-      left: 10%;
-      right: 10%;
-      bottom: -7%;
-      height: 14%;
-      border-radius: 50%;
-      background: color-mix(in srgb, var(--foil-color) 35%, transparent);
-      filter: blur(30px);
-      opacity: .5;
-      transform: translateY(12px);
-      transition: background 700ms ease;
-    }
-
-    .ticket {
-      position: absolute;
-      inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
-      padding: 0;
-      overflow: visible;
-      appearance: none;
-      border: 0;
-      border-radius: 22px;
-      color: var(--ink);
-      background: transparent;
-      cursor: grab;
-      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-      transform-style: preserve-3d;
-      transform-origin: center;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: pan-y;
-      will-change: transform;
-      outline: none;
-    }
-
-    .ticket:active { cursor: grabbing; }
-
-    .ticket:focus-visible .front,
-    .ticket:focus-visible .back {
-      outline: 2px solid rgba(238,240,248,.92);
-      outline-offset: 5px;
-    }
-
-    .face {
-      position: absolute;
-      inset: 0;
-      overflow: hidden;
-      border: 1px solid rgba(235,239,255,.29);
-      border-radius: 22px;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      background: #080B18;
-      box-shadow:
-        0 26px 72px rgba(0,0,0,.42),
-        inset 0 1px 0 rgba(255,255,255,.13);
-    }
-
-    .front { transform: translateZ(.1px); }
-    .back { transform: rotateY(180deg) translateZ(.1px); }
-
-    .foil-canvas {
-      position: absolute;
-      inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .front::before {
-      position: absolute;
-      z-index: 0;
-      inset: 0;
-      content: "";
-      opacity: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 78% 24%, rgba(111,131,255,.55), transparent 31%),
-        conic-gradient(from 214deg at 66% 45%, rgba(62,222,193,.12), rgba(108,124,255,.58), rgba(235,110,183,.22), rgba(240,178,74,.18), rgba(62,222,193,.12));
-      mix-blend-mode: screen;
-      transition: opacity 240ms ease;
-    }
-
-    .ticket.no-webgl .front::before { opacity: .86; }
-
-    .card-ink {
-      position: absolute;
-      z-index: 1;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 8.5% 8.2% 9%;
-      pointer-events: none;
-      text-align: left;
-    }
-
-    .card-topline {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      color: rgba(244,246,255,.94);
-      font-size: clamp(8px, 2.8cqw, 10px);
-      font-weight: 560;
-      letter-spacing: .04em;
-      text-shadow: 0 1px 9px rgba(0,0,0,.7);
-    }
-
-    .card-number {
-      color: rgba(230,235,255,.78);
-      font: 8px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: .12em;
-    }
-
-    .card-bottom { display: grid; gap: 10px; }
-
-    .pass-title {
-      margin: 0;
-      color: #F7F8FF;
-      font-size: 8.2cqw;
-      font-weight: 680;
-      line-height: .96;
-      letter-spacing: .18em;
-      white-space: nowrap;
-      text-shadow: 0 2px 18px rgba(0,0,0,.62);
-    }
-
-    .pass-detail {
-      max-width: 31ch;
-      margin: 0;
-      color: rgba(238,240,248,.9);
-      font-size: clamp(8px, 2.75cqw, 10px);
-      line-height: 1.65;
-      letter-spacing: .015em;
-      text-shadow: 0 1px 10px rgba(0,0,0,.8);
-    }
-
-    .back {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 9%;
-      background:
-        radial-gradient(ellipse at 75% 16%, rgba(122,140,255,.17), transparent 42%),
-        linear-gradient(155deg, #101526, #080A12 68%);
-      text-align: left;
-    }
-
-    .back::before {
-      position: absolute;
-      inset: 5%;
-      border: 1px solid rgba(231,237,255,.2);
-      border-radius: 13px;
-      content: "";
-      pointer-events: none;
-    }
-
-    .back-head,
-    .back-copy,
-    .back-foot {
-      position: relative;
-      z-index: 1;
-    }
-
-    .back-kicker {
-      margin: 0 0 12px;
-      color: #AEB9E6;
-      font-size: 8px;
-      line-height: 1.6;
-    }
-
-    .back .back-heading {
-      margin: 0;
-      font-size: clamp(21px, 7cqw, 28px);
-      font-weight: 590;
-      line-height: 1.02;
-      letter-spacing: -.045em;
-    }
-
-    .back-number {
-      display: block;
-      margin-top: 12px;
-      color: #8F99B9;
-      font-size: 7px;
-    }
-
-    .back-copy {
-      display: grid;
-      gap: 10px;
-      margin: 28px 0;
-      color: #B9C0D4;
-      font-size: clamp(9px, 3cqw, 11px);
-      line-height: 1.7;
-    }
-
-    .back-copy span { display: block; }
-
-    .barcode {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 58px;
-      border: 5px solid #ECEEF7;
-      background:
-        repeating-linear-gradient(
-          90deg,
-          #0A0D17 0 2px,
-          #ECEEF7 2px 3px,
-          #0A0D17 3px 4px,
-          #ECEEF7 4px 7px,
-          #0A0D17 7px 9px,
-          #ECEEF7 9px 10px,
-          #0A0D17 10px 14px,
-          #ECEEF7 14px 16px,
-          #0A0D17 16px 17px,
-          #ECEEF7 17px 21px
-        );
-    }
-
-    .back-foot {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 12px;
-      color: #929BB6;
-      font: 7px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: .12em;
-    }
-
-    .controls {
-      display: grid;
-      align-content: center;
-      justify-items: start;
-      gap: 18px;
-      width: 100%;
-      max-width: 280px;
-      justify-self: end;
-    }
-
-    .foil-dock {
-      position: relative;
-      width: 100%;
-      margin: 0;
-      padding: 18px 16px 16px;
-      border: 1px solid rgba(232,237,255,.13);
-      border-radius: 17px;
-      background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.018));
-      box-shadow:
-        inset 0 1px 0 rgba(255,255,255,.075),
-        0 20px 60px rgba(0,0,0,.18);
-      -webkit-backdrop-filter: blur(18px);
-      backdrop-filter: blur(18px);
-    }
-
-    .foil-dock legend {
-      float: left;
-      width: 100%;
-      margin: 0 0 14px;
-      padding: 0;
-      color: #A8ADBF;
-      font: 9px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: .18em;
-      text-transform: uppercase;
-    }
-
-    .foil-options {
-      position: relative;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      clear: both;
-      min-height: 42px;
-      padding: 3px;
-      border: 1px solid rgba(255,255,255,.07);
-      border-radius: 11px;
-      background: rgba(0,0,0,.28);
-      isolation: isolate;
-    }
-
-    .foil-options input {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: 0;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .foil-options label {
-      position: relative;
-      z-index: 1;
-      display: grid;
-      min-width: 0;
-      place-items: center;
-      border-radius: 8px;
-      color: #878D9F;
-      font-size: 10px;
-      cursor: pointer;
-      transition: color 180ms ease;
-    }
-
-    .foil-options input:checked + label { color: #F2F4FF; }
-    .foil-options input:focus-visible + label { outline: 2px solid #EEF0F8; outline-offset: 2px; }
-
-    .foil-thumb {
-      position: absolute;
-      z-index: 0;
-      top: 3px;
-      bottom: 3px;
-      left: 3px;
-      width: calc((100% - 6px) / 3);
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 8px;
-      background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.055));
-      box-shadow: 0 2px 12px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.08);
-      transition: transform 520ms cubic-bezier(.2,1.45,.35,1);
-    }
-
-    .foil-options:has(#foil-aurora:checked) .foil-thumb { transform: translateX(100%); }
-    .foil-options:has(#foil-gold:checked) .foil-thumb { transform: translateX(200%); }
-
-    .instruction {
-      max-width: 30ch;
-      margin: 0;
-      color: #777D90;
-      font-size: 8px;
-      line-height: 1.85;
-      letter-spacing: .09em;
-      text-transform: none;
-    }
-
-    @media (max-width: 900px) {
-      .stage {
-        grid-template-columns: minmax(0, 1fr);
-        justify-items: center;
-        gap: 36px;
-        width: min(520px, calc(100% - 40px));
-        min-height: auto;
-        padding: clamp(58px, 9vh, 90px) 0 82px;
-      }
-
-      .copy {
-        max-width: 520px;
-        text-align: center;
-      }
-
-      h1 { max-width: 14ch; margin-inline: auto; }
-      .copy-lines { margin-top: 19px; }
-      .home-link { margin-top: 23px; }
-      .card-column { order: 2; gap: 16px; }
-      .controls {
-        order: 3;
-        justify-self: center;
-        justify-items: center;
-        max-width: 350px;
-        gap: 15px;
-      }
-
-      .instruction { max-width: none; text-align: center; }
-}
-
-    @media (max-width: 520px) {
-      .stage { gap: 31px; }
-      .copy { max-width: 360px; }
-      h1 { font-size: clamp(34px, 9vw, 44px); }
-      .copy-lines { font-size: 12px; }
-      .card-space { width: min(350px, 76vw, 46vh); }
-}
-
-    @media (max-height: 720px) and (min-width: 901px) {
-      .stage { padding-block: 34px 62px; gap: 34px; }
-      .card-space { width: min(310px, 72vw, 46vh); }
-}
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-      }
-
-      .copy, .controls, .card-column {
-        opacity: 1;
-        filter: none;
-        transform: none;
-      }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, follow">
+<title>404 — Vireon Noctis</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  h1, h2, h3, p, ul, ol, figure, dl, dd { margin: 0; padding: 0; } ul, ol { list-style: none; }
+  a { color: inherit; text-decoration: none; } button, input { font: inherit; color: inherit; } button { padding: 0; border: 0; background: none; cursor: pointer; }
+  svg, canvas { display: block; } [hidden] { display: none !important; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Springs as CSS easings: each curve is a simulated damped spring, sampled into linear(). Pair each with its own duration. */
+  :root {
+    --spring: linear(0, 0.002 0.5%, 0.009 1%, 0.034 2%, 0.137 4.2%, 0.285 6.5%, 0.781 13.2%, 0.94 16%, 1.02 17.8%, 1.09 19.8%, 1.138 21.8%, 1.162 23.5%, 1.172 24.8%, 1.175 26%, 1.172 27.5%, 1.163 29%, 1.133 32%, 1.061 37.5%, 1.016 41.5%, 0.999 43.5%, 0.985 45.8%, 0.972 49.2%, 0.969 52%, 0.971 55%, 0.997 67.5%, 1.004 74%, 1.005 80.2%, 1);
+    --spring-soft: linear(0, 0.006 1.2%, 0.028 2.8%, 0.061 4.2%, 0.104 5.8%, 0.189 8.2%, 0.521 17%, 0.636 20.5%, 0.72 23.5%, 0.787 26.2%, 0.846 29.2%, 0.893 32.2%, 0.938 36%, 0.967 39.5%, 0.989 43.2%, 1.004 47.8%, 1.011 52.5%, 1.013 60.5%, 1.004 82.2%, 1);
+    --spring-snap: linear(0, 0.002 0.5%, 0.009 1.2%, 0.029 2.2%, 0.103 4.5%, 0.259 7.8%, 0.616 14.2%, 0.758 17.2%, 0.828 19%, 0.889 20.8%, 0.967 23.5%, 1.005 25.2%, 1.03 26.8%, 1.055 28.7%, 1.069 30.2%, 1.079 32%, 1.084 33.8%, 1.085 35.8%, 1.083 37.5%, 1.074 40.5%, 1.037 48.5%, 1.018 53.2%, 1.004 58%, 0.998 61.5%, 0.994 65.8%, 0.993 71%, 1);
+    --spring-t: 1020ms; --soft-t: 700ms; --snap-t: 630ms;
+    --out: cubic-bezier(.16, 1, .3, 1); --inout: cubic-bezier(.65, 0, .35, 1);
+  }
+  /* Load sequence. [data-rise] blocks sharpen and settle in order of --i; [data-split] headings rise word by word out of their own clip. */
+  [data-rise] { opacity: 0; transform: translateY(26px); filter: blur(12px); }
+  .ready [data-rise] { opacity: 1; transform: none; filter: none; transition: opacity 900ms var(--out), filter 900ms var(--out), transform var(--soft-t) var(--spring-soft); transition-delay: calc(var(--i, 0) * 90ms + var(--wait, 0ms)); }
+  [data-split] .w { display: inline-block; overflow: clip; overflow-clip-margin: .12em; vertical-align: bottom; padding-bottom: .12em; margin-bottom: -.12em; }
+  [data-split] .w > span { display: inline-block; transform: translateY(112%) rotate(5deg); transform-origin: 0 100%; }
+  .ready [data-split] .w > span { transform: none; transition: transform 1100ms var(--out); transition-delay: calc(var(--n) * 60ms + var(--wait, 0ms)); }
+  @media (prefers-reduced-motion: reduce) { [data-rise], [data-split] .w > span { opacity: 1; transform: none; filter: none; transition: none !important; } }
+  /* Glass: a tinted, blurred pane with a hairline edge and a top highlight. --glass is its tint, --on the ink used on it. */
+  .glass { color: var(--on); background: color-mix(in oklab, var(--glass) 48%, transparent); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 var(--shine), 0 22px 60px -22px #000c; }
+  /* Segmented control built from radio inputs: the thumb is one pseudo-element that slides on a spring to the checked option (--n options, --at index set with :has) */
+  .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; padding: 3px; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--on) 10%, transparent); min-width: 0; }
+  .seg::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc((100% - 6px) / var(--n, 2)); border-radius: 999px; background: var(--on); translate: calc(var(--at, 0) * 100%) 0; transition: translate var(--snap-t) var(--spring-snap); }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label { position: relative; min-width: 56px; padding: 7px 14px; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color 300ms; }
+  .seg input:checked + label { color: var(--glass); } .seg input:focus-visible + label { outline: 2px solid var(--on); outline-offset: 1px; border-radius: 999px; }
+  .seg:has(input:nth-of-type(2):checked) { --at: 1; } .seg:has(input:nth-of-type(3):checked) { --at: 2; } .seg:has(input:nth-of-type(4):checked) { --at: 3; }
+  .grain { position: fixed; inset: -64px; z-index: 90; pointer-events: none; background: var(--grain); opacity: .09; mix-blend-mode: overlay; animation: grain 900ms steps(6) infinite; }
+  @keyframes grain { to { transform: translate3d(48px, 32px, 0); } }
+  @media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
+  @property --glow { syntax: '<color>'; inherits: true; initial-value: #7a8cff; }
+  :root { color-scheme: dark; --ink: #EEF0F8; --dim: #eef0f8a3; --glass: #12141f; --on: #EEF0F8; --edge: #ffffff24; --shine: #ffffff30; --glow: #7a8cff; transition: --glow 700ms; }
+  :root:has(#f1:checked) { --glow: #3fe0c0; } :root:has(#f2:checked) { --glow: #f0b24a; }
+  html, body { height: 100%; }
+  body { overflow: hidden; background: #05060B; color: var(--ink); font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
+
+  .stage { position: relative; height: 100svh; min-height: 640px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(20px, 4vw, 70px); padding: 0 clamp(18px, 4vw, 64px); overflow: hidden; }
+  .stage::before { content: ""; position: absolute; left: 50%; top: 46%; width: min(120vh, 110vw); aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--glow) 26%, transparent), transparent 72%); pointer-events: none; }
+  .stage::after { content: ""; position: absolute; left: 50%; bottom: 7vh; width: min(460px, 70vw); height: 60px; translate: -50% 0; border-radius: 50%; background: var(--glow); filter: blur(40px); opacity: .5; pointer-events: none; }
+  .say { position: relative; justify-self: end; max-width: 330px; } h1 { font-size: clamp(34px, 3.8vw, 60px); font-weight: 640; line-height: .96; letter-spacing: -.045em; } .say p { margin-top: 16px; color: var(--dim); text-wrap: pretty; }
+  .side { position: relative; justify-self: start; display: grid; gap: 14px; justify-items: start; } .side > p { color: var(--dim); font-size: 14.500px; max-width: 26ch; }
+  .dock { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; border-radius: 999px; font-size: 14px; }
+
+  /* The card is a real 3D object: two faces back to back, turned by two custom properties */
+  .scene { position: relative; z-index: 1; perspective: 1300px; padding: 30px; margin: -30px; touch-action: none; }
+  .card { position: relative; display: block; width: min(350px, 76vw, 46vh); aspect-ratio: 5 / 7; transform-style: preserve-3d; transform: rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg)); cursor: grab; border-radius: 22px; will-change: transform; } .card.held { cursor: grabbing; }
+  .face { position: absolute; inset: 0; border-radius: 22px; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #070914; box-shadow: inset 0 0 0 1px #ffffff2e, 0 50px 90px -40px #000, 0 0 70px -20px color-mix(in oklab, var(--glow) 60%, transparent); }
+  .face canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .face.back { transform: rotateY(180deg); display: grid; align-content: space-between; padding: 9%; background: linear-gradient(160deg, #141829, #070914 60%); font-size: 13px; color: var(--dim); }
+  .face.back b { display: block; color: var(--ink); font-size: 15px; } .code { height: 46px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, #0000 2px 5px, var(--ink) 5px 6px, #0000 6px 11px, var(--ink) 11px 14px, #0000 14px 17px); opacity: .85; }
+  .face { container-type: inline-size; }
+  .type { position: absolute; inset: 0; padding: 7.5%; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; text-shadow: 0 1px 8px #000a; }
+  .type-top { display: flex; justify-content: space-between; font-size: 12.500px; font-weight: 600; } .type-title { display: block; font-size: clamp(19px, 8.4cqw, 34px); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; line-height: 1; margin-bottom: 8px; } .type-note { display: block; font-size: 12.500px; line-height: 1.45; color: #eef0f8d1; max-width: 26ch; }
+  @media (max-width: 900px) { .stage { grid-template-columns: 1fr; align-content: center; justify-items: center; gap: 22px; text-align: center; } .say { justify-self: center; } .say p { display: none; } h1 { font-size: 30px; } .side { justify-self: center; justify-items: center; } .side > p { display: none; } .card { width: min(310px, 74vw, 42vh); } }
+</style>
 </head>
 <body>
-  <div class="phase-glow" aria-hidden="true"></div>
-  <div class="grain" aria-hidden="true"></div>
-
-  <main class="stage" aria-label="Vireon observatory access pass">
-    <section class="copy" aria-labelledby="page-title">
-      
-      <h1 id="page-title">A ticket you will keep in a drawer for twenty years.</h1>
-      <div class="copy-lines">
-        <p>An observatory pass for the Perseid season.</p>
-        <p>One guest. Dusk until dawn.</p>
-      </div>
-      <a class="home-link" href="/">Return to Vireon</a>
-    </section>
-
-    <section class="card-column" aria-label="Interactive observatory pass">
-      <div class="card-space" id="card-space">
-        <div class="card-aura" aria-hidden="true"></div>
-        <div class="card-shadow" aria-hidden="true"></div>
-
-        <button
-          class="ticket"
-          id="ticket"
-          type="button"
-          aria-pressed="false"
-          aria-label="Observatory night pass, front face. Drag sideways to spin it, or press Enter to turn it over."
-        >
-          <span class="face front" id="front-face">
-            <canvas class="foil-canvas" id="foil-canvas" aria-hidden="true"></canvas>
-            <span class="card-ink">
-              <span class="card-topline">
-                <span>Calder Ridge Observatory</span>
-                <span class="card-number">No. 0412</span>
-              </span>
-              <span class="card-bottom">
-                <span class="pass-title">NIGHT PASS</span>
-                <span class="pass-detail">Perseid season, August 9 to 14, 2026. Admits one, dusk to dawn.</span>
-              </span>
-            </span>
-          </span>
-
-          <span class="face back" id="back-face" aria-hidden="true">
-            <span class="back-head">
-              <span class="back-kicker">Calder Ridge / Guest entry</span>
-              <span class="back-number">ACCESS CLASS 01 · 0412</span>
-            </span>
-            <span class="back-copy">
-              <span class="back-heading">Keep your eyes on the sky.</span>
-              <span>Present this pass at the north gate after sunset. Follow the ridge markers to the upper deck.</span>
-              <span>One guest. One clear night. No reservations required.</span>
-            </span>
-            <span class="back-foot"><span>PERSEID SEASON</span><span>2026 / 08</span></span>
-            <span class="barcode" aria-hidden="true"></span>
-          </span>
-        </button>
-      </div>
-    </section>
-
-    <aside class="controls" aria-label="Card finish and sky cycle">
-      <fieldset class="foil-dock">
-        <legend>Foil</legend>
-        <div class="foil-options">
-          <input type="radio" name="foil" id="foil-prism" value="0" checked>
-          <label for="foil-prism">Prism</label>
-          <input type="radio" name="foil" id="foil-aurora" value="1">
-          <label for="foil-aurora">Aurora</label>
-          <input type="radio" name="foil" id="foil-gold" value="2">
-          <label for="foil-gold">Gold</label>
-          <span class="foil-thumb" aria-hidden="true"></span>
-        </div>
-      </fieldset>
-
-      <p class="instruction">Drag sideways to spin. Press Enter to turn it over. Use the arrow keys to tilt.</p>
-    </aside>
-  </main>
-
-
-  <script>
-    (() => {
-      "use strict";
-
-      const ticket = document.getElementById("ticket");
-      const cardSpace = document.getElementById("card-space");
-      const canvas = document.getElementById("foil-canvas");
-      const frontFace = document.getElementById("front-face");
-      const backFace = document.getElementById("back-face");
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const phaseColors = ["#B77A96", "#6F91B8", "#CD8358", "#6475C1"];
-      const foilColors = ["#7A8CFF", "#3FE0C0", "#F0B24A"];
-      const cycleOrigin = performance.now();
-
-      let gl = null;
-      let program = null;
-      let uniforms = null;
-      let buffer = null;
-      let running = false;
-      let pageVisible = !document.hidden;
-      let inView = true;
-      let frameRequest = 0;
-      let lastFrame = 0;
-      let previousPhase = -1;
-      let finishFrom = 0;
-      let finishTarget = 0;
-      let finishStarted = 0;
-      let qualityStep = 0;
-      let slowFrames = 0;
-      let canvasWidth = 0;
-      let canvasHeight = 0;
-      let spin = 0;
-      let spinVelocity = 0;
-      let spinTarget = 0;
-      let pitch = 0;
-      let pitchVelocity = 0;
-      let hoverYaw = 0;
-      let hoverYawVelocity = 0;
-      let pointerInside = false;
-      let pointerPitchTarget = 0;
-      let pointerYawTarget = 0;
-      let keyboardPitchTarget = 0;
-      let keyboardYawTarget = 0;
-      let pointerState = null;
-      let suppressClick = false;
-      let lastDisplayedFace = false;
-
-      const smoothstep = (edge0, edge1, value) => {
-        const t = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
-        return t * t * (3 - 2 * t);
-      };
-
-      const vertexSource = [
-        "attribute vec2 a_position;",
-        "varying vec2 v_uv;",
-        "void main() {",
-        "  v_uv = a_position * 0.5 + 0.5;",
-        "  gl_Position = vec4(a_position, 0.0, 1.0);",
-        "}"
-      ].join("\n");
-
-      const fragmentSource = [
-        "precision highp float;",
-        "varying vec2 v_uv;",
-        "uniform vec2 u_resolution;",
-        "uniform vec2 u_tilt;",
-        "uniform float u_time;",
-        "uniform float u_finish;",
-        "uniform float u_phase;",
-
-        "const float PI = 3.14159265359;",
-        "const float TAU = 6.28318530718;",
-
-        "float hash21(vec2 p) {",
-        "  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);",
-        "}",
-
-        "float hash11(float p) {",
-        "  return fract(sin(p * 127.1) * 43758.5453123);",
-        "}",
-
-        "float starSheet(vec2 uv, float cells, float slide, float density) {",
-        "  float aspect = u_resolution.x / u_resolution.y;",
-        "  vec2 grid = (uv + vec2(u_tilt.x * slide, u_tilt.y * slide * 0.38)) * vec2(cells * aspect, cells);",
-        "  vec2 id = floor(grid);",
-        "  vec2 local = fract(grid);",
-        "  vec2 point = vec2(hash21(id + vec2(12.7)), hash21(id + vec2(47.3)));",
-        "  float radius = length((local - point) * vec2(1.0, 1.0));",
-        "  float exists = step(1.0 - density, hash21(id + vec2(83.1)));",
-        "  float core = 1.0 - smoothstep(0.012, 0.042, radius);",
-        "  return core * exists * (0.28 + 0.72 * hash21(id + vec2(5.4)));",
-        "}",
-
-        "vec3 phaseColor(float phaseIndex) {",
-        "  if (phaseIndex < 0.5) return vec3(0.72, 0.39, 0.58);",
-        "  if (phaseIndex < 1.5) return vec3(0.34, 0.53, 0.79);",
-        "  if (phaseIndex < 2.5) return vec3(0.82, 0.38, 0.19);",
-        "  return vec3(0.23, 0.31, 0.76);",
-        "}",
-
-        "vec3 foilTone(float tone) {",
-        "  vec3 prism = 0.5 + 0.5 * cos(TAU * (tone * 0.19 + vec3(0.0, 0.333, 0.667)));",
-        "  float auroraShift = 0.5 + 0.5 * sin(tone * 1.72 + 0.55);",
-        "  vec3 aurora = mix(vec3(0.055, 0.72, 0.57), vec3(0.47, 0.29, 0.86), auroraShift);",
-        "  aurora += vec3(0.30, 0.055, 0.22) * exp(-pow((tone - 1.55) * 1.35, 2.0));",
-        "  vec3 gold = mix(vec3(0.16, 0.082, 0.018), vec3(1.0, 0.83, 0.49), smoothstep(-0.75, 4.65, tone));",
-        "  if (u_finish < 1.0) return mix(prism, aurora, smoothstep(0.0, 1.0, u_finish));",
-        "  return mix(aurora, gold, smoothstep(1.0, 2.0, u_finish));",
-        "}",
-
-        "void main() {",
-        "  vec2 uv = v_uv;",
-        "  float aspect = u_resolution.x / u_resolution.y;",
-        "  vec2 centered = (uv - 0.5) * vec2(aspect, 1.0);",
-        "  float vignette = 1.0 - smoothstep(0.32, 0.94, length(centered * vec2(0.92, 0.9)));",
-        "  vec3 night = mix(vec3(0.012, 0.019, 0.055), vec3(0.025, 0.041, 0.105), smoothstep(0.0, 1.0, uv.y));",
-        "  night *= 0.57 + 0.43 * vignette;",
-
-        "  float phaseValue = mod(u_phase, 4.0);",
-        "  float phaseIndex = floor(phaseValue);",
-        "  float phaseBlend = smoothstep(0.0, 1.0, fract(phaseValue));",
-        "  vec3 phaseTint = mix(phaseColor(phaseIndex), phaseColor(mod(phaseIndex + 1.0, 4.0)), phaseBlend);",
-        "  float horizon = exp(-pow((uv.y - 0.15) * 4.2, 2.0)) * (0.45 + 0.55 * vignette);",
-        "  vec3 background = night + phaseTint * horizon * 0.17;",
-
-        "  vec3 V = normalize(vec3(-u_tilt.x, u_tilt.y, 1.0));",
-        "  vec3 L = normalize(vec3(0.35 - 1.6 * u_tilt.x, 0.55 + 1.6 * u_tilt.y, 0.75));",
-        "  vec3 H = normalize(L + V);",
-
-        "  vec2 radiant = vec2(0.785, 0.775);",
-        "  vec2 delta = (uv - radiant) * vec2(aspect, 1.0);",
-        "  float distanceToRadiant = length(delta);",
-        "  vec2 direction = normalize(delta + vec2(0.00001));",
-
-        "  float starA = starSheet(uv, 26.0, 0.02, 0.17);",
-        "  float starB = starSheet(uv, 15.0, 0.06, 0.22);",
-        "  float starC = starSheet(uv, 8.0, 0.12, 0.27);",
-        "  float stars = starA * 0.68 + starB * 0.82 + starC * 0.92;",
-
-        "  float grooveWave = 0.5 + 0.5 * sin(150.0 * distanceToRadiant);",
-        "  float grooves = smoothstep(0.91, 0.995, grooveWave) * (1.0 - smoothstep(0.08, 0.62, distanceToRadiant));",
-
-        "  float spokePosition = (atan(delta.y, delta.x) + PI) / (TAU / 11.0);",
-        "  float spokeSector = floor(spokePosition + 0.5);",
-        "  float spokeDistance = abs(fract(spokePosition) - 0.5);",
-        "  float spokes = (1.0 - smoothstep(0.014, 0.043, spokeDistance)) * (1.0 - smoothstep(0.12, 0.62, distanceToRadiant));",
-        "  float spokeAngle = spokeSector * (TAU / 11.0) - PI;",
-        "  float meteorSeed = hash11(spokeSector + 19.7);",
-        "  float meteorOn = step(0.48, hash11(spokeSector + 71.3));",
-        "  float meteorHead = fract(meteorSeed + 1.4 * u_tilt.x + 0.9 * u_tilt.y + u_time * 0.024);",
-        "  float radial = distanceToRadiant / 0.62;",
-        "  float perpendicular = abs(sin(atan(delta.y, delta.x) - spokeAngle)) * distanceToRadiant;",
-        "  float tail = smoothstep(meteorHead - 0.18, meteorHead - 0.115, radial) * (1.0 - smoothstep(meteorHead - 0.012, meteorHead + 0.006, radial));",
-        "  float head = exp(-abs(radial - meteorHead) * 120.0);",
-        "  float meteor = meteorOn * exp(-perpendicular * 470.0) * (tail * 0.58 + head * 1.2) * (1.0 - smoothstep(0.62, 0.72, distanceToRadiant));",
-
-        "  float bandMask = smoothstep(0.285, 0.30, uv.y) * (1.0 - smoothstep(0.40, 0.415, uv.y));",
-        "  float diagonal = 0.5 + 0.5 * sin((uv.x + uv.y * 0.68) * 218.0);",
-        "  float bandLines = smoothstep(0.89, 0.99, diagonal) * bandMask;",
-
-        "  float frameDistance = min(min(abs(uv.x - 0.045), abs(uv.x - 0.955)), min(abs(uv.y - 0.035), abs(uv.y - 0.965)));",
-        "  float frame = 1.0 - smoothstep(0.0015, 0.0045, frameDistance);",
-
-        "  float tone = dot(direction, H.xy) * 2.2 + distanceToRadiant * 1.6 + dot(H.xy, vec2(1.7, 1.1)) * 2.0;",
-        "  vec3 foilColor = foilTone(tone);",
-        "  float sweepWave = 0.5 + 0.5 * sin(dot(uv, vec2(2.6, 3.4)) + 10.0 * u_tilt.x + 8.0 * u_tilt.y);",
-        "  float sweep = mix(0.10, 1.0, smoothstep(0.2, 1.0, sweepWave));",
-        "  float foilDetail = stars * 0.78 + grooves * 0.42 + spokes * 0.16 + meteor * 1.15 + bandLines * 0.30 + frame * 0.20;",
-        "  vec3 color = background + foilColor * foilDetail * sweep;",
-
-        "  vec2 glitterGrid = uv * vec2(90.0, 126.0);",
-        "  vec2 glitterCell = floor(glitterGrid);",
-        "  vec2 glitterLocal = fract(glitterGrid) - 0.5;",
-        "  float mirrorAlive = step(0.5, hash21(glitterCell + vec2(101.2)));",
-        "  float mirrorZ = mix(0.45, 0.999, hash21(glitterCell + vec2(17.8)));",
-        "  float mirrorAngle = TAU * hash21(glitterCell + vec2(42.6));",
-        "  float mirrorRadius = sqrt(max(0.0, 1.0 - mirrorZ * mirrorZ));",
-        "  vec3 mirrorFacing = vec3(cos(mirrorAngle) * mirrorRadius, sin(mirrorAngle) * mirrorRadius, mirrorZ);",
-        "  float mirrorFire = pow(max(dot(mirrorFacing, H), 0.0), 240.0) * mirrorAlive;",
-        "  float mirrorShape = 1.0 - smoothstep(0.075, 0.19, length(glitterLocal));",
-        "  vec3 mirrorHue = foilTone(hash21(glitterCell + vec2(8.4)) * 4.0 - 1.0);",
-        "  float glitter = mirrorFire * mirrorShape * 1.65;",
-        "  color += glitter * mix(vec3(1.0), mirrorHue, 0.42);",
-
-        "  vec2 lampPoint = vec2(0.5 + u_tilt.x * 0.20, 0.52 + u_tilt.y * 0.17);",
-        "  vec2 lampDelta = (uv - lampPoint) * vec2(aspect, 1.0);",
-        "  float lampSpot = exp(-dot(lampDelta, lampDelta) * 118.0);",
-        "  float lampCore = exp(-dot(lampDelta, lampDelta) * 760.0);",
-        "  color += vec3(0.55, 0.67, 1.0) * lampSpot * 0.22 + vec3(1.0) * lampCore * 0.42;",
-
-        "  gl_FragColor = vec4(color, 1.0);",
-        "}"
-      ].join("\n");
-
-      function compileShader(type, source) {
-        const shader = gl.createShader(type);
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-          const message = gl.getShaderInfoLog(shader) || "Unknown shader compilation error";
-          gl.deleteShader(shader);
-          throw new Error(message);
-        }
-        return shader;
-      }
-
-      function initializeWebGL() {
-        try {
-          gl = canvas.getContext("webgl", {
-            alpha: false,
-            antialias: false,
-            depth: false,
-            stencil: false,
-            powerPreference: "low-power"
-          });
-          if (!gl) throw new Error("WebGL is unavailable");
-
-          const vertex = compileShader(gl.VERTEX_SHADER, vertexSource);
-          const fragment = compileShader(gl.FRAGMENT_SHADER, fragmentSource);
-          program = gl.createProgram();
-          gl.attachShader(program, vertex);
-          gl.attachShader(program, fragment);
-          gl.linkProgram(program);
-          gl.deleteShader(vertex);
-          gl.deleteShader(fragment);
-
-          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-            throw new Error(gl.getProgramInfoLog(program) || "Unable to link foil shader");
-          }
-
-          buffer = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-            -1, -1, 1, -1, -1, 1, 1, 1
-          ]), gl.STATIC_DRAW);
-
-          gl.useProgram(program);
-          const position = gl.getAttribLocation(program, "a_position");
-          gl.enableVertexAttribArray(position);
-          gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-
-          uniforms = {
-            resolution: gl.getUniformLocation(program, "u_resolution"),
-            tilt: gl.getUniformLocation(program, "u_tilt"),
-            time: gl.getUniformLocation(program, "u_time"),
-            finish: gl.getUniformLocation(program, "u_finish"),
-            phase: gl.getUniformLocation(program, "u_phase")
-          };
-          gl.disable(gl.DEPTH_TEST);
-          gl.disable(gl.BLEND);
-          resizeCanvas();
-        } catch (error) {
-          if (gl) {
-            const lose = gl.getExtension("WEBGL_lose_context");
-            if (lose) lose.loseContext();
-          }
-          gl = null;
-          program = null;
-          uniforms = null;
-          ticket.classList.add("no-webgl");
-          console.warn("Observatory foil is using its CSS fallback.", error);
-        }
-      }
-
-      function resizeCanvas() {
-        const rect = cardSpace.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2) * [1, 0.85, 0.7, 0.55][qualityStep];
-        const width = Math.max(1, Math.round(rect.width * pixelRatio));
-        const height = Math.max(1, Math.round(rect.height * pixelRatio));
-        if (width === canvasWidth && height === canvasHeight) return;
-        canvasWidth = width;
-        canvasHeight = height;
-        canvas.width = width;
-        canvas.height = height;
-        if (gl) gl.viewport(0, 0, width, height);
-      }
-
-      function setPhase(now) {
-        const elapsed = Math.max(0, now - cycleOrigin);
-        const phaseSlot = Math.floor(elapsed / 30000);
-        const phaseIndex = phaseSlot % 4;
-        const phaseProgress = (elapsed % 30000) / 30000;
-        const transition = reducedMotion.matches ? 1 : smoothstep(0, 0.12, phaseProgress);
-        const phasePosition = phaseIndex - 1 + transition;
-
-        if (phaseIndex !== previousPhase) {
-          previousPhase = phaseIndex;
-          document.documentElement.style.setProperty("--phase-color", phaseColors[phaseIndex]);
-        }
-
-        return phasePosition;
-      }
-
-      function spring(position, velocity, target, stiffness, damping, delta) {
-        const acceleration = (target - position) * stiffness - velocity * damping;
-        velocity += acceleration * delta;
-        position += velocity * delta;
-        return [position, velocity];
-      }
-
-      function updateFaceState() {
-        const isBack = Math.abs(Math.round(spin / 180) % 2) === 1;
-        if (isBack !== lastDisplayedFace) {
-          lastDisplayedFace = isBack;
-          ticket.setAttribute("aria-pressed", String(isBack));
-          ticket.setAttribute(
-            "aria-label",
-            isBack
-              ? "Observatory night pass, reverse face. Drag sideways to spin it, or press Enter to return to the front."
-              : "Observatory night pass, front face. Drag sideways to spin it, or press Enter to turn it over."
-          );
-          frontFace.setAttribute("aria-hidden", String(isBack));
-          backFace.setAttribute("aria-hidden", String(!isBack));
-        }
-      }
-
-      function render(now) {
-        const elapsedSeconds = (now - cycleOrigin) / 1000;
-        const delta = Math.min(0.04, Math.max(0.001, (now - (lastFrame || now)) / 1000));
-        lastFrame = now;
-
-        if (!pointerState || !pointerState.dragging) {
-          const targetPitch = pointerInside ? pointerPitchTarget : keyboardPitchTarget;
-          const targetHoverYaw = pointerInside ? pointerYawTarget : keyboardYawTarget;
-          [pitch, pitchVelocity] = spring(pitch, pitchVelocity, targetPitch, 90, 13, delta);
-          [hoverYaw, hoverYawVelocity] = spring(hoverYaw, hoverYawVelocity, targetHoverYaw, 70, 11, delta);
-        } else {
-          [pitch, pitchVelocity] = spring(pitch, pitchVelocity, 0, 90, 13, delta);
-          [hoverYaw, hoverYawVelocity] = spring(hoverYaw, hoverYawVelocity, 0, 70, 11, delta);
-        }
-
-        if (!pointerState || !pointerState.dragging) {
-          if (spinTarget !== null) {
-            [spin, spinVelocity] = spring(spin, spinVelocity, spinTarget, 66, 15, delta);
-            if (Math.abs(spinTarget - spin) < 0.045 && Math.abs(spinVelocity) < 0.045) {
-              spin = spinTarget;
-              spinVelocity = 0;
-              spinTarget = null;
-            }
-          } else if (Math.abs(spinVelocity) > 0.002) {
-            spin += spinVelocity * delta * 60;
-            spinVelocity *= Math.exp(-delta * 5.2);
-          }
-        }
-
-        const idlePitch = reducedMotion.matches || pointerInside ? 0 : Math.sin(elapsedSeconds * 0.57) * 1.35;
-        const idleYaw = reducedMotion.matches || pointerInside ? 0 : Math.sin(elapsedSeconds * 0.39 + 0.8) * 1.8;
-        const rx = pitch + idlePitch;
-        const ry = spin + hoverYaw + idleYaw;
-
-        ticket.style.setProperty("--rx", rx.toFixed(3) + "deg");
-        ticket.style.setProperty("--ry", ry.toFixed(3) + "deg");
-        updateFaceState();
-
-        const phase = setPhase(now);
-        const finishProgress = Math.min(1, (now - finishStarted) / 210);
-        const finishEase = finishProgress * finishProgress * (3 - 2 * finishProgress);
-        const finish = finishFrom + (finishTarget - finishFrom) * finishEase;
-
-        if (gl && program && uniforms) {
-          gl.useProgram(program);
-          gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
-          const faceSign = Math.cos(spin * Math.PI / 180) >= 0 ? 1 : -1;
-          gl.uniform2f(
-            uniforms.tilt,
-            Math.sin(ry * Math.PI / 180) * faceSign,
-            Math.sin(rx * Math.PI / 180) * faceSign
-          );
-          gl.uniform1f(uniforms.time, elapsedSeconds);
-          gl.uniform1f(uniforms.finish, finish);
-          gl.uniform1f(uniforms.phase, phase);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        }
-
-        if (now - (render.lastQualityCheck || 0) > 1000) {
-          render.lastQualityCheck = now;
-          if (slowFrames > 12 && qualityStep < 3) {
-            qualityStep += 1;
-            slowFrames = 0;
-            resizeCanvas();
-          }
-        }
-      }
-
-      function frame(now) {
-        if (!running) return;
-        const frameDuration = lastFrame ? now - lastFrame : 16;
-        if (frameDuration > 27) slowFrames += 1;
-        else slowFrames = Math.max(0, slowFrames - 1);
-        render(now);
-        frameRequest = window.requestAnimationFrame(frame);
-      }
-
-      function syncLoop() {
-        const shouldRun = pageVisible && inView;
-        if (shouldRun && !running) {
-          running = true;
-          lastFrame = 0;
-          resizeCanvas();
-          frameRequest = window.requestAnimationFrame(frame);
-        } else if (!shouldRun && running) {
-          running = false;
-          window.cancelAnimationFrame(frameRequest);
-        }
-      }
-
-      function setFinish(value) {
-        const now = performance.now();
-        const currentProgress = Math.min(1, (now - finishStarted) / 210);
-        const currentEase = currentProgress * currentProgress * (3 - 2 * currentProgress);
-        finishFrom = finishFrom + (finishTarget - finishFrom) * currentEase;
-        finishTarget = Number(value);
-        finishStarted = now;
-        document.documentElement.style.setProperty("--foil-color", foilColors[finishTarget]);
-      }
-
-      document.querySelectorAll('input[name="foil"]').forEach((input) => {
-        input.addEventListener("change", (event) => {
-          if (event.currentTarget.checked) setFinish(event.currentTarget.value);
-        });
-      });
-
-      function toggleFace() {
-        const nearestFace = Math.round(spin / 180);
-        spinTarget = (nearestFace + 1) * 180;
-        spinVelocity += Math.sign(spinTarget - spin) * 0.24;
-      }
-
-      ticket.addEventListener("click", (event) => {
-        if (suppressClick) {
-          suppressClick = false;
-          event.preventDefault();
-          return;
-        }
-        toggleFace();
-      });
-
-      ticket.addEventListener("pointerenter", (event) => {
-        if (event.pointerType === "touch") return;
-        pointerInside = true;
-      });
-
-      ticket.addEventListener("pointermove", (event) => {
-        const rect = ticket.getBoundingClientRect();
-        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
-
-        if (pointerState && pointerState.pointerId === event.pointerId) {
-          const dx = event.clientX - pointerState.x;
-          const elapsed = Math.max(1, event.timeStamp - pointerState.time);
-          pointerState.distance += Math.abs(dx);
-          if (!pointerState.dragging && pointerState.distance > 5) {
-            pointerState.dragging = true;
-            ticket.classList.add("dragging");
-            pointerInside = false;
-            pointerYawTarget = 0;
-            pointerPitchTarget = 0;
-            spinTarget = null;
-          }
-          if (pointerState.dragging) {
-            const degrees = dx * 0.55;
-            spin += degrees;
-            spinVelocity = (degrees / (elapsed / 16.667)) * 0.9;
-          }
-          pointerState.x = event.clientX;
-          pointerState.time = event.timeStamp;
-          return;
-        }
-
-        if (event.pointerType !== "touch") {
-          pointerInside = true;
-          pointerPitchTarget = Math.max(-17, Math.min(17, (0.5 - y) * 34));
-          pointerYawTarget = Math.max(-22, Math.min(22, (x - 0.5) * 44));
-        }
-      });
-
-      ticket.addEventListener("pointerdown", (event) => {
-        if (event.button !== 0 && event.pointerType === "mouse") return;
-        pointerState = {
-          pointerId: event.pointerId,
-          x: event.clientX,
-          time: event.timeStamp,
-          distance: 0,
-          dragging: false
-        };
-        if (ticket.setPointerCapture) ticket.setPointerCapture(event.pointerId);
-      });
-
-      function finishPointer(event) {
-        if (!pointerState || pointerState.pointerId !== event.pointerId) return;
-        const wasDragging = pointerState.dragging;
-        pointerState = null;
-        ticket.classList.remove("dragging");
-        if (wasDragging) {
-          suppressClick = true;
-          window.setTimeout(() => { suppressClick = false; }, 250);
-          const projected = spin + spinVelocity * 18;
-          spinTarget = Math.round(projected / 180) * 180;
-          spinVelocity *= 0.72;
-        }
-      }
-
-      ticket.addEventListener("pointerup", finishPointer);
-      ticket.addEventListener("pointercancel", finishPointer);
-      ticket.addEventListener("lostpointercapture", finishPointer);
-
-      ticket.addEventListener("pointerleave", (event) => {
-        if (event.pointerType !== "touch" && (!pointerState || !pointerState.dragging)) {
-          pointerInside = false;
-          pointerPitchTarget = 0;
-          pointerYawTarget = 0;
-        }
-      });
-
-      ticket.addEventListener("keydown", (event) => {
-        const step = event.shiftKey ? 16 : 9;
-        if (event.key === "ArrowUp") keyboardPitchTarget = Math.min(17, keyboardPitchTarget + step);
-        else if (event.key === "ArrowDown") keyboardPitchTarget = Math.max(-17, keyboardPitchTarget - step);
-        else if (event.key === "ArrowLeft") keyboardYawTarget = Math.max(-22, keyboardYawTarget - step);
-        else if (event.key === "ArrowRight") keyboardYawTarget = Math.min(22, keyboardYawTarget + step);
-        else return;
-        event.preventDefault();
-      });
-
-      ticket.addEventListener("keyup", (event) => {
-        if (["ArrowUp", "ArrowDown"].includes(event.key)) keyboardPitchTarget = 0;
-        if (["ArrowLeft", "ArrowRight"].includes(event.key)) keyboardYawTarget = 0;
-      });
-
-      window.addEventListener("blur", () => {
-        keyboardPitchTarget = 0;
-        keyboardYawTarget = 0;
-        pointerInside = false;
-        pointerPitchTarget = 0;
-        pointerYawTarget = 0;
-      });
-
-      document.addEventListener("visibilitychange", () => {
-        pageVisible = !document.hidden;
-        syncLoop();
-      });
-
-      const observer = new IntersectionObserver((entries) => {
-        inView = entries.some((entry) => entry.isIntersecting);
-        syncLoop();
-      }, { threshold: 0.01 });
-      observer.observe(cardSpace);
-
-      const resizeObserver = new ResizeObserver(resizeCanvas);
-      resizeObserver.observe(cardSpace);
-      window.addEventListener("resize", resizeCanvas, { passive: true });
-
-      if (reducedMotion.addEventListener) {
-        reducedMotion.addEventListener("change", () => {
-          if (reducedMotion.matches) {
-            pointerInside = false;
-            pointerPitchTarget = 0;
-            pointerYawTarget = 0;
-          }
-        });
-      }
-
-      initializeWebGL();
-      window.requestAnimationFrame(() => document.body.classList.add("ready"));
-      syncLoop();
-    })();
-  </script>
+<main class="stage">
+  <div class="say" data-rise style="--i:5"><h1>A ticket you will keep in a drawer for twenty years.</h1><p>The address you followed is not in this collection. The observatory is still open; your way back is below.</p></div>
+  <div class="scene" id="scene" data-rise style="--i:2">
+    <button class="card" id="card" type="button" aria-pressed="false" aria-label="Night Pass, a holographic ticket. Drag sideways to spin it, or press Enter to turn it over. Use the arrow keys to tilt it.">
+      <span class="face front"><canvas id="foil" aria-hidden="true"></canvas>
+        <span class="type"><span class="type-top"><span>Calder Ridge Observatory</span><span>No. 0412</span></span><span><span class="type-title">Night Pass</span><span class="type-note">Perseid season, August 9 to 14, 2026. Admits one, dusk to dawn.</span></span></span>
+      </span>
+      <span class="face back"><span><b>Entry instructions</b>Present this pass at the north gate after sunset. Follow the ridge markers to the upper deck. Admits one guest, dusk to dawn.</span><span class="code" aria-hidden="true"></span></span>
+    </button>
+  </div>
+  <div class="side" data-rise style="--i:7">
+    <form class="dock glass" aria-label="Foil"><span id="foilLabel">Foil</span>
+      <fieldset class="seg" style="--n:3" aria-labelledby="foilLabel"><input type="radio" name="foil" id="f0" value="0" checked><label for="f0">Prism</label><input type="radio" name="foil" id="f1" value="1"><label for="f1">Aurora</label><input type="radio" name="foil" id="f2" value="2"><label for="f2">Gold</label></fieldset>
+    </form>
+    <p>Drag sideways to spin it over. Press Enter to flip it. Use the arrow keys to tilt.</p>
+  </div>
+</main>
+<div class="grain" aria-hidden="true"></div>
+
+<script data-cfasync="false">
+(() => {
+  'use strict';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, $ = id => document.getElementById(id), card = $('card'), scene = $('scene');
+  // Load sequence: wrap the words of [data-split] headings, then flag the page ready two frames later so the first paint is the hidden state
+  document.querySelectorAll('[data-split]').forEach(h => {
+    let n = 0; const wrap = node => [...node.childNodes].forEach(c => {
+      if (c.nodeType === 3) { const f = document.createDocumentFragment(); c.textContent.split(/(\s+)/).forEach(part => { if (!part.trim()) return f.append(part); const w = document.createElement('span'), s = document.createElement('span'); w.className = 'w'; s.textContent = part; s.style.setProperty('--n', n++); w.append(s); f.append(w); }); c.replaceWith(f); }
+      else if (c.nodeType === 1 && c.tagName !== 'BR') wrap(c);
+    }); wrap(h);
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')));
+  // Film grain: one small noise tile made at load and laid over the page by CSS (.grain)
+  { const c = document.createElement('canvas'), x = c.getContext('2d'), d = x.createImageData(c.width = 128, c.height = 128); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = 255 * Math.random(); d.data[i + 3] = 255; } x.putImageData(d, 0, 0); document.documentElement.style.setProperty('--grain', `url(${c.toDataURL()})`); }
+  // Fullscreen fragment shader: one oversized triangle, resolution that adapts to the frame rate, paused while hidden or off screen.
+  // uRes and uTime are always provided; set() sends anything else. Returns null where WebGL is missing.
+  function shader(canvas, frag, { dpr = 1.75, still = false, frame } = {}) {
+    const gl = canvas.getContext('webgl', { antialias: false, powerPreference: 'high-performance' }); if (!gl) return null;
+    const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const prog = gl.createProgram(); gl.attachShader(prog, make(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}')); gl.attachShader(prog, make(gl.FRAGMENT_SHADER, 'precision highp float;uniform vec2 uRes;uniform float uTime;' + frag));
+    gl.bindAttribLocation(prog, 0, 'p'); gl.linkProgram(prog); gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const where = {}, loc = n => where[n] ??= gl.getUniformLocation(prog, n), set = (n, ...v) => gl['uniform' + v.length + 'f'](loc(n), ...v);
+    let quality = 1, slow = 0, fast = 0, last = 0, time = 0, raf = 0;
+    function fit() { const k = Math.min(devicePixelRatio || 1, dpr) * quality, w = Math.max(2, Math.round(canvas.clientWidth * k)), h = Math.max(2, Math.round(canvas.clientHeight * k)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); } set('uRes', w, h); }
+    function draw(now) {
+      const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; time += dt;
+      if (dt > .024) { fast = 0; if (++slow > 20 && quality > .5) { quality -= .125; slow = 0; } } else if (dt && dt < .0175) { slow = 0; if (++fast > 240 && quality < 1) { quality += .125; fast = 0; } }      // drop resolution before dropping frames
+      fit(); set('uTime', time); if (frame) frame(set, time, dt); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      raf = still ? 0 : requestAnimationFrame(draw);
+    }
+    let seen = true; const sleep = () => { cancelAnimationFrame(raf); raf = 0; }, wake = () => { if (!raf && seen && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(draw); } };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else if (!still) wake(); });
+    new IntersectionObserver(es => { seen = es[0].isIntersecting; if (!seen) sleep(); else if (!still) wake(); }).observe(canvas);      // nothing is drawn while the canvas is off screen
+    if (still) addEventListener('resize', wake); wake();
+    return { gl, prog, set, wake };
+  }
+
+  // ---------- The foil. Nothing here is a texture: stars, meteors, rings, glitter and the rainbow itself are computed from the angle between the eye, the light and the card. ----------
+  const FRAG = `
+uniform vec2 uTilt; uniform float uFoil; uniform float uPhase;
+float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+vec2 hash2(vec2 p){ return vec2(hash(p), hash(p + 17.3)); }
+// A diffraction grating shows a color that depends on angle. Each finish maps that angle onto its own range of hues.
+vec3 foil(float t){
+  vec3 prism = .5 + .5 * cos(6.2832 * (t + vec3(0., .33, .67)));
+  vec3 aurora = mix(vec3(.1, .95, .7), vec3(.55, .4, 1.), .5 + .5 * sin(6.2832 * t)) + vec3(.9, .3, .8) * pow(.5 + .5 * sin(6.2832 * t * 2. + 1.), 4.) * .5;
+  vec3 gold = mix(vec3(.75, .5, .16), vec3(1., .95, .72), pow(.5 + .5 * sin(6.2832 * t * 1.5), 2.));
+  return uFoil < 1. ? mix(prism, aurora, uFoil) : mix(aurora, gold, uFoil - 1.);
+}
+float stars(vec2 uv, float n, float keep){ vec2 g = floor(uv * n), f = fract(uv * n) - .5, o = hash2(g) - .5; float d = length(f - o * .7); return smoothstep(.09 * (.4 + hash(g + 3.)), 0., d) * step(keep, hash(g + 9.)); }
+vec3 phaseTone(float phase){
+  if (phase < .5) return vec3(.24, .10, .20);        // dawn
+  if (phase < 1.5) return vec3(.12, .25, .42);       // day
+  if (phase < 2.5) return vec3(.42, .17, .09);       // dusk
+  return vec3(.055, .085, .22);                      // night
+}
+void main(){
+  vec2 uv = gl_FragCoord.xy / uRes, p = (uv - .5) * vec2(uRes.x / uRes.y, 1.);                    // p: centered, y up, card is about 0.71 wide
+  vec3 V = normalize(vec3(-uTilt.x, uTilt.y, 1.)), L = normalize(vec3(.35 - uTilt.x * 1.6, .55 + uTilt.y * 1.6, .75)), H = normalize(L + V);      // eye and lamp, as seen from the tilting card
+  vec3 night = mix(vec3(.022, .028, .065), vec3(.05, .045, .12), uv.y);
+  float phaseIndex = mod(floor(uPhase), 4.);
+  float phaseBlend = smoothstep(0., 1., fract(uPhase));
+  vec3 sky = mix(phaseTone(phaseIndex), phaseTone(mod(phaseIndex + 1., 4.)), phaseBlend);
+  float horizon = exp(-pow((uv.y - .16) * 3.2, 2.));
+  vec3 col = night * (1.15 - dot(p, p)) + sky * horizon * .19;
+  // three sheets of stars at different depths slide over each other as the card turns
+  float st = stars(p + uTilt * .02, 26., .55) * .5 + stars(p + uTilt * .06 + 3.1, 15., .6) * .8 + stars(p + uTilt * .12 + 7.7, 8., .72) * 1.3;
+  // the radiant, upper right: meteors streak out of it, and tilting the card moves them along their tracks
+  vec2 r = p - vec2(.17, .2); float ang = atan(r.y, r.x), dist = length(r), spoke = floor(ang * 5.5 + .5), sa = spoke / 5.5, along = dot(r, vec2(cos(sa), sin(sa))), off = abs(dot(r, vec2(-sin(sa), cos(sa))));
+  float lane = hash(vec2(spoke, 4.)), head = fract(lane * 7. + uTilt.x * 1.4 + uTilt.y * .9 + uTime * .03) * .75 + .05;
+  float meteor = step(.45, lane) * smoothstep(.006, 0., off) * smoothstep(head - .22, head, along) * step(along, head) * step(0., along);
+  float rings = smoothstep(.55, 1., sin(dist * 150.)) * smoothstep(.62, .1, dist);               // fine concentric grooves around the radiant
+  float strip = smoothstep(.0, .012, uv.y - .285) * smoothstep(.0, .012, .345 - uv.y) * step(.5, fract((p.x + p.y) * 60.));      // a band of diagonal lines above the title
+  float frame = max(smoothstep(.018, .012, min(min(uv.x, 1. - uv.x) * uRes.x / uRes.y, min(uv.y, 1. - uv.y)) - .028), 0.) * step(.03, min(min(uv.x, 1. - uv.x) * uRes.x / uRes.y, min(uv.y, 1. - uv.y)) + .012);
+  float lit = st + meteor * 2. + rings * .5 + strip * .8 + frame * .55;
+  // grooves run in circles around the radiant, so the color they throw depends on which way they face the half-vector
+  float tone = dot(normalize(r + 1e-4), H.xy) * 2.2 + dist * 1.6 + dot(H.xy, vec2(1.7, 1.1)) * 2.;
+  float sweep = smoothstep(.2, 1., .5 + .5 * sin(dot(p, vec2(2.6, 3.4)) + uTilt.x * 10. + uTilt.y * 8.));      // foil is only bright where the angle is right, so a band of color travels across the card as it turns
+  col += foil(tone) * lit * (.1 + 1.5 * sweep) * (.5 + pow(max(H.z, 0.), 6.));
+  // glitter: every cell is a tiny mirror with its own facing; it fires only when the light bounces off it into the eye
+  vec2 gq = uv * vec2(90., 126.), gc = floor(gq); vec3 n = normalize(vec3(hash2(gc) - .5, .9)); float fire = pow(max(dot(n, H), 0.), 240.) * step(.5, hash(gc + 5.)) * smoothstep(.42, .05, length(fract(gq) - .5 - (hash2(gc + 2.) - .5) * .5));
+  col += mix(vec3(1.), foil(hash(gc) + tone * .3), .6) * fire * 3.2;
+  col += vec3(1., .97, .93) * (pow(max(H.z, 0.), 26.) * .06 + pow(max(dot(normalize(vec3(p * .9, 1.)), H), 0.), 90.) * .5);      // the lamp itself, sliding across the surface
+  gl_FragColor = vec4(col, 1.);
+}`;
+  const s = { rx: 6, ry: -14, vx: 0, vy: 0, tx: 6, ty: -14, turn: 0, foil: 0, want: 0, drag: null, over: false, idle: 0 };
+  let S = null; try { S = shader($('foil'), FRAG, { dpr: 2, frame }); } catch (e) { S = null; }
+  if (!S) document.querySelector('.front').style.background = 'conic-gradient(from 210deg at 70% 30%, #ff7ab8, #ffd76a, #7dffb4, #6ad8ff, #b48cff, #ff7ab8)';
+
+  const phaseOrigin = performance.now();
+  const fallbackFront = document.querySelector('.front');
+  const fallbackSkies = [
+    'conic-gradient(from 210deg at 70% 30%, #b77a96, #dfaa86, #53678f, #a56c91, #b77a96)',
+    'conic-gradient(from 210deg at 70% 30%, #6f91b8, #a5c4d2, #3f8d91, #7a9ac8, #6f91b8)',
+    'conic-gradient(from 210deg at 70% 30%, #cd8358, #d5b17b, #69517d, #a85f62, #cd8358)',
+    'conic-gradient(from 210deg at 70% 30%, #6475c1, #293e78, #141b3f, #7668a1, #6475c1)'
+  ];
+  let lastFallbackPhase = -1;
+
+  function frame(set, time, dt) {
+    s.idle += dt; s.foil += (s.want - s.foil) * Math.min(1, dt * 5);
+    if (!s.drag && !s.over && !reduced) { s.tx = 6 + Math.sin(time * .7) * 7; s.ty = s.turn - 14 + Math.sin(time * .5) * 13; }      // left alone, it sways so the foil keeps catching the light
+    if (!s.drag) { s.vx += ((s.tx - s.rx) * 90 - s.vx * 13) * dt; s.vy += ((s.ty - s.ry) * 70 - s.vy * 11) * dt; s.rx += s.vx * dt; s.ry += s.vy * dt; }
+    card.style.setProperty('--rx', s.rx.toFixed(2)); card.style.setProperty('--ry', s.ry.toFixed(2));
+    const local = ((s.ry + 90) % 360 + 360) % 360 - 90;                                           // the angle of whichever face is toward the viewer
+    set('uTilt', Math.sin((local > 90 ? local - 180 : local) * .01745), Math.sin(s.rx * .01745));
+    set('uFoil', s.foil);
+    const phaseElapsed = (performance.now() - phaseOrigin) / 1000;
+    const phaseSlot = Math.floor(phaseElapsed / 30);
+    const phaseProgress = phaseElapsed % 30;
+    const phaseFade = reduced ? 0 : Math.max(0, Math.min(1, (phaseProgress - 28.8) / 1.2));
+    const easedPhaseFade = phaseFade * phaseFade * (3 - 2 * phaseFade);
+    const phaseIndex = phaseSlot % 4;
+    set('uPhase', phaseIndex + easedPhaseFade);
+    if (!S && phaseIndex !== lastFallbackPhase) {
+      lastFallbackPhase = phaseIndex;
+      fallbackFront.style.background = fallbackSkies[phaseIndex];
+    }
+  }
+  if (!S) { let last = performance.now(); const loop = now => { frame(() => {}, now / 1000, Math.min(.05, (now - last) / 1000)); last = now; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+
+  scene.addEventListener('pointermove', e => {
+    const r = scene.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; s.over = true; s.idle = 0;
+    if (s.drag) { const dx = e.clientX - s.drag.x, dt = Math.max(4, e.timeStamp - s.drag.t) / 1000; s.ry += dx * .55; s.vy = s.vy * .5 + dx * .55 / dt * .5; s.rx = -y * 30; s.drag.x = e.clientX; s.drag.t = e.timeStamp; s.drag.far += Math.abs(dx); }
+    else { s.tx = -y * 34; s.ty = s.turn + x * 44; }
+  });
+  scene.addEventListener('pointerleave', () => { s.over = false; });
+  card.addEventListener('pointerdown', e => { card.setPointerCapture(e.pointerId); card.classList.add('held'); s.drag = { x: e.clientX, t: e.timeStamp, far: 0 }; s.vy = 0; });
+  const settle = () => { s.turn = Math.round((s.ry + s.vy * .18) / 180) * 180; s.ty = s.turn; s.tx = 6; card.setAttribute('aria-pressed', Math.abs(s.turn / 180) % 2 === 1); };      // a throw carries it round to whichever face its speed will reach
+  const drop = e => { if (!s.drag) return; const d = s.drag; s.drag = null; card.classList.remove('held'); if (e.timeStamp - d.t > 90) s.vy = 0; if (d.far < 5 && e.type === 'pointerup') { s.turn += 180; s.ty = s.turn; card.setAttribute('aria-pressed', Math.abs(s.turn / 180) % 2 === 1); } else settle(); };
+  card.addEventListener('pointerup', drop); card.addEventListener('pointercancel', drop);
+  card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.turn += 180; s.ty = s.turn; s.tx = 6; card.setAttribute('aria-pressed', Math.abs(s.turn / 180) % 2 === 1); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { s.over = true; s.ty += e.key === 'ArrowLeft' ? -12 : 12; } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { s.over = true; s.tx += e.key === 'ArrowUp' ? 8 : -8; } });
+  card.addEventListener('blur', () => { s.over = false; });
+  document.querySelectorAll('[name=foil]').forEach(n => n.addEventListener('change', () => { s.want = +n.value; }));
+})();
+</script>
 </body>
 </html>
