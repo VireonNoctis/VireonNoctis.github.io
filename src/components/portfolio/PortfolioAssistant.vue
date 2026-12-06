@@ -293,7 +293,6 @@ onBeforeUnmount(() => {
                       <AnimatedNumber :value="item.lines" />
                       <small>{{ item.group === "LANGUAGE" ? "GITHUB + LUNARX LINES" : "LUNARX LINES" }}</small>
                     </span>
-                  </span>
                     <img
                       v-if="item.logo"
                       class="assistant-stack-icon"
