@@ -27,7 +27,7 @@ FEED_URLS = {
     "artists": BASE_URL + "/topartists?period=overall",
     "tracks": BASE_URL + "/toptracks?period=overall",
 }
-OUTPUTS = (Path("public/lastfm-profile.json"), Path("lastfm-profile.json"))
+OUTPUT = Path("public/lastfm-profile.json")
 LFM_NS = "{https://www.last.fm/api}"
 USER_AGENT = "VireonPortfolioStats/3.0 (+https://vireonnoctis.github.io/)"
 
@@ -702,7 +702,7 @@ def preserve_matching_track_plays(
 def main() -> int:
     try:
         snapshot = build_snapshot(fetch_profile())
-        primary_output = OUTPUTS[0]
+        primary_output = OUTPUT
         if primary_output.is_file():
             try:
                 previous = json.loads(primary_output.read_text(encoding="utf-8"))
@@ -720,13 +720,12 @@ def main() -> int:
                 snapshot["generatedAt"] = previous.get("generatedAt", snapshot["generatedAt"])
 
         serialized = serialize_snapshot(snapshot)
-        if all(path.is_file() and path.read_text(encoding="utf-8") == serialized for path in OUTPUTS):
-            print("Last.fm data is unchanged and both published copies are synchronized.")
+        if primary_output.is_file() and primary_output.read_text(encoding="utf-8") == serialized:
+            print("Last.fm data is unchanged; the public snapshot is current.")
             return 0
 
-        for path in OUTPUTS:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(serialized, encoding="utf-8")
+        primary_output.parent.mkdir(parents=True, exist_ok=True)
+        primary_output.write_text(serialized, encoding="utf-8")
 
         plays = snapshot["currentTrackPlays"]
         print(

@@ -4,11 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  repository_dispatch:
-    types: [spotify_now_playing_updated, lastfm_profile_updated]
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -61,6 +59,7 @@ jobs:
               "dist/spotify-now-playing.json": Path("dist/spotify-now-playing.json").is_file(),
               "dist/lastfm-profile.json": Path("dist/lastfm-profile.json").is_file(),
               "dist/brands": Path("dist/brands").is_dir(),
+              "obsolete root copies removed": all(not Path(path).exists() for path in ("index.html", "brands", "config/icons", ".nojekyll", "lastfm-profile.json", "spotify-now-playing.json", "robots.txt", "sitemap.xml", "vireon-mark.svg", "vireon-preview.svg")),
               "no external Vite assets": not re.search(r'<script[^>]+src="/assets/|<link[^>]+href="/assets/', root.read_text() if root.is_file() else ""),
               "Ocean source document retained": Path("src/components/portfolio/ocean-theme.html").is_file() and "id=\"sea\"" in Path("src/components/portfolio/ocean-theme.html").read_text(),
               "Ocean iframe remains mounted across theme switches": ":srcdoc=\"oceanDocument\"" in Path("src/components/portfolio/OceanTheme.vue").read_text() and "v-if" not in Path("src/components/portfolio/OceanTheme.vue").read_text().split("<iframe", 1)[1].split("/>", 1)[0] and not Path("dist/ocean.html").exists(),
@@ -96,29 +95,6 @@ jobs:
           if not all(checks.values()):
               sys.exit(1)
           PY
-
-      - name: Publish root entrypoint for legacy Pages deployments
-        run: |
-          cp dist/index.html index.html
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish generated Pages entrypoint"
-
-            for attempt in 1 2 3; do
-              git fetch origin main
-              git rebase origin/main
-              if git push origin HEAD:main; then
-                break
-              fi
-              if [ "$attempt" -eq 3 ]; then
-                echo "Unable to publish the legacy Pages entrypoint after three attempts." >&2
-                exit 1
-              fi
-              sleep "$((attempt * 2))"
-            done
-          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

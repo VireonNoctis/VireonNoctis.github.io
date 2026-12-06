@@ -372,27 +372,24 @@ class LastFmRssTests(unittest.TestCase):
             "artist": None, "album": None, "track": None,
         })
 
-    def test_now_playing_snapshot_refreshes_its_timestamp_heartbeat(self):
+    def test_now_playing_snapshot_refreshes_the_public_timestamp_heartbeat(self):
         snapshot = MODULE.build_snapshot(self.feeds)
         snapshot["recentTrack"]["nowPlaying"] = True
         previous = {**snapshot, "generatedAt": "2026-12-05T17:38:00Z"}
         fresh = {**snapshot, "generatedAt": "2026-12-05T17:43:00Z"}
 
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory) / "lastfm-profile.json"
             public = Path(directory) / "public" / "lastfm-profile.json"
             public.parent.mkdir(parents=True)
-            root.write_text(MODULE.serialize_snapshot(previous), encoding="utf-8")
             public.write_text(MODULE.serialize_snapshot(previous), encoding="utf-8")
 
-            with patch.object(MODULE, "OUTPUTS", (public, root)), patch.object(
+            with patch.object(MODULE, "OUTPUT", public), patch.object(
                 MODULE, "fetch_profile", return_value=self.feeds
             ), patch.object(MODULE, "build_snapshot", return_value=fresh):
                 self.assertEqual(MODULE.main(), 0)
 
-            self.assertEqual(json.loads(root.read_text(encoding="utf-8"))["generatedAt"], fresh["generatedAt"])
             self.assertEqual(json.loads(public.read_text(encoding="utf-8"))["generatedAt"], fresh["generatedAt"])
-
+            self.assertFalse((Path(directory) / "lastfm-profile.json").exists())
     def test_recent_mirror_items_are_sorted_and_duplicate_rows_are_removed(self):
         recent_feed = feed(
             """
@@ -416,7 +413,7 @@ class LastFmRssTests(unittest.TestCase):
         self.assertEqual(recent[0]["timestamp"], 1796489820)
         self.assertEqual(len(recent), 3)
 
-    def test_main_synchronizes_the_root_copy_without_faking_a_new_timestamp(self):
+    def test_main_updates_only_the_public_snapshot_without_faking_a_new_timestamp(self):
         snapshot = MODULE.build_snapshot(self.feeds)
         previous = {**snapshot, "generatedAt": "2026-12-01T18:46:00Z"}
         serialized = MODULE.serialize_snapshot(previous)
@@ -428,14 +425,13 @@ class LastFmRssTests(unittest.TestCase):
             public.write_text(serialized, encoding="utf-8")
             root.write_text('{"schemaVersion":1}', encoding="utf-8")
 
-            with patch.object(MODULE, "OUTPUTS", (public, root)), patch.object(
+            with patch.object(MODULE, "OUTPUT", public), patch.object(
                 MODULE, "fetch_profile", return_value=self.feeds
             ):
                 self.assertEqual(MODULE.main(), 0)
 
-            self.assertEqual(root.read_text(encoding="utf-8"), serialized)
             self.assertEqual(public.read_text(encoding="utf-8"), serialized)
-
+            self.assertEqual(root.read_text(encoding="utf-8"), '{"schemaVersion":1}')
     def test_generated_timestamp_alone_does_not_count_as_a_data_change(self):
         snapshot = MODULE.build_snapshot(self.feeds)
         previous = {**snapshot, "generatedAt": "2026-01-01T00:00:00Z"}

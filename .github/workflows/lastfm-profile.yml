@@ -40,25 +40,22 @@ jobs:
       - name: Scrape public Last.fm profile and refresh RSS chart data
         run: python scripts/refresh-lastfm.py
 
-      - name: Publish changed profile data
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Publish changed public profile data
         run: |
-          if git diff --quiet -- public/lastfm-profile.json lastfm-profile.json; then
+          if git diff --quiet -- public/lastfm-profile.json; then
             echo "Last.fm data is unchanged."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/lastfm-profile.json lastfm-profile.json
+          git add public/lastfm-profile.json
           git commit -m "chore: refresh public Last.fm profile"
 
           for attempt in 1 2 3; do
             git fetch origin main
             git rebase origin/main
             if git push origin HEAD:main; then
-              gh api --method POST "repos/${GITHUB_REPOSITORY}/dispatches" -f event_type=lastfm_profile_updated
               exit 0
             fi
             sleep "$((attempt * 2))"
