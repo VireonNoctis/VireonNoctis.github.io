@@ -334,7 +334,7 @@ def parse_public_profile_html(markup: str) -> dict[str, Any]:
 
 
 def count_from_text(value: str) -> int | None:
-    match = re.search(r"\\d[\\d,]*", str(value))
+    match = re.search(r"\d[\d,]*", str(value))
     return integer(match.group(0)) if match else None
 
 
