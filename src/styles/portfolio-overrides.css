@@ -626,6 +626,6 @@ body { color: var(--paper); }
 
 
 /* Thinking orb belongs to the reply region while a response is being formed. */
-.assistant-thinking-state { display:flex; align-items:center; gap:12px; min-height:44px; }
-.assistant-thinking-state .assistant-thinking-orb { width:32px; height:32px; flex:0 0 32px; }
-.assistant-thinking-state .assistant-thinking-orb canvas { width:32px; height:32px; max-width:none; }
+.assistant-thinking-state { display:flex; width:100%; align-items:center; justify-content:flex-start; flex-direction:row; gap:12px; min-height:44px; margin-inline:0; text-align:left; }
+.assistant-thinking-state .assistant-thinking-orb { width:32px; height:32px; flex:0 0 32px; margin:0; }
+.assistant-thinking-state .assistant-thinking-orb canvas { display:block; width:32px; height:32px; max-width:none; }
