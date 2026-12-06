@@ -1,24 +1,24 @@
 {
   "schemaVersion": 7,
-  "generatedAt": "2026-12-06T17:00:17Z",
+  "generatedAt": "2026-12-06T17:57:54Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93176,
+    "scrobbles": 93192,
     "artists": 4192,
-    "lovedTracks": 409
+    "lovedTracks": 410
   },
   "recentTrack": {
-    "name": "CENTERSTAGE (feat. Roy Blair)",
-    "artist": "Don Toliver",
-    "album": "NITROUS",
-    "url": "https://www.last.fm/music/Don+Toliver/_/CENTERSTAGE+(feat.+Roy+Blair)",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/8500ccabd2fc21f494e14397c83ba969.jpg",
+    "name": "Nice Guy (with Jessie Reyez)",
+    "artist": "Eminem",
+    "album": "Kamikaze",
+    "url": "https://www.last.fm/music/Eminem/_/Nice+Guy+(with+Jessie+Reyez)",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/878a85c48fae1bb417ce736c6c53687a.jpg",
     "nowPlaying": false,
-    "timestamp": 1796567760
+    "timestamp": 1796579580
   },
   "currentTrackPlays": {
-    "artist": 896,
+    "artist": 1792,
     "album": null,
     "track": null
   }
