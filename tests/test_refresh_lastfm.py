@@ -117,7 +117,8 @@ class LastFmRssTests(unittest.TestCase):
         stale_rss = feed(
             """
             <item><lfm:artist>Don Toliver</lfm:artist><lfm:track>TF?</lfm:track>
-              <lfm:album>Old Album</lfm:album><pubDate>Sat, 05 Dec 2026 18:00:00 -0000</pubDate>
+              <lfm:album>Old Album</lfm:album><lfm:date_uts>1796300000</lfm:date_uts>
+              <pubDate>Sat, 05 Dec 2026 18:00:00 -0000</pubDate>
             </item>
             """,
             93094,
