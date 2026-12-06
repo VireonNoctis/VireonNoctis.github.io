@@ -616,6 +616,8 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     source_type = (
         "public Last.fm profile and artist library HTML with RSS chart data"
         if profile_page_available and has_library_charts
+        else "public Last.fm artist library HTML with RSS chart data"
+        if has_library_charts
         else "public Last.fm profile HTML with available RSS chart data"
         if profile_page_available and any(name in feeds for name in FEED_URLS)
         else "public Last.fm profile HTML"
