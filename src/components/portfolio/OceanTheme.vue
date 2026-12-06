@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
+import oceanDocument from "./ocean-theme.html?raw";
 
 const emit = defineEmits<{
   "theme-target": [target: HTMLElement];
@@ -35,7 +36,7 @@ onBeforeUnmount(() => {
     <iframe
       ref="frame"
       class="ocean-theme-frame"
-      src="/ocean.html"
+      :srcdoc="oceanDocument"
       title="Vireon ocean theme"
       loading="eager"
       @load="resizeFrame"
