@@ -120,7 +120,7 @@ export function usePortfolioPage() {
   function isFormatLanguage(name: string): boolean {
     return formatLanguages.has(name.trim().toLowerCase());
   }
-  const lunarX = {
+  const projectFigures = {
     files: 1_026,
     lines: 864_000,
     characters: 69_000_000,
@@ -140,11 +140,11 @@ export function usePortfolioPage() {
     ]
   };
   const portfolioTotals = computed(() => ({
-    lines: (codeStats.value?.totals.lines ?? 0) + lunarX.lines,
-    characters: (codeStats.value?.totals.characters ?? 0) + lunarX.characters,
-    files: (codeStats.value?.totals.files ?? 0) + lunarX.files,
-    words: (codeStats.value?.totals.words ?? 0) + lunarX.words,
-    repositories: (codeStats.value?.totals.repositories ?? 0) + lunarX.repositories,
+    lines: (codeStats.value?.totals.lines ?? 0) + projectFigures.lines,
+    characters: (codeStats.value?.totals.characters ?? 0) + projectFigures.characters,
+    files: (codeStats.value?.totals.files ?? 0) + projectFigures.files,
+    words: (codeStats.value?.totals.words ?? 0) + projectFigures.words,
+    repositories: (codeStats.value?.totals.repositories ?? 0) + projectFigures.repositories,
     stars: codeStats.value?.totals.stars ?? 0,
     forks: codeStats.value?.totals.forks ?? 0,
     commits: codeStats.value?.githubActivity?.totalCommits ?? 0
@@ -168,7 +168,7 @@ export function usePortfolioPage() {
 
       });
     }
-    for (const estimate of lunarX.languages) {
+    for (const estimate of projectFigures.languages) {
       const current = combined.get(estimate.name);
       if (current) {
         current.lines += estimate.lines;
@@ -202,7 +202,7 @@ export function usePortfolioPage() {
         byFramework.set(name, entry);
       }
     }
-    for (const estimate of lunarX.frameworks) {
+    for (const estimate of projectFigures.frameworks) {
       const entry = byFramework.get(estimate.name) ?? { repositories: new Set<string>(), lines: 0 };
       entry.lines += estimate.lines;
 
