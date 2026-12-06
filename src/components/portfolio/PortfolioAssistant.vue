@@ -69,16 +69,16 @@ const answer = computed(() => {
     const totalLines = stackItems.value.reduce((sum, item) => sum + item.lines, 0);
     const githubRepositories = stackItems.value.reduce((sum, item) => sum + item.repositories, 0);
     if (selectedTopic.value === "languages") return responseVariant([
-      `The language view combines GitHub's repository scan with LunarX project estimates. It covers ${stackItems.value.length} languages and ${formatCount(totalLines)} tracked lines; ${leader?.name ?? "The leading language"} is currently at the top.`,
-      `These language totals merge GitHub's current code scan with LunarX estimates. The rows are ordered by combined lines, with ${leader?.name ?? "the leading language"} first.`
+      `The language view covers ${stackItems.value.length} languages and ${formatCount(totalLines)} tracked lines; ${leader?.name ?? "The leading language"} is currently at the top.`,
+      `The language list is ordered by tracked lines, with ${leader?.name ?? "the leading language"} first.`
     ]);
     if (selectedTopic.value === "frameworks") return responseVariant([
-      `GitHub identifies framework usage across ${formatCount(githubRepositories)} repository matches, while LunarX contributes ${formatCount(totalLines)} estimated lines for this list. Each row keeps the two sources separate.`,
-      `This breakdown pairs GitHub repository usage with LunarX line estimates. ${leader?.name ?? "The leading framework"} currently has the largest LunarX footprint in the list.`
+      `The framework view spans ${formatCount(githubRepositories)} repository matches and ${formatCount(totalLines)} tracked lines.`,
+      `${leader?.name ?? "The leading framework"} currently leads the framework breakdown by tracked lines.`
     ]);
     if (selectedTopic.value === "graphics") return responseVariant([
-      `The graphics view combines GitHub repository detection with LunarX estimates for WebGL and Three.js: ${formatCount(githubRepositories)} repository matches and ${formatCount(totalLines)} tracked lines.`,
-      `These rendering tools are measured from two angles: GitHub repository usage and LunarX's project line estimates. The source for each number is labelled beside it.`
+      `The graphics view covers ${formatCount(githubRepositories)} repository matches and ${formatCount(totalLines)} tracked lines for WebGL and Three.js.`,
+      "The rendering layer focuses on WebGL and Three.js, with their tracked line totals shown below."
     ]);
     return responseVariant([
       `The full-stack view combines ${stackItems.value.length} language and framework entries, with ${formatCount(totalLines)} tracked lines and GitHub framework usage shown separately.`,
@@ -89,9 +89,9 @@ const answer = computed(() => {
   if (selectedQuestion.value === "metrics") {
     const totals = context.portfolioTotals;
     return responseVariant([
-      `The combined footprint is ${formatCount(totals.lines)} lines across ${formatCount(totals.files)} files, with ${formatCount(totals.characters)} characters and ${formatCount(totals.words)} words tracked by GitHub and LunarX.`,
-      `GitHub's repository scan and LunarX estimates currently add up to ${formatCount(totals.lines)} lines, ${formatCount(totals.files)} files and ${formatCount(totals.words)} words.`,
-      `The overall count is ${formatCount(totals.lines)} lines. That total combines the current GitHub scan with LunarX's project estimates; the four metrics below show the breakdown.`
+      `The tracked footprint is ${formatCount(totals.lines)} lines across ${formatCount(totals.files)} files, with ${formatCount(totals.characters)} characters and ${formatCount(totals.words)} words.`,
+      `Current totals show ${formatCount(totals.lines)} lines, ${formatCount(totals.files)} files and ${formatCount(totals.words)} words across the tracked projects.`,
+      `The overall count is ${formatCount(totals.lines)} lines; the four metrics below show the breakdown.`
     ]);
   }
 
@@ -161,10 +161,10 @@ const stackItems = computed<StackItem[]>(() => {
 const visibleStackItems = computed(() => stackExpanded.value ? stackItems.value : stackItems.value.slice(0, 5));
 const canExpandStack = computed(() => stackItems.value.length > 5);
 const metrics = computed(() => [
-  { label: "Lines of code", value: context.portfolioTotals.lines, note: "GitHub + LunarX" },
-  { label: "Files", value: context.portfolioTotals.files, note: "GitHub + LunarX" },
-  { label: "Characters", value: context.portfolioTotals.characters, note: "GitHub + LunarX" },
-  { label: "Words", value: context.portfolioTotals.words, note: "GitHub + LunarX" }
+  { label: "Lines of code", value: context.portfolioTotals.lines, note: "TOTAL" },
+  { label: "Files", value: context.portfolioTotals.files, note: "TOTAL" },
+  { label: "Characters", value: context.portfolioTotals.characters, note: "TOTAL" },
+  { label: "Words", value: context.portfolioTotals.words, note: "TOTAL" }
 ]);
 
 function beginTyping() {
@@ -291,7 +291,6 @@ onBeforeUnmount(() => {
     <div class="evidence-console">
       <div class="evidence-console-head">
         <span class="assistant-console-brand"><i class="live-dot"></i> VIREON ASSISTANT
-          <ThinkingOrb v-if="thinking" label="Composing response" state="composing" :size="32" />
         </span>
         <span>{{ status }}</span>
       </div>
@@ -303,6 +302,7 @@ onBeforeUnmount(() => {
             <span><strong>Vireon</strong><small>ASSISTANT</small></span>
           </div>
           <div v-if="thinking && !isTyping" class="assistant-thinking-state" role="status" aria-live="polite">
+            <ThinkingOrb label="Composing response" state="composing" :size="32" />
             <span>{{ thoughtText }}</span>
           </div>
           <template v-else>
@@ -321,7 +321,7 @@ onBeforeUnmount(() => {
             <div v-if="selectedQuestion === 'stack' && selectedTopic" class="assistant-stack">
               <div class="assistant-stack-heading">
                 <strong>{{ topics.find((topic) => topic.id === selectedTopic)?.label }}</strong>
-                <span>GITHUB + LUNARX</span>
+                <span>STACK DETAIL</span>
               </div>
               <div class="assistant-stack-list">
                 <div v-for="item in visibleStackItems" :key="item.group + item.name" class="assistant-stack-row">
@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
                     </span>
                     <span v-if="item.lines > 0" class="assistant-stack-count">
                       <AnimatedNumber :value="item.lines" />
-                      <small>{{ item.group === "LANGUAGE" ? "GITHUB + LUNARX LINES" : "LUNARX LINES" }}</small>
+                      <small>LINES</small>
                     </span>
                     <img
                       v-if="item.logo"
