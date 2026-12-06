@@ -120,6 +120,9 @@ jobs:
         with:
           enablement: true
 
+      # Do not rerun this job's failed deploy step in the same workflow run:
+      # each attempt creates another github-pages artifact with the same name.
+      # Start a fresh workflow run instead, so deploy-pages sees exactly one.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
