@@ -46,7 +46,7 @@
   <rect x="866" y="126" width="252" height="100" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
   <text x="882" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">PORTFOLIO DATA</text>
   <text x="882" y="177" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Assistant context</text>
-  <text x="882" y="194" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">GitHub scan + LunarX</text>
+  <text x="882" y="194" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">GitHub scan + project totals</text>
   <text x="882" y="210" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Totals, stack and contacts</text>
 
   <path d="M220 418H280" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
