@@ -83,9 +83,6 @@
       <p>Software, developer tools and connected experiences, from the first interaction to the underlying system.</p>
     </div>
   </div>
-  <div class="docks" data-rise style="--i:4">
-    <div class="dock glass" role="group" aria-label="Time of day"><div class="seg" aria-label="Time of day"><button type="button" data-hour="0" aria-pressed="false">Dawn</button><button type="button" data-hour="1" aria-pressed="false">Day</button><button type="button" data-hour="2" aria-pressed="false">Dusk</button><button type="button" data-hour="3" aria-pressed="false">Night</button></div></div>
-  </div>
 </main>
 <div class="grain" aria-hidden="true"></div>
 
@@ -363,6 +360,11 @@ void main(){
     event.preventDefault();
     hourButtons[next]?.focus();
     setHour(next);
+  });
+  window.addEventListener("message", event => {
+    const message = event.data;
+    if (event.source !== window.parent || !message || message.type !== "vireon:ocean-set-hour") return;
+    setHour(message.hour);
   });
   window.addEventListener("vireon:ocean-activate", redraw);
   window.addEventListener("vireon:ocean-deactivate", () => { S?.sleep(); });
