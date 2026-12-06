@@ -145,36 +145,12 @@
 
     .copy { max-width: 420px; }
 
-    .eyebrow,
-    .phase-line,
-    .dock-label,
     .instruction,
-    .footer,
-    .card-meta,
     .back-kicker,
     .back-number {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       text-transform: uppercase;
       letter-spacing: .16em;
-    }
-
-    .eyebrow {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      margin: 0 0 27px;
-      color: #A7ABBA;
-      font-size: 9px;
-      line-height: 1.5;
-    }
-
-    .eyebrow-mark {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border: 1px solid rgba(238,240,248,.72);
-      border-radius: 50%;
-      box-shadow: 0 0 12px rgba(122,140,255,.45);
     }
 
     h1 {
@@ -202,7 +178,6 @@
     .home-link {
       display: inline-flex;
       align-items: center;
-      gap: 22px;
       margin-top: 35px;
       padding: 0 0 10px;
       border-bottom: 1px solid rgba(238,240,248,.42);
@@ -211,16 +186,10 @@
       letter-spacing: .13em;
       text-decoration: none;
       text-transform: uppercase;
-      transition: gap 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms ease;
+      transition: border-color 220ms ease;
     }
 
-    .home-link span {
-      font: 17px/1 ui-sans-serif, system-ui, sans-serif;
-      transition: transform 220ms ease;
-    }
-
-    .home-link:hover { gap: 30px; border-color: var(--foil-color); }
-    .home-link:hover span { transform: translate(3px,-3px); }
+    .home-link:hover { border-color: var(--foil-color); }
     .home-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 7px; }
 
     .card-column {
@@ -484,15 +453,6 @@
       letter-spacing: .12em;
     }
 
-    .card-hint {
-      margin: 0;
-      color: #777D90;
-      font: 9px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-      letter-spacing: .1em;
-      text-align: center;
-      text-transform: uppercase;
-    }
-
     .controls {
       display: grid;
       align-content: center;
@@ -501,35 +461,6 @@
       width: 100%;
       max-width: 280px;
       justify-self: end;
-    }
-
-    .phase-line {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 9px;
-      color: #858B9D;
-      font-size: 8px;
-      line-height: 1.6;
-    }
-
-    .phase-dot {
-      width: 6px;
-      height: 6px;
-      flex: 0 0 auto;
-      border-radius: 50%;
-      background: var(--phase-color);
-      box-shadow: 0 0 12px color-mix(in srgb, var(--phase-color) 75%, transparent);
-      transition: background 1800ms ease, box-shadow 1800ms ease;
-    }
-
-    .phase-name { color: #DCE0EE; }
-
-    .phase-timer {
-      flex-basis: 100%;
-      padding-left: 15px;
-      color: #5F6576;
-      font-size: 7px;
     }
 
     .foil-dock {
@@ -623,22 +554,6 @@
       text-transform: none;
     }
 
-    .footer {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      width: min(1320px, calc(100% - 64px));
-      margin: -35px auto 0;
-      padding: 0 0 28px;
-      color: #545B6C;
-      font-size: 8px;
-      line-height: 1.5;
-    }
-
-    .footer span:last-child { color: #707789; }
-
     @media (max-width: 900px) {
       .stage {
         grid-template-columns: minmax(0, 1fr);
@@ -654,7 +569,6 @@
         text-align: center;
       }
 
-      .eyebrow { justify-content: center; }
       h1 { max-width: 14ch; margin-inline: auto; }
       .copy-lines { margin-top: 19px; }
       .home-link { margin-top: 23px; }
@@ -667,31 +581,21 @@
         gap: 15px;
       }
 
-      .phase-line { justify-content: center; }
-      .phase-timer { flex-basis: auto; padding-left: 0; }
       .instruction { max-width: none; text-align: center; }
-      .footer { margin-top: -28px; }
-    }
+}
 
     @media (max-width: 520px) {
       .stage { gap: 31px; }
       .copy { max-width: 360px; }
-      .eyebrow { margin-bottom: 20px; font-size: 8px; }
       h1 { font-size: clamp(34px, 9vw, 44px); }
       .copy-lines { font-size: 12px; }
       .card-space { width: min(350px, 76vw, 46vh); }
-      .footer {
-        width: calc(100% - 40px);
-        font-size: 7px;
-        letter-spacing: .1em;
-      }
-    }
+}
 
     @media (max-height: 720px) and (min-width: 901px) {
       .stage { padding-block: 34px 62px; gap: 34px; }
       .card-space { width: min(310px, 72vw, 46vh); }
-      .footer { margin-top: -28px; }
-    }
+}
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
@@ -715,13 +619,13 @@
 
   <main class="stage" aria-label="Vireon observatory access pass">
     <section class="copy" aria-labelledby="page-title">
-      <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> VIREON / ERROR 404 · OUTSIDE THE INDEX</p>
+      
       <h1 id="page-title">A ticket you will keep in a drawer for twenty years.</h1>
       <div class="copy-lines">
-        <p>This coordinate is not in the collection.</p>
-        <p>The observatory is still open. Your way back is below.</p>
+        <p>An observatory pass for the Perseid season.</p>
+        <p>One guest. Dusk until dawn.</p>
       </div>
-      <a class="home-link" href="/">Return to the beginning <span aria-hidden="true">↗</span></a>
+      <a class="home-link" href="/">Return to Vireon</a>
     </section>
 
     <section class="card-column" aria-label="Interactive observatory pass">
@@ -765,16 +669,9 @@
           </span>
         </button>
       </div>
-      <p class="card-hint">A small object for a very large sky</p>
     </section>
 
     <aside class="controls" aria-label="Card finish and sky cycle">
-      <div class="phase-line" aria-live="off">
-        <span class="phase-dot" aria-hidden="true"></span>
-        <span>SKY / <span class="phase-name" id="phase-name">DAWN</span></span>
-        <span class="phase-timer">PHASE SHIFTS EVERY 30 SECONDS</span>
-      </div>
-
       <fieldset class="foil-dock">
         <legend>Foil</legend>
         <div class="foil-options">
@@ -788,14 +685,10 @@
         </div>
       </fieldset>
 
-      <p class="instruction">Drag sideways to turn. Press Enter to flip. Arrow keys tilt the pass.</p>
+      <p class="instruction">Drag sideways to spin. Press Enter to turn it over. Use the arrow keys to tilt.</p>
     </aside>
   </main>
 
-  <footer class="footer">
-    <span>VIREON NOCTIS / OBSERVATORY ACCESS</span>
-    <span>THE SKY WILL KEEP MOVING</span>
-  </footer>
 
   <script>
     (() => {
@@ -806,9 +699,7 @@
       const canvas = document.getElementById("foil-canvas");
       const frontFace = document.getElementById("front-face");
       const backFace = document.getElementById("back-face");
-      const phaseName = document.getElementById("phase-name");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-      const phaseNames = ["DAWN", "DAY", "DUSK", "NIGHT"];
       const phaseColors = ["#B77A96", "#6F91B8", "#CD8358", "#6475C1"];
       const foilColors = ["#7A8CFF", "#3FE0C0", "#F0B24A"];
       const cycleOrigin = performance.now();
@@ -1087,7 +978,6 @@
 
         if (phaseIndex !== previousPhase) {
           previousPhase = phaseIndex;
-          phaseName.textContent = phaseNames[phaseIndex];
           document.documentElement.style.setProperty("--phase-color", phaseColors[phaseIndex]);
         }
 
