@@ -145,10 +145,11 @@ onMounted(() => {
   window.addEventListener("resize", syncScroll, { passive: true });
   themeObserver = new MutationObserver(() => {
     syncScroll();
-    if (document.documentElement.dataset.theme !== "ocean" && !spaceExperienceStarted && !spaceActivationFrame) {
+    if (document.documentElement.dataset.theme !== "ocean" && !spaceActivationFrame) {
       spaceActivationFrame = window.requestAnimationFrame(() => {
         spaceActivationFrame = 0;
         activateSpaceExperience();
+        window.dispatchEvent(new Event("vireon:space-activate"));
       });
     }
   });
@@ -157,7 +158,10 @@ onMounted(() => {
     attributeFilter: ["data-theme"]
   });
   syncScroll();
-  activateSpaceExperience();
+  if (document.documentElement.dataset.theme !== "ocean") {
+    activateSpaceExperience();
+    window.dispatchEvent(new Event("vireon:space-activate"));
+  }
 
   const themeTarget = document.createElement("div");
   themeTarget.className = "theme-switcher-slot";
