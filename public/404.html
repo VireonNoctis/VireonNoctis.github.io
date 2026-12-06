@@ -235,6 +235,7 @@
       position: relative;
       width: min(350px, 76vw, 46vh);
       aspect-ratio: 5 / 7;
+      container-type: inline-size;
       perspective: 1300px;
       isolation: isolate;
     }
@@ -425,7 +426,7 @@
       line-height: 1.6;
     }
 
-    .back h2 {
+    .back .back-heading {
       margin: 0;
       font-size: clamp(21px, 7cqw, 28px);
       font-weight: 590;
@@ -714,7 +715,7 @@
 
   <main class="stage" aria-label="Vireon observatory access pass">
     <section class="copy" aria-labelledby="page-title">
-      <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> VIREON / OUTSIDE THE INDEX</p>
+      <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> VIREON / ERROR 404 · OUTSIDE THE INDEX</p>
       <h1 id="page-title">A ticket you will keep in a drawer for twenty years.</h1>
       <div class="copy-lines">
         <p>This coordinate is not in the collection.</p>
@@ -755,7 +756,7 @@
               <span class="back-number">ACCESS CLASS 01 · 0412</span>
             </span>
             <span class="back-copy">
-              <h2>Keep your eyes on the sky.</h2>
+              <span class="back-heading">Keep your eyes on the sky.</span>
               <p>Present this pass at the north gate after sunset. Follow the ridge markers to the upper deck.</p>
               <p>One guest. One clear night. No reservations required.</p>
             </span>
@@ -822,7 +823,6 @@
       let frameRequest = 0;
       let lastFrame = 0;
       let previousPhase = -1;
-      let previousFinish = 0;
       let finishFrom = 0;
       let finishTarget = 0;
       let finishStarted = 0;
@@ -885,11 +885,11 @@
         "  vec2 grid = (uv + vec2(u_tilt.x * slide, u_tilt.y * slide * 0.38)) * vec2(cells * aspect, cells);",
         "  vec2 id = floor(grid);",
         "  vec2 local = fract(grid);",
-        "  vec2 point = vec2(hash21(id + 12.7), hash21(id + 47.3));",
+        "  vec2 point = vec2(hash21(id + vec2(12.7)), hash21(id + vec2(47.3)));",
         "  float radius = length((local - point) * vec2(1.0, 1.0));",
-        "  float exists = step(1.0 - density, hash21(id + 83.1));",
+        "  float exists = step(1.0 - density, hash21(id + vec2(83.1)));",
         "  float core = 1.0 - smoothstep(0.012, 0.042, radius);",
-        "  return core * exists * (0.28 + 0.72 * hash21(id + 5.4));",
+        "  return core * exists * (0.28 + 0.72 * hash21(id + vec2(5.4)));",
         "}",
 
         "vec3 phaseColor(float phaseIndex) {",
@@ -972,14 +972,14 @@
         "  vec2 glitterGrid = uv * vec2(90.0, 126.0);",
         "  vec2 glitterCell = floor(glitterGrid);",
         "  vec2 glitterLocal = fract(glitterGrid) - 0.5;",
-        "  float mirrorAlive = step(0.5, hash21(glitterCell + 101.2));",
-        "  float mirrorZ = mix(0.45, 0.999, hash21(glitterCell + 17.8));",
-        "  float mirrorAngle = TAU * hash21(glitterCell + 42.6);",
+        "  float mirrorAlive = step(0.5, hash21(glitterCell + vec2(101.2)));",
+        "  float mirrorZ = mix(0.45, 0.999, hash21(glitterCell + vec2(17.8)));",
+        "  float mirrorAngle = TAU * hash21(glitterCell + vec2(42.6));",
         "  float mirrorRadius = sqrt(max(0.0, 1.0 - mirrorZ * mirrorZ));",
         "  vec3 mirrorFacing = vec3(cos(mirrorAngle) * mirrorRadius, sin(mirrorAngle) * mirrorRadius, mirrorZ);",
         "  float mirrorFire = pow(max(dot(mirrorFacing, H), 0.0), 240.0) * mirrorAlive;",
         "  float mirrorShape = 1.0 - smoothstep(0.075, 0.19, length(glitterLocal));",
-        "  vec3 mirrorHue = foilTone(hash21(glitterCell + 8.4) * 4.0 - 1.0);",
+        "  vec3 mirrorHue = foilTone(hash21(glitterCell + vec2(8.4)) * 4.0 - 1.0);",
         "  float glitter = mirrorFire * mirrorShape * 1.65;",
         "  color += glitter * mix(vec3(1.0), mirrorHue, 0.42);",
 
@@ -1296,6 +1296,7 @@
         ticket.classList.remove("dragging");
         if (wasDragging) {
           suppressClick = true;
+          window.setTimeout(() => { suppressClick = false; }, 250);
           const projected = spin + spinVelocity * 18;
           spinTarget = Math.round(projected / 180) * 180;
           spinVelocity *= 0.72;
