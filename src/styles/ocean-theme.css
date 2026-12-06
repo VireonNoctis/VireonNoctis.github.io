@@ -198,3 +198,57 @@ html[data-theme="ocean"] .genre-bar i { background: var(--ocean-accent-10) !impo
     animation: none !important;
   }
 }
+
+
+/* Time-of-day controls live above the app layer so their clicks reach Vue,
+   not the decorative Ocean iframe beneath the full-page content. */
+.ocean-time-control {
+  position: fixed;
+  z-index: 145;
+  top: clamp(14px, 2.2vw, 28px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 32px);
+  padding: 5px;
+  border: 1px solid var(--ocean-edge);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ocean-glass) 78%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 8px 28px rgba(0,0,0,.18);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.ocean-time-control button {
+  min-width: 54px;
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ocean-dim);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 180ms ease, background 180ms ease, text-shadow 180ms ease;
+}
+.ocean-time-control button[aria-pressed="true"] {
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  text-shadow: 0 0 12px rgba(255,255,255,.46);
+}
+.ocean-time-control button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 560px) {
+  .ocean-time-control {
+    top: 72px;
+  }
+}
