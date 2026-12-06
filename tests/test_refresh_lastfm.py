@@ -330,6 +330,48 @@ class LastFmRssTests(unittest.TestCase):
         })
         self.assertIn("artist library HTML", snapshot["sourceType"])
 
+    def test_unavailable_chart_pages_preserve_counts_for_the_same_track(self):
+        snapshot = {
+            "recentTrack": {"name": "Track A", "artist": "Artist A", "album": "Album A"},
+            "currentTrackPlays": {"artist": None, "album": None, "track": None},
+        }
+        previous = {
+            "recentTrack": {"name": "Track A", "artist": "Artist A", "album": "Album A"},
+            "currentTrackPlays": {"artist": 12, "album": 7, "track": 4},
+        }
+        MODULE.preserve_matching_track_plays(snapshot, previous)
+        self.assertEqual(snapshot["currentTrackPlays"], {
+            "artist": 12, "album": 7, "track": 4,
+        })
+
+    def test_unavailable_album_chart_does_not_restore_another_album_count(self):
+        snapshot = {
+            "recentTrack": {"name": "Track A", "artist": "Artist A", "album": "New Album"},
+            "currentTrackPlays": {"artist": None, "album": None, "track": None},
+        }
+        previous = {
+            "recentTrack": {"name": "Track A", "artist": "Artist A", "album": "Old Album"},
+            "currentTrackPlays": {"artist": 12, "album": 7, "track": 4},
+        }
+        MODULE.preserve_matching_track_plays(snapshot, previous)
+        self.assertEqual(snapshot["currentTrackPlays"], {
+            "artist": 12, "album": None, "track": 4,
+        })
+
+    def test_unavailable_chart_pages_do_not_preserve_counts_for_a_new_track(self):
+        snapshot = {
+            "recentTrack": {"name": "Track B", "artist": "Artist A", "album": "Album A"},
+            "currentTrackPlays": {"artist": None, "album": None, "track": None},
+        }
+        previous = {
+            "recentTrack": {"name": "Track A", "artist": "Artist A", "album": "Album A"},
+            "currentTrackPlays": {"artist": 12, "album": 7, "track": 4},
+        }
+        MODULE.preserve_matching_track_plays(snapshot, previous)
+        self.assertEqual(snapshot["currentTrackPlays"], {
+            "artist": None, "album": None, "track": None,
+        })
+
     def test_now_playing_snapshot_refreshes_its_timestamp_heartbeat(self):
         snapshot = MODULE.build_snapshot(self.feeds)
         snapshot["recentTrack"]["nowPlaying"] = True
