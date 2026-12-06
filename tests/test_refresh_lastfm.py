@@ -210,6 +210,40 @@ class LastFmRssTests(unittest.TestCase):
         self.assertFalse(recent[1]["nowPlaying"])
         self.assertEqual(recent[1]["timestamp"], 1796492280)
 
+    def test_rss_item_nowplaying_attribute_is_respected(self):
+        recent_feed = feed(
+            """
+            <item nowplaying="true">
+              <lfm:artist>Current Artist</lfm:artist>
+              <lfm:track>Current Track</lfm:track>
+              <lfm:album>Current Album</lfm:album>
+              <lfm:date_uts>1796407554</lfm:date_uts>
+            </item>
+            """,
+            92739,
+        )
+        _, _, items = MODULE.parse_feed(recent_feed)
+        recent = MODULE.parse_recent(items)
+        self.assertEqual(recent[0]["name"], "Current Track")
+        self.assertTrue(recent[0]["nowPlaying"])
+
+    def test_current_rss_track_takes_priority_over_a_stale_profile_row(self):
+        live_feed = feed(
+            """
+            <item nowplaying="true">
+              <lfm:artist>Current Artist</lfm:artist>
+              <lfm:track>Current Track</lfm:track>
+              <lfm:album>Current Album</lfm:album>
+              <lfm:track_url>https://www.last.fm/music/Current+Artist/_/Current+Track</lfm:track_url>
+            </item>
+            """,
+            92740,
+        )
+        snapshot = MODULE.build_snapshot({**self.feeds, "recent": live_feed, "profile_html": PUBLIC_PROFILE_HTML})
+        self.assertEqual(snapshot["recentTrack"]["name"], "Current Track")
+        self.assertEqual(snapshot["recentTrack"]["artist"], "Current Artist")
+        self.assertTrue(snapshot["recentTrack"]["nowPlaying"])
+
     def test_recent_scrobbles_are_never_used_as_all_time_play_counts(self):
         current = {
             "name": "If You Had My Love",
