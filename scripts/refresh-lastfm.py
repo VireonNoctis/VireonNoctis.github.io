@@ -272,8 +272,18 @@ def parse_feed(markup: str) -> tuple[ET.Element, ET.Element, list[ET.Element]]:
 
 
 def field(node: ET.Element, name: str) -> str:
-    value = node.findtext(LFM_NS + name, default="")
-    return value.strip()
+    value = node.findtext(LFM_NS + name)
+    if value is not None:
+        return value.strip()
+
+    target = name.casefold()
+    for child in node.iter():
+        if child is node:
+            continue
+        local_name = child.tag.rsplit("}", 1)[-1].casefold()
+        if local_name == target:
+            return "".join(child.itertext()).strip()
+    return ""
 
 
 def integer(value: str) -> int | None:
@@ -339,9 +349,17 @@ def parse_recent(items: list[ET.Element]) -> list[dict[str, Any]]:
                 continue
             seen.add(key)
 
-        explicit_now_playing = field(item, "nowplaying").lower() in {"1", "true"}
-        # The Last.fm recent-tracks RSS omits pubDate on its first row while
-        # that track is currently playing. Dated rows are completed scrobbles.
+        truthy = {"1", "true", "yes"}
+        explicit_now_playing = (
+            any(
+                str(item.attrib.get(attribute, "")).casefold() in truthy
+                for attribute in ("nowplaying", "nowPlaying", "data-nowplaying", "data-now-playing")
+            )
+            or field(item, "nowplaying").casefold() in truthy
+        )
+        # The first RSS row may carry the live marker as an item attribute
+        # instead of a namespaced child. Without a marker, an undated first
+        # row is the mirror's convention for the currently playing track.
         now_playing = explicit_now_playing or (
             index == 0 and not published.strip() and timestamp is None
         )
@@ -443,7 +461,8 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     public_recent_tracks = public_profile["recentTracks"]
     public_recent_track = public_recent_tracks[0] if public_recent_tracks else None
 
-    recent_track = public_recent_track or rss_recent_track
+    rss_is_now_playing = bool(rss_recent_track and rss_recent_track.get("nowPlaying") is True)
+    recent_track = rss_recent_track if rss_is_now_playing else public_recent_track or rss_recent_track
     if public_recent_track and rss_recent_track:
         same_track = (
             str(public_recent_track.get("name", "")).casefold()
