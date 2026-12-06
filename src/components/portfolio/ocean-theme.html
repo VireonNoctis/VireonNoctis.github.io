@@ -80,7 +80,6 @@
     </div>
   </div>
   <div class="docks" data-rise style="--i:12">
-    <label class="dock glass swell"><span>Swell</span><input type="range" id="swell" min="2" max="25" value="25" aria-label="Swell height in meters" aria-valuetext="2.5 meters"><output id="swellOut" for="swell">2.5 m</output></label>
     <form class="dock glass" aria-label="Time of day"><span id="hourLabel">Light</span><fieldset class="seg" style="--n:4" aria-labelledby="hourLabel"><input type="radio" name="hour" id="t0" value="0"><label for="t0">Dawn</label><input type="radio" name="hour" id="t1" value="1"><label for="t1">Day</label><input type="radio" name="hour" id="t2" value="2"><label for="t2">Dusk</label><input type="radio" name="hour" id="t3" value="3"><label for="t3">Night</label></fieldset></form>
   </div>
 </main>
@@ -184,20 +183,21 @@ void main(){
   col *= 1. - .22 * dot(uv, uv);
   gl_FragColor = vec4(col + (hash(gl_FragCoord.xy + uTime) - .5) * .02, 1.);
 }`;
-  const hourNow = new Date().getHours(), s = { hour: hourNow < 5 ? 3 : hourNow < 9 ? 0 : hourNow < 17 ? 1 : hourNow < 21 ? 2 : 3, at: 0, swell: 2.5, sw: 2.5, flash: 0, sx: .32, tx: .32 }; s.at = s.hour;
+  const swellMeters = 5;
+  const hourNow = new Date().getHours(), s = { hour: hourNow < 5 ? 3 : hourNow < 9 ? 0 : hourNow < 17 ? 1 : hourNow < 21 ? 2 : 3, at: 0, flash: 0, sx: .32, tx: .32 }; s.at = s.hour;
   document.querySelector(`[name=hour][value="${s.hour}"]`).checked = true;
   let S = null; try { S = shader(canvas, FRAG, { dpr: 1.5, still: reduced, frame }); } catch (e) { S = null; }
   if (!S) canvas.style.background = 'linear-gradient(#27407f, #ffb99a 58%, #0c2a44 58.2%, #071a2c)';
   function frame(set, time, dt) {
-    s.at += (s.hour - s.at) * Math.min(1, dt * 1.6); s.sw += (s.swell - s.sw) * Math.min(1, dt * 2.5); s.sx += (s.tx - s.sx) * Math.min(1, dt * 2); s.flash *= Math.exp(-dt * 1.4);
-    if (reduced) { s.at = s.hour; s.sw = s.swell; }
-    const w = canvas.width, h = canvas.height, wide = w > h * 1.1, horizon = wide ? -.13 : -.2, amount = Math.min(1, s.sw / 2.5);
-    set('uState', s.at, amount, s.flash); set('uSun', s.sx, 0); set('uHorizon', horizon);
+    s.at += (s.hour - s.at) * Math.min(1, dt * 1.6); s.sx += (s.tx - s.sx) * Math.min(1, dt * 2); s.flash *= Math.exp(-dt * 1.4);
+    if (reduced) s.at = s.hour;
+    const w = canvas.width, h = canvas.height, wide = w > h * 1.1, horizon = wide ? -.13 : -.2, swellIntensity = swellMeters / 2.5;
+    set('uState', s.at, swellIntensity, s.flash); set('uSun', s.sx, 0); set('uHorizon', horizon);
   }
   const redraw = () => { if (S && reduced) S.wake(); };
   $('page').addEventListener('pointermove', e => { s.tx = .32 + (e.clientX / innerWidth - .5) * .16; });
   document.querySelectorAll('[name=hour]').forEach(n => n.addEventListener('change', () => { s.hour = +n.value; redraw(); }));
-  const swell = $('swell'), setSwell = () => { s.swell = swell.value / 10; $('swellOut').textContent = s.swell.toFixed(1) + ' m'; swell.style.setProperty('--at', ((swell.value - 2) / 23 * 100) + '%'); swell.setAttribute('aria-valuetext', s.swell.toFixed(1) + ' meters'); redraw(); }; swell.addEventListener('input', setSwell); setSwell();
+
 
 
 })();

@@ -64,6 +64,9 @@ jobs:
               "Ocean source document retained": Path("src/components/portfolio/ocean-theme.html").is_file() and "id=\"sea\"" in Path("src/components/portfolio/ocean-theme.html").read_text(),
               "Ocean loads inline without a route": ":srcdoc=\"oceanDocument\"" in Path("src/components/portfolio/OceanTheme.vue").read_text() and not Path("dist/ocean.html").exists(),
               "Space WebGL handles hidden-to-visible layout": "if (w <= 0 || h <= 0) return false;" in Path("src/components/portfolio/particle-morph.html").read_text() and "new ResizeObserver(layout)" in Path("src/components/portfolio/particle-morph.html").read_text(),
+              "Space time and swell controls removed": 'class="liquid-controls"' not in Path("src/components/portfolio/particle-morph.html").read_text() and "liquid-light" not in Path("src/components/portfolio/particle-morph.html").read_text(),
+              "Ocean swell dock removed": 'id="swell"' not in Path("src/components/portfolio/ocean-theme.html").read_text() and 'class="dock glass swell"' not in Path("src/components/portfolio/ocean-theme.html").read_text(),
+              "Ocean swell fixed at 5 metres": "const swellMeters = 5;" in Path("src/components/portfolio/ocean-theme.html").read_text() and "swellIntensity = swellMeters / 2.5" in Path("src/components/portfolio/ocean-theme.html").read_text(),
           }
 
           for name, passed in checks.items():

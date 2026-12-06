@@ -74,23 +74,6 @@
     <canvas id="dust" aria-hidden="true"></canvas>
     <header class="bar" data-rise style="--i:14">
       <a class="mark" href="#">VIREON</a>
-      <div class="liquid-controls" aria-label="Liquid Glass scene controls">
-        <fieldset class="liquid-time seg" style="--n:4" aria-label="Time of day">
-          <input type="radio" name="liquid-light" id="liquid-dawn" value="dawn">
-          <label for="liquid-dawn">Dawn</label>
-          <input type="radio" name="liquid-light" id="liquid-day" value="day" checked>
-          <label for="liquid-day">Day</label>
-          <input type="radio" name="liquid-light" id="liquid-dusk" value="dusk">
-          <label for="liquid-dusk">Dusk</label>
-          <input type="radio" name="liquid-light" id="liquid-night" value="night">
-          <label for="liquid-night">Night</label>
-        </fieldset>
-        <div class="liquid-swell" aria-label="Swell fixed at 2.5 metres">
-          <span>SWELL</span>
-          <input type="range" min="2" max="25" value="25" disabled aria-label="Swell height" aria-valuetext="2.5 metres" style="--at:100%">
-          <output>2.5 m</output>
-        </div>
-      </div>
     </header>
     <nav class="rail" aria-label="Chapters" data-rise style="--i:16">
       <a href="#c0" aria-current="true"><span>Vireon</span></a><a href="#c1"><span>What do I build?</span></a><a href="#c2"><span>How do I work?</span></a><a href="#c3"><span>What is my stack?</span></a>
@@ -260,12 +243,6 @@ void main(){
   addEventListener('scroll', scrolled, { passive: true }); addEventListener('resize', layout, { passive: true });
   document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); raf = 0; wake(); });
   new IntersectionObserver(es => { seen = es[0].isIntersecting; if (seen) wake(); else { cancelAnimationFrame(raf); raf = 0; } }).observe(story);
-  const lightControl = document.querySelector('.liquid-time');
-  const setLight = (value) => { document.documentElement.dataset.liquidLight = value; };
-  lightControl?.querySelectorAll('input[name="liquid-light"]').forEach(input => {
-    input.addEventListener('change', () => { if (input.checked) setLight(input.value); });
-  });
-  setLight(lightControl?.querySelector('input[name="liquid-light"]:checked')?.value || 'day');
   layout();
 })();
 </script>
