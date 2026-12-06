@@ -11,7 +11,8 @@ import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
-from urllib.parse import urljoin
+from urllib.parse import quote, urljoin
+import re
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -53,10 +54,10 @@ def fetch_feed(url: str) -> str:
     raise RuntimeError(f"Could not fetch {url}: {'; '.join(errors)}")
 
 
-def fetch_profile_html() -> str:
-    """Fetch the public Last.fm profile page used for the current scrobble row."""
+def fetch_profile_html(url: str = PROFILE_URL) -> str:
+    """Fetch a public Last.fm profile or user-library page without API credentials."""
     request = urllib.request.Request(
-        PROFILE_URL,
+        url,
         headers={
             "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -74,13 +75,22 @@ def fetch_profile_html() -> str:
         try:
             with urllib.request.urlopen(request, timeout=25) as response:
                 if response.status != 200:
-                    raise RuntimeError(f"Last.fm profile returned HTTP {response.status}")
+                    raise RuntimeError(f"Last.fm page returned HTTP {response.status}")
                 return response.read(4_000_000).decode("utf-8", errors="replace")
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, RuntimeError) as error:
             errors.append(str(error))
             if attempt < 2:
                 time.sleep(1.0 + attempt)
-    raise RuntimeError(f"Could not fetch {PROFILE_URL}: {'; '.join(errors)}")
+    raise RuntimeError(f"Could not fetch {url}: {'; '.join(errors)}")
+
+
+def fetch_library_html(artist: str, kind: str) -> str:
+    """Scrape an artist-filtered all-time album or track chart from Last.fm."""
+    if kind not in {"albums", "tracks"}:
+        raise ValueError(f"Unsupported library chart: {kind}")
+    slug = quote(artist.replace(" ", "+"), safe="+")
+    url = f"{PROFILE_URL}/library/music/{slug}/+{kind}?date_preset=ALL"
+    return fetch_profile_html(url)
 
 
 def fetch_profile() -> dict[str, str]:
@@ -100,21 +110,51 @@ def fetch_profile() -> dict[str, str]:
             except Exception as error:
                 print("Last.fm source " + name + " unavailable; continuing with remaining sources: " + str(error), file=sys.stderr)
 
+    try:
+        recent_items = parse_recent(optional_feed(feeds, "recent")[1])
+        profile_recent = parse_public_profile_html(feeds.get("profile_html", ""))["recentTracks"]
+        current_track = select_recent_track(
+            recent_items[0] if recent_items else None,
+            profile_recent[0] if profile_recent else None,
+        )
+        artist = str((current_track or {}).get("artist", "")).strip()
+        if artist:
+            with ThreadPoolExecutor(max_workers=2) as library_executor:
+                library_jobs = {
+                    library_executor.submit(fetch_library_html, artist, kind): f"library_{kind}_html"
+                    for kind in ("albums", "tracks")
+                }
+                for future in as_completed(library_jobs):
+                    name = library_jobs[future]
+                    try:
+                        feeds[name] = future.result()
+                    except Exception as error:
+                        print(
+                            f"Last.fm {name} unavailable; counts remain unknown: {error}",
+                            file=sys.stderr,
+                        )
+    except Exception as error:
+        print(f"Last.fm artist library charts could not be selected: {error}", file=sys.stderr)
+
     return feeds
 
 class PublicProfileHTMLParser(HTMLParser):
     """Read only the public profile summary and recent-scrobble rows."""
 
-    def __init__(self) -> None:
+    def __init__(self, artist_hint: str | None = None) -> None:
         super().__init__(convert_charrefs=True)
         self.profile: dict[str, int] = {}
         self.recent_tracks: list[dict[str, Any]] = []
+        self.chart_items: list[dict[str, Any]] = []
+        self.artist_hint = artist_hint
         self._metadata: dict[str, Any] | None = None
         self._metadata_target: str | None = None
         self._row: dict[str, Any] | None = None
         self._anchor_target: str | None = None
         self._anchor_text: list[str] = []
         self._in_album_cell = False
+        self._count_capture_tag: str | None = None
+        self._count_capture: list[str] = []
 
     def _finish_metadata(self) -> None:
         if self._metadata is None:
@@ -145,22 +185,25 @@ class PublicProfileHTMLParser(HTMLParser):
         if self._row is None:
             return
         name = " ".join(str(self._row.get("name", "")).split()).strip()
-        artist = " ".join(str(self._row.get("artist", "")).split()).strip()
+        artist = " ".join(str(self._row.get("artist", "")).split()).strip() or self.artist_hint or ""
         if name and artist:
             entry: dict[str, Any] = {
                 "name": name,
                 "artist": artist,
                 "nowPlaying": bool(self._row.get("nowPlaying")),
             }
-            for key in ("album", "image", "url", "timestamp"):
+            for key in ("album", "image", "url", "timestamp", "playcount"):
                 value = self._row.get(key)
                 if value not in (None, ""):
                     entry[key] = value
             self.recent_tracks.append(entry)
+            self.chart_items.append(entry)
         self._row = None
         self._anchor_target = None
         self._anchor_text = []
         self._in_album_cell = False
+        self._count_capture_tag = None
+        self._count_capture = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = {key: value or "" for key, value in attrs}
@@ -194,11 +237,30 @@ class PublicProfileHTMLParser(HTMLParser):
             self._row = {
                 "timestamp": integer(values.get("data-timestamp", "")),
                 "nowPlaying": explicit_now_playing,
+                "playcount": next((
+                    number for number in (
+                        integer(values.get("data-playcount", "")),
+                        integer(values.get("data-count", "")),
+                        integer(values.get("data-scrobbles", "")),
+                    ) if number is not None
+                ), None),
             }
             return
 
         if self._row is None:
             return
+
+        if "chartlist-count-bar-slug" in classes:
+            count = count_from_text(values.get("data-stat-value", ""))
+            if count is not None:
+                self._row["playcount"] = count
+        if "chartlist-count-bar-value" in classes:
+            raw_count = values.get("data-stat-value") or values.get("title") or values.get("aria-label", "")
+            count = count_from_text(raw_count)
+            if count is not None:
+                self._row["playcount"] = count
+            self._count_capture_tag = tag
+            self._count_capture = []
 
         if tag == "a":
             if values.get("data-track-name"):
@@ -227,6 +289,8 @@ class PublicProfileHTMLParser(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._metadata is not None and self._metadata_target:
             self._metadata[self._metadata_target].append(data)
+        if self._row is not None and self._count_capture_tag:
+            self._count_capture.append(data)
         if self._row is not None and self._anchor_target:
             self._anchor_text.append(data)
 
@@ -241,6 +305,12 @@ class PublicProfileHTMLParser(HTMLParser):
 
         if self._row is None:
             return
+        if self._count_capture_tag == tag:
+            count = count_from_text("".join(self._count_capture))
+            if count is not None:
+                self._row["playcount"] = count
+            self._count_capture_tag = None
+            self._count_capture = []
         if tag == "a" and self._anchor_target:
             value = " ".join("".join(self._anchor_text).split()).strip()
             if value:
@@ -261,6 +331,53 @@ def parse_public_profile_html(markup: str) -> dict[str, Any]:
         "profile": parser.profile,
         "recentTracks": parser.recent_tracks[:5],
     }
+
+
+def count_from_text(value: str) -> int | None:
+    match = re.search(r"\\d[\\d,]*", str(value))
+    return integer(match.group(0)) if match else None
+
+
+def parse_public_library_chart(markup: str, artist_hint: str) -> list[dict[str, Any]]:
+    """Extract Last.fm's all-time play counts from the public chartlist rows."""
+    if not markup:
+        return []
+    parser = PublicProfileHTMLParser(artist_hint=artist_hint)
+    parser.feed(markup)
+    parser.close()
+    return parser.chart_items[:100]
+
+
+def select_recent_track(
+    rss_recent_track: dict[str, Any] | None,
+    public_recent_track: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Choose the newest scrobble and retain RSS artwork when both sources agree."""
+    rss_is_now_playing = bool(rss_recent_track and rss_recent_track.get("nowPlaying") is True)
+    rss_timestamp = integer(str(rss_recent_track.get("timestamp", ""))) if rss_recent_track else None
+    profile_timestamp = integer(str(public_recent_track.get("timestamp", ""))) if public_recent_track else None
+    rss_is_newer = rss_timestamp is not None and (
+        profile_timestamp is None or rss_timestamp > profile_timestamp
+    )
+    recent_track = (
+        rss_recent_track
+        if rss_is_now_playing or rss_is_newer
+        else public_recent_track or rss_recent_track
+    )
+    if public_recent_track and rss_recent_track:
+        same_track = (
+            str(public_recent_track.get("name", "")).casefold()
+            == str(rss_recent_track.get("name", "")).casefold()
+            and str(public_recent_track.get("artist", "")).casefold()
+            == str(rss_recent_track.get("artist", "")).casefold()
+        )
+        if same_track:
+            for key in ("image",):
+                if rss_recent_track.get(key):
+                    public_recent_track[key] = rss_recent_track[key]
+            if rss_recent_track.get("nowPlaying") is True:
+                public_recent_track["nowPlaying"] = True
+    return recent_track
 
 
 def parse_feed(markup: str) -> tuple[ET.Element, ET.Element, list[ET.Element]]:
@@ -424,26 +541,42 @@ def current_track_plays(
     recent_track: dict[str, Any] | None,
     top_artists: list[dict[str, Any]],
     top_tracks: list[dict[str, Any]],
+    library_albums: list[dict[str, Any]] | None = None,
+    library_tracks: list[dict[str, Any]] | None = None,
 ) -> dict[str, int | None]:
-    """Return all-time chart counts only; never infer plays from recent scrobbles."""
+    """Return exact all-time counts from artist-scoped public library charts."""
     if not recent_track:
         return {"artist": None, "album": None, "track": None}
 
     artist_key = str(recent_track.get("artist", "")).strip().casefold()
+    album_key = str(recent_track.get("album", "")).strip().casefold()
     track_key = str(recent_track.get("name", "")).strip().casefold()
     artist_plays = next((
         item["playcount"] for item in top_artists
         if str(item["name"]).casefold() == artist_key
     ), None)
-    track_plays = next((
-        item["playcount"] for item in top_tracks
-        if str(item["artist"]).casefold() == artist_key
-        and str(item["name"]).casefold() == track_key
-    ), None)
+
+    def chart_count(items: list[dict[str, Any]], title: str) -> int | None:
+        if not title:
+            return None
+        return next((
+            item["playcount"] for item in items
+            if str(item.get("name", "")).strip().casefold() == title
+            and (
+                not str(item.get("artist", "")).strip()
+                or str(item.get("artist", "")).strip().casefold() == artist_key
+            )
+            and isinstance(item.get("playcount"), int)
+        ), None)
+
+    track_plays = chart_count(library_tracks or [], track_key)
+    if track_plays is None:
+        track_plays = chart_count(top_tracks, track_key)
+    album_plays = chart_count(library_albums or [], album_key)
 
     return {
         "artist": artist_plays,
-        "album": None,
+        "album": album_plays,
         "track": track_plays,
     }
 
@@ -460,31 +593,7 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     public_profile = parse_public_profile_html(feeds.get("profile_html", ""))
     public_recent_tracks = public_profile["recentTracks"]
     public_recent_track = public_recent_tracks[0] if public_recent_tracks else None
-
-    rss_is_now_playing = bool(rss_recent_track and rss_recent_track.get("nowPlaying") is True)
-    rss_timestamp = integer(str(rss_recent_track.get("timestamp", ""))) if rss_recent_track else None
-    profile_timestamp = integer(str(public_recent_track.get("timestamp", ""))) if public_recent_track else None
-    rss_is_newer = rss_timestamp is not None and (
-        profile_timestamp is None or rss_timestamp > profile_timestamp
-    )
-    recent_track = (
-        rss_recent_track
-        if rss_is_now_playing or rss_is_newer
-        else public_recent_track or rss_recent_track
-    )
-    if public_recent_track and rss_recent_track:
-        same_track = (
-            str(public_recent_track.get("name", "")).casefold()
-            == str(rss_recent_track.get("name", "")).casefold()
-            and str(public_recent_track.get("artist", "")).casefold()
-            == str(rss_recent_track.get("artist", "")).casefold()
-        )
-        if same_track:
-            for key in ("image",):
-                if rss_recent_track.get(key):
-                    public_recent_track[key] = rss_recent_track[key]
-            if rss_recent_track.get("nowPlaying") is True:
-                public_recent_track["nowPlaying"] = True
+    recent_track = select_recent_track(rss_recent_track, public_recent_track)
 
     rss_scrobbles = channel_total(recent_channel)
     rss_artists = channel_total(artist_channel)
@@ -501,15 +610,27 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
         profile["lovedTracks"] = loved_tracks
 
     profile_page_available = bool(public_counts or public_recent_tracks)
+    has_library_charts = any(
+        feeds.get(name) for name in ("library_albums_html", "library_tracks_html")
+    )
     source_type = (
-        "public Last.fm profile HTML with available RSS chart data"
+        "public Last.fm profile and artist library HTML with RSS chart data"
+        if profile_page_available and has_library_charts
+        else "public Last.fm profile HTML with available RSS chart data"
         if profile_page_available and any(name in feeds for name in FEED_URLS)
         else "public Last.fm profile HTML"
         if profile_page_available
         else "public Last.fm RSS mirror"
     )
     source_url = PROFILE_URL if profile_page_available else FEED_URLS["recent"]
-    print("The public Last.fm RSS mirror does not expose a user album chart; album lifetime count remains unavailable.", file=sys.stderr)
+
+    library_artist = str((recent_track or {}).get("artist", "")).strip()
+    library_albums = parse_public_library_chart(
+        feeds.get("library_albums_html", ""), library_artist
+    )
+    library_tracks = parse_public_library_chart(
+        feeds.get("library_tracks_html", ""), library_artist
+    )
 
     snapshot: dict[str, Any] = {
         "schemaVersion": 7,
@@ -519,7 +640,7 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
         "profile": profile,
         "recentTrack": recent_track,
         "currentTrackPlays": current_track_plays(
-            recent_track, top_artists, top_tracks
+            recent_track, top_artists, top_tracks, library_albums, library_tracks
         ),
     }
     if public_recent_tracks:
