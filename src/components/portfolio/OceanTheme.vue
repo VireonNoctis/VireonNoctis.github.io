@@ -42,7 +42,6 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <section class="ocean-theme" aria-label="Ocean theme">
       <iframe
-        v-if="isActive"
         ref="frame"
         class="ocean-theme-frame"
         :srcdoc="oceanDocument"
