@@ -1,21 +1,20 @@
 {
   "schemaVersion": 7,
-  "generatedAt": "2026-12-06T19:43:46Z",
+  "generatedAt": "2026-12-06T23:14:21Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93224,
+    "scrobbles": 93298,
     "artists": 4192,
     "lovedTracks": 410
   },
   "recentTrack": {
-    "name": "Work It",
-    "artist": "Sebs",
-    "album": "Work It",
-    "url": "https://www.last.fm/music/Sebs/_/Work+It",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/5380c7330421aa7d08746aed78986ca5.jpg",
-    "nowPlaying": false,
-    "timestamp": 1796585820
+    "name": "BLACK BALLOONS | 13LACK 13ALLOONZ [FEAT. TWELVE'LEN & GOLDLINK | TWELVE'LEN + GOLDL1NK]",
+    "artist": "Denzel Curry",
+    "album": "TA13OO",
+    "url": "https://www.last.fm/music/Denzel+Curry/_/BLACK+BALLOONS+%7C+13LACK+13ALLOONZ+%5BFEAT.+TWELVE%27LEN+&+GOLDLINK+%7C+TWELVE%27LEN+%252B+GOLDL1NK%5D",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eb08998bcef5c46fc1aaec14be568d86.png",
+    "nowPlaying": true
   },
   "currentTrackPlays": {
     "artist": null,
