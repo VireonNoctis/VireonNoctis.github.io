@@ -663,6 +663,42 @@ def serialize_snapshot(snapshot: dict[str, Any]) -> str:
     return json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n"
 
 
+def preserve_matching_track_plays(
+    snapshot: dict[str, Any],
+    previous: dict[str, Any],
+) -> None:
+    """Keep known counts only when the current artist and track are unchanged."""
+    current_track = snapshot.get("recentTrack")
+    previous_track = previous.get("recentTrack")
+    if not isinstance(current_track, dict) or not isinstance(previous_track, dict):
+        return
+
+    def normalized(value: Any) -> str:
+        return " ".join(str(value or "").split()).casefold()
+
+    same_track = (
+        normalized(current_track.get("name"))
+        and normalized(current_track.get("name")) == normalized(previous_track.get("name"))
+        and normalized(current_track.get("artist")) == normalized(previous_track.get("artist"))
+    )
+    if not same_track:
+        return
+
+    current_counts = snapshot.setdefault("currentTrackPlays", {})
+    previous_counts = previous.get("currentTrackPlays")
+    if not isinstance(current_counts, dict) or not isinstance(previous_counts, dict):
+        return
+
+    same_album = (
+        normalized(current_track.get("album"))
+        and normalized(current_track.get("album")) == normalized(previous_track.get("album"))
+    )
+    eligible_counts = ("artist", "track", "album") if same_album else ("artist", "track")
+    for key in eligible_counts:
+        if current_counts.get(key) is None and isinstance(previous_counts.get(key), int):
+            current_counts[key] = previous_counts[key]
+
+
 def main() -> int:
     try:
         snapshot = build_snapshot(fetch_profile())
@@ -672,6 +708,8 @@ def main() -> int:
                 previous = json.loads(primary_output.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 previous = None
+            if isinstance(previous, dict):
+                preserve_matching_track_plays(snapshot, previous)
             current_track = snapshot.get("recentTrack")
             is_now_playing = isinstance(current_track, dict) and current_track.get("nowPlaying") is True
             if (
