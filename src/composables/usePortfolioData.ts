@@ -204,6 +204,71 @@ export function usePortfolioData() {
           track?: unknown;
         } | null;
       };
+      type RecentTrack = {
+        name: string;
+        artist: string;
+        album?: string;
+        url?: string;
+        image?: string;
+        nowPlaying: boolean;
+        timestamp?: number;
+      };
+      const liveFeedController = new AbortController();
+      const abortLiveFeed = () => liveFeedController.abort();
+      const liveFeedTimeout = window.setTimeout(abortLiveFeed, 4_000);
+      signal.addEventListener("abort", abortLiveFeed, { once: true });
+      const liveFeedPromise: Promise<{ fetched: boolean; track: RecentTrack | null }> = (async () => {
+        try {
+          const url = new URL("https://lfm.xiffy.nl/reasfeetadmirer");
+          url.searchParams.set("ts", String(Date.now()));
+          const response = await fetch(url, { cache: "no-store", signal: liveFeedController.signal });
+          if (!response.ok) throw new Error("Last.fm recent feed unavailable");
+          const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+          if (xml.querySelector("parsererror")) throw new Error("Last.fm recent feed is not valid XML");
+          const channel = Array.from(xml.documentElement.children).find((element) => element.localName.toLowerCase() === "channel");
+          const item = channel && Array.from(channel.children).find((element) => element.localName.toLowerCase() === "item");
+          if (!item) return { fetched: true, track: null };
+          const field = (element: Element, name: string) =>
+            Array.from(element.children).find((child) => child.localName.toLowerCase() === name.toLowerCase())?.textContent?.trim() ?? "";
+          const name = field(item, "track");
+          const artist = field(item, "artist");
+          if (!name || !artist) return { fetched: true, track: null };
+          const published = field(item, "pubDate");
+          const rawTimestamp = field(item, "date_uts");
+          const parsedDate = published ? Date.parse(published) : Number.NaN;
+          const timestamp = /^\\d+$/.test(rawTimestamp) ? Number(rawTimestamp)
+            : Number.isFinite(parsedDate) ? Math.floor(parsedDate / 1000) : undefined;
+          const nowPlayingValue = [
+            item.getAttribute("nowplaying"),
+            item.getAttribute("nowPlaying"),
+            item.getAttribute("data-nowplaying"),
+            item.getAttribute("data-now-playing"),
+            field(item, "nowplaying")
+          ].join(" ").trim().toLowerCase();
+          const nowPlaying = ["1", "true", "yes"].some((value) => nowPlayingValue.split(/\\s+/).includes(value)) ||
+            (!published && timestamp === undefined);
+          const enclosure = Array.from(item.children).find((element) => element.localName.toLowerCase() === "enclosure");
+          const urlValue = field(item, "track_url") || field(item, "link");
+          const imageValue = enclosure?.getAttribute("url") || field(item, "image");
+          return {
+            fetched: true,
+            track: {
+              name,
+              artist,
+              ...(field(item, "album") ? { album: field(item, "album") } : {}),
+              ...(urlValue ? { url: urlValue } : {}),
+              ...(imageValue ? { image: imageValue } : {}),
+              nowPlaying,
+              ...(timestamp !== undefined ? { timestamp } : {})
+            }
+          };
+        } catch {
+          return { fetched: false, track: null };
+        } finally {
+          window.clearTimeout(liveFeedTimeout);
+          signal.removeEventListener("abort", abortLiveFeed);
+        }
+      })();
       const snapshotUrls = [
         new URL("/lastfm-profile.json", window.location.origin),
         new URL("https://raw.githubusercontent.com/VireonNoctis/VireonNoctis.github.io/main/public/lastfm-profile.json")
@@ -235,7 +300,8 @@ export function usePortfolioData() {
       const stringValue = (value: unknown) =>
         typeof value === "string" && value.trim() ? value.trim() : undefined;
       const profile = payload.profile;
-      const track = payload.recentTrack;
+      const liveFeed = await liveFeedPromise;
+      const track = liveFeed.track ?? payload.recentTrack;
       const profileUpdatedAt = stringValue(payload.generatedAt);
       const profileTimestamp = profileUpdatedAt ? Date.parse(profileUpdatedAt) : Number.NaN;
       if (!Number.isFinite(profileTimestamp)) throw new Error("Last.fm snapshot has no valid update timestamp");
@@ -261,10 +327,10 @@ export function usePortfolioData() {
         artist: stringValue(track?.artist),
         trackUrl: stringValue(track?.url),
         trackImage: stringValue(track?.image),
-        playing: track?.nowPlaying === true && profileIsFresh,
+        playing: track?.nowPlaying === true && (liveFeed.fetched || profileIsFresh),
         lastFmCurrentTrackPlays,
-        lastFmUpdatedAt: profileUpdatedAt,
-        lastFmStatus: profileIsFresh ? "ready" : "stale"
+        lastFmUpdatedAt: liveFeed.fetched ? new Date().toISOString() : profileUpdatedAt,
+        lastFmStatus: liveFeed.fetched || profileIsFresh ? "ready" : "stale"
       };
       lastFmAlbum.value = stringValue(track?.album) ?? null;
     } catch {
