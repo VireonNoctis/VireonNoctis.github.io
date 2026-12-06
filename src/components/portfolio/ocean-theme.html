@@ -363,8 +363,20 @@ void main(){
   });
   window.addEventListener("message", event => {
     const message = event.data;
-    if (event.source !== window.parent || !message || message.type !== "vireon:ocean-set-hour") return;
-    setHour(message.hour);
+    if (event.source !== window.parent || !message || typeof message !== "object") return;
+    if (message.type === "vireon:ocean-set-hour") {
+      setHour(message.hour);
+      return;
+    }
+    if (message.type === "vireon:ocean-activate") {
+      window.dispatchEvent(new Event("resize"));
+      window.dispatchEvent(new Event("vireon:ocean-activate"));
+      setHour(message.hour);
+      return;
+    }
+    if (message.type === "vireon:ocean-deactivate") {
+      window.dispatchEvent(new Event("vireon:ocean-deactivate"));
+    }
   });
   window.addEventListener("vireon:ocean-activate", redraw);
   window.addEventListener("vireon:ocean-deactivate", () => { S?.sleep(); });
