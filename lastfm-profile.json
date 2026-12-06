@@ -1,21 +1,21 @@
 {
   "schemaVersion": 7,
-  "generatedAt": "2026-12-05T19:31:26Z",
+  "generatedAt": "2026-12-06T00:27:03Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93115,
+    "scrobbles": 93124,
     "artists": 4192,
     "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "SIRENS | Z1RENZ [FEAT. J.I.D | J.1.D]",
+    "name": "BLACK METAL TERRORIST | 13 M T",
     "artist": "Denzel Curry",
     "album": "TA13OO",
-    "url": "https://www.last.fm/music/Denzel+Curry/_/SIRENS+%7C+Z1RENZ+%5BFEAT.+J.I.D+%7C+J.1.D%5D",
+    "url": "https://www.last.fm/music/Denzel+Curry/_/BLACK+METAL+TERRORIST+%7C+13+M+T",
     "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eb08998bcef5c46fc1aaec14be568d86.png",
     "nowPlaying": false,
-    "timestamp": 1796498760
+    "timestamp": 1796499960
   },
   "currentTrackPlays": {
     "artist": null,
