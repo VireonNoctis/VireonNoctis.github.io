@@ -178,10 +178,10 @@ html[data-theme="ocean"] .genre-bar i { background: var(--ocean-accent-10) !impo
 
 @media (max-width: 760px) {
   .ocean-theme-frame { min-height: 0; }
-  .ocean-theme-switcher-slot { top: 14px; right: 16px; }
+  .ocean-theme-switcher-slot { top: 76px; right: 16px; }
 }
 @media (max-width: 380px) {
-  .ocean-theme-switcher-slot { top: 12px; right: 12px; }
+  .ocean-theme-switcher-slot { top: 74px; right: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-theme="ocean"] .theme-switcher,

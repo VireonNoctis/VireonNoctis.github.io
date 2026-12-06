@@ -33,12 +33,16 @@
   /* Glass: a tinted, blurred pane with a hairline edge and a top highlight. --glass is its tint, --on the ink used on it. */
   .glass { color: var(--on); background: color-mix(in oklab, var(--glass) 48%, transparent); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 var(--shine), 0 22px 60px -22px #000c; }
   /* Segmented control built from radio inputs: the thumb is one pseudo-element that slides on a spring to the checked option (--n options, --at index set with :has) */
-  .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; padding: 3px; border: 0; border-radius: 999px; background: color-mix(in oklab, var(--on) 10%, transparent); min-width: 0; }
-  .seg::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: calc((100% - 6px) / var(--n, 2)); border-radius: 999px; background: var(--on); translate: calc(var(--at, 0) * 100%) 0; transition: translate var(--snap-t) var(--spring-snap); }
+  .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; padding: 0; border: 0; border-radius: 999px; background: transparent; min-width: 0; }
+  .seg::before { display: none; }
   .seg input { position: absolute; opacity: 0; pointer-events: none; }
-  .seg label { position: relative; min-width: 56px; padding: 7px 14px; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color 300ms; }
-  .seg input:checked + label { color: var(--glass); } .seg input:focus-visible + label { outline: 2px solid var(--on); outline-offset: 1px; border-radius: 999px; }
-  .seg:has(input:nth-of-type(2):checked) { --at: 1; } .seg:has(input:nth-of-type(3):checked) { --at: 2; } .seg:has(input:nth-of-type(4):checked) { --at: 3; }
+  .seg label { position: relative; min-width: 56px; padding: 7px 14px; text-align: center; font-size: 14px; font-weight: 620; white-space: nowrap; cursor: pointer; transition: color 300ms, text-shadow 300ms; }
+  .seg label[for="t0"] { color: #ffc98f; }
+  .seg label[for="t1"] { color: #9edbff; }
+  .seg label[for="t2"] { color: #ff9a79; }
+  .seg label[for="t3"] { color: #c2b5ff; }
+  .seg input:checked + label { font-weight: 760; text-shadow: 0 0 13px currentColor; }
+  .seg input:focus-visible + label { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 999px; }
   .grain { position: fixed; inset: -64px; z-index: 90; pointer-events: none; background: var(--grain); opacity: .09; mix-blend-mode: overlay; animation: grain 900ms steps(6) infinite; }
   @keyframes grain { to { transform: translate3d(48px, 32px, 0); } }
   @media (prefers-reduced-motion: reduce) { .grain { animation: none; } }
@@ -49,24 +53,26 @@
   .page { position: relative; height: 100vh; height: 100svh; height: 100dvh; min-height: 100vh; min-height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto auto minmax(0, 1fr); row-gap: clamp(10px, 1.8vh, 18px); padding: clamp(14px, 2vw, 26px) var(--pad) clamp(16px, 3vh, 30px); }
   #sea { position: absolute; inset: 0; width: 100%; height: 100%; }
   .page > :not(canvas) { position: relative; text-shadow: 0 1px 18px #0a1d3355; }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 56px; } .mark { font-size: 22px; font-weight: 680; letter-spacing: -.04em; }
+  .bar { grid-row: 2; display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 56px; } .mark { font-size: 22px; font-weight: 680; letter-spacing: -.04em; }
   .mark .mark-piece { display: inline-block; font-style: normal; opacity: 1; filter: blur(0); transform: translate3d(0,0,0) rotate(0) scale(1); transition: transform .76s cubic-bezier(.16,1,.3,1), opacity .38s ease, filter .48s ease; transition-delay: calc(var(--piece-index) * 24ms); will-change: transform, opacity, filter; }
   .bar.is-scrolled .mark .mark-piece { opacity: 0; filter: blur(6px); transform: translate3d(var(--scatter-x),var(--scatter-y),0) rotate(var(--scatter-rotate)) scale(.12); }
   .bar.is-scrolled .mark { pointer-events: none; }
+  .docks.is-scrolled { opacity: 0; filter: blur(8px); transform: translate3d(0,-12px,0) scale(.96); clip-path: polygon(0 0,29% 7%,40% 0,65% 9%,76% 0,100% 12%,91% 40%,100% 54%,88% 76%,100% 100%,68% 91%,49% 100%,31% 91%,11% 100%,17% 72%,0 58%,8% 34%); visibility: hidden; pointer-events: none; transition: opacity .38s ease, transform .72s cubic-bezier(.16,1,.3,1), filter .42s ease, clip-path .72s cubic-bezier(.16,1,.3,1), visibility 0s linear .72s; }
   .bar dl { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 34px); height: 46px; padding: 0 20px; border-radius: 23px; font-size: 14.500px; text-shadow: none; } .bar dt { color: var(--dim); display: inline; } .bar dd { display: inline; font-weight: 620; font-variant-numeric: tabular-nums; margin-left: 6px; }
   .copy { grid-row: 3; align-self: start; max-width: 860px; margin-top: clamp(8px, 1.5vh, 18px); }
   h1 { font-size: clamp(40px, 5.2vw, 88px); font-weight: 650; line-height: .93; letter-spacing: -.05em; }
   .copy p { max-width: 40ch; margin: clamp(14px, 2.4vh, 22px) 0 clamp(18px, 3vh, 28px); color: var(--dim); font-size: clamp(16px, 1.3vw, 19px); text-wrap: pretty; }
+  .copy-piece { display: inline-block; font-style: normal; opacity: 1; transform: translate3d(0,0,0) rotate(0) scale(1); filter: blur(0); transition: transform 120ms linear, opacity 100ms linear, filter 100ms linear; will-change: transform, opacity, filter; }
   .join { display: flex; gap: 8px; max-width: 480px; padding: 7px; border-radius: 34px; text-shadow: none; transition: box-shadow 300ms; } .join:focus-within { box-shadow: inset 0 0 0 1.500px #fff, 0 22px 60px -22px #000c; } .join.bad { box-shadow: inset 0 0 0 1.500px var(--accent), 0 22px 60px -22px #000c; }
   .join input { flex: 1; min-width: 0; height: 50px; padding: 0 18px; border: 0; background: none; outline: 0; font-size: 17px; } .join input::placeholder { color: #ffffff8c; }
   .join button { height: 50px; padding: 0 24px; border-radius: 25px; background: var(--accent); color: #1c0800; font-weight: 680; white-space: nowrap; transition: scale var(--snap-t) var(--spring-snap), box-shadow 300ms; } .join button:hover { scale: 1.04; box-shadow: 0 0 40px -6px var(--accent); } .join button:active { scale: .96; }
   .status { min-height: 24px; margin-top: 12px; font-size: 15px; color: var(--dim); font-variant-numeric: tabular-nums; } .status.bad { color: #FFD0BA; }
   .done { max-width: 480px; padding: 22px 24px; border-radius: 28px; text-shadow: none; animation: land var(--soft-t) var(--spring-soft) both; } @keyframes land { from { opacity: 0; transform: translateY(24px) scale(.96); } } .done b { display: block; font-size: clamp(26px, 2.6vw, 38px); font-weight: 650; letter-spacing: -.03em; line-height: 1.1; } .done span { color: var(--dim); }
-  .docks { grid-row: 2; align-self: start; justify-self: center; display: flex; flex-wrap: wrap; justify-content: center; width: 100%; gap: 10px; text-shadow: none; } .dock { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 18px; border-radius: 999px; font-size: 14px; } .dock.swell { padding-right: 18px; } .dock output { min-width: 4.4ch; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .docks { grid-row: 1; align-self: start; justify-self: center; display: flex; flex-wrap: wrap; justify-content: center; width: fit-content; max-width: 100%; gap: 10px; text-shadow: none; } .dock { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 18px; border-radius: 999px; font-size: 14px; } .dock.swell { padding-right: 18px; } .dock output { min-width: 4.4ch; font-weight: 650; font-variant-numeric: tabular-nums; }
   input[type=range] { -webkit-appearance: none; appearance: none; width: clamp(110px, 13vw, 190px); height: 30px; background: none; cursor: pointer; }
   input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #fff var(--at, 20%), #ffffff40 0); } input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #ffffff40; } input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: #fff; }
   input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 50%; background: #fff; box-shadow: 0 2px 10px #0008; transition: scale var(--snap-t) var(--spring-snap); } input[type=range]:active::-webkit-slider-thumb { scale: 1.25; } input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 0; border-radius: 50%; background: #fff; }
-  @media (max-width: 760px) { .bar dl div:not(:first-child) { display: none; } .join { flex-direction: column; border-radius: 30px; } .join button { width: 100%; } .dock.swell span:first-child { display: none; } .seg label { min-width: 0; padding: 7px 11px; } }
+  @media (max-width: 760px) { .bar dl div:not(:first-child) { display: none; } .join { flex-direction: column; border-radius: 30px; } .join button { width: 100%; } .dock.swell span:first-child { display: none; } .seg label { min-width: 0; padding: 7px 8px; font-size: 12px; } .docks { max-width: 100%; } }
 </style>
 </head>
 <body>
@@ -108,11 +114,7 @@
     }));
     mark.dataset.disintegrated = 'true';
   }
-  if (window.parent !== window) {
-    const syncBrand = () => document.querySelector('.bar')?.classList.toggle('is-scrolled', window.parent.scrollY > 4);
-    window.parent.addEventListener('scroll', syncBrand, { passive: true });
-    syncBrand();
-  }
+
   // Load sequence: wrap the words of [data-split] headings, then flag the page ready two frames later so the first paint is the hidden state
   document.querySelectorAll('[data-split]').forEach(h => {
     let n = 0; const wrap = node => [...node.childNodes].forEach(c => {
@@ -120,6 +122,83 @@
       else if (c.nodeType === 1 && c.tagName !== 'BR') wrap(c);
     }); wrap(h);
   });
+  const splitCopyText = element => {
+    const fragment = document.createDocumentFragment();
+    [...(element.textContent || "")].forEach((character, index) => {
+      if (/\\s/.test(character)) {
+        fragment.append(document.createTextNode(character));
+        return;
+      }
+      const piece = document.createElement("i");
+      piece.className = "copy-piece";
+      piece.textContent = character;
+      piece.setAttribute("aria-hidden", "true");
+      piece.dataset.scatterX = String(((index * 7) % 9 - 4) * 8 + (index % 2 ? 4 : -4));
+      piece.dataset.scatterY = String(((index * 5) % 7 - 3) * 8);
+      piece.dataset.scatterRotation = String((index * 11) % 37 - 18);
+      fragment.append(piece);
+    });
+    element.replaceChildren(fragment);
+  };
+  const heading = document.querySelector(".copy h1");
+  if (heading) {
+    heading.setAttribute("aria-label", heading.textContent || "");
+    heading.querySelectorAll(".w > span").forEach(splitCopyText);
+  }
+  const paragraph = document.querySelector(".copy p");
+  if (paragraph) {
+    paragraph.setAttribute("aria-label", paragraph.textContent || "");
+    splitCopyText(paragraph);
+  }
+  if (window.parent !== window) {
+    const parentWindow = window.parent;
+    const brand = document.querySelector(".bar");
+    const docks = document.querySelector(".docks");
+    const copy = document.querySelector(".copy");
+    const pieces = Array.from(document.querySelectorAll(".copy-piece"));
+    let scrollFrame = 0;
+    const syncHeroScroll = () => {
+      if (scrollFrame) return;
+      scrollFrame = parentWindow.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        const scrolled = parentWindow.scrollY > 4;
+        brand?.classList.toggle("is-scrolled", scrolled);
+        docks?.classList.toggle("is-scrolled", scrolled);
+        if (!copy) return;
+
+        let assistantTop = parentWindow.innerHeight - parentWindow.scrollY;
+        try {
+          assistantTop = parentWindow.document.querySelector("#work")?.getBoundingClientRect().top ?? assistantTop;
+        } catch { /* The same-origin section position is optional. */ }
+
+        const copyBottom = copy.getBoundingClientRect().bottom;
+        const start = copyBottom + 44;
+        const travel = Math.max(120, Math.min(180, copy.getBoundingClientRect().height * .62));
+        const progress = Math.min(1, Math.max(0, (start - assistantTop) / travel));
+
+        pieces.forEach(piece => {
+          const x = Number(piece.dataset.scatterX || 0);
+          const y = Number(piece.dataset.scatterY || 0);
+          const rotation = Number(piece.dataset.scatterRotation || 0);
+          piece.style.transform = "translate3d(" + (x * progress).toFixed(1) + "px," +
+            (y * progress).toFixed(1) + "px,0) rotate(" + (rotation * progress).toFixed(1) +
+            "deg) scale(" + (1 - progress * .86).toFixed(3) + ")";
+          piece.style.opacity = String(1 - progress);
+          piece.style.filter = "blur(" + (progress * 6).toFixed(1) + "px)";
+        });
+      });
+    };
+    const cleanupHeroScroll = () => {
+      parentWindow.removeEventListener("scroll", syncHeroScroll);
+      parentWindow.removeEventListener("resize", syncHeroScroll);
+      if (scrollFrame) parentWindow.cancelAnimationFrame(scrollFrame);
+      scrollFrame = 0;
+    };
+    parentWindow.addEventListener("scroll", syncHeroScroll, { passive: true });
+    parentWindow.addEventListener("resize", syncHeroScroll, { passive: true });
+    window.addEventListener("pagehide", cleanupHeroScroll, { once: true });
+    syncHeroScroll();
+  }
   document.querySelectorAll('[data-rise]').forEach(el => el.addEventListener('transitionend', e => { if (e.target === el && e.propertyName === 'opacity') el.removeAttribute('data-rise'); }));      // once an element has arrived it gives up the intro's transition, so its own transitions work again
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')));
   // Film grain: one small noise tile made at load and laid over the page by CSS (.grain)

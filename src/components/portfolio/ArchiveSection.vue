@@ -155,19 +155,19 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
           <div class="listening-play-stats" aria-label="All-time play counts for the current track">
             <article class="listening-play-stat">
               <span>ARTIST PLAYS</span>
-              <strong v-if="currentTrackPlays?.artist != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artist-plays'" :value="currentTrackPlays.artist" immediate /></strong>
+              <strong v-if="currentTrackPlays?.artist != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artist-plays'" :value="currentTrackPlays.artist" /></strong>
               <strong v-else aria-label="All-time count unavailable">—</strong>
               <small>{{ currentTrackPlays?.artist != null ? "ALL-TIME" : "UNAVAILABLE" }}</small>
             </article>
             <article class="listening-play-stat">
               <span>ALBUM PLAYS</span>
-              <strong v-if="currentTrackPlays?.album != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-album-plays'" :value="currentTrackPlays.album" immediate /></strong>
+              <strong v-if="currentTrackPlays?.album != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-album-plays'" :value="currentTrackPlays.album" /></strong>
               <strong v-else aria-label="All-time count unavailable">—</strong>
               <small>{{ currentTrackPlays?.album != null ? "ALL-TIME" : "UNAVAILABLE" }}</small>
             </article>
             <article class="listening-play-stat">
               <span>TRACK PLAYS</span>
-              <strong v-if="currentTrackPlays?.track != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-track-plays'" :value="currentTrackPlays.track" immediate /></strong>
+              <strong v-if="currentTrackPlays?.track != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-track-plays'" :value="currentTrackPlays.track" /></strong>
               <strong v-else aria-label="All-time count unavailable">—</strong>
               <small>{{ currentTrackPlays?.track != null ? "ALL-TIME" : "UNAVAILABLE" }}</small>
             </article>
@@ -181,10 +181,10 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
           <a href="https://anilist.co/user/Vireon" target="_blank" rel="noopener noreferrer">ANILIST ↗</a>
         </div>
         <div class="media-overview">
-          <div><strong><AnimatedNumber :value="context.live.anime ?? 0" immediate /></strong><span>ANIME</span></div>
-          <div><strong><AnimatedNumber :value="context.live.animeEpisodes ?? 0" immediate /></strong><span>EPISODES</span></div>
-          <div><strong><AnimatedNumber :value="context.live.manga ?? 0" immediate /></strong><span>MANGA</span></div>
-          <div><strong><AnimatedNumber :value="context.live.mangaChapters ?? 0" immediate /></strong><span>CHAPTERS</span></div>
+          <div><strong><AnimatedNumber :value="context.live.anime ?? 0" /></strong><span>ANIME</span></div>
+          <div><strong><AnimatedNumber :value="context.live.animeEpisodes ?? 0" /></strong><span>EPISODES</span></div>
+          <div><strong><AnimatedNumber :value="context.live.manga ?? 0" /></strong><span>MANGA</span></div>
+          <div><strong><AnimatedNumber :value="context.live.mangaChapters ?? 0" /></strong><span>CHAPTERS</span></div>
         </div>
         <div v-if="context.live.animeGenres?.length" :ref="context.setGenreListElement" class="interest-genres" :class="{ 'is-visible': context.genreBarsVisible }">
           <div class="interest-genres-head"><span>GENRE ROTATION</span><span>{{ genreTotal.toLocaleString() }}</span></div>
