@@ -236,7 +236,7 @@ export function usePortfolioData() {
           const published = field(item, "pubDate");
           const rawTimestamp = field(item, "date_uts");
           const parsedDate = published ? Date.parse(published) : Number.NaN;
-          const timestamp = /^\\d+$/.test(rawTimestamp) ? Number(rawTimestamp)
+          const timestamp = /^\d+$/.test(rawTimestamp) ? Number(rawTimestamp)
             : Number.isFinite(parsedDate) ? Math.floor(parsedDate / 1000) : undefined;
           const nowPlayingValue = [
             item.getAttribute("nowplaying"),
@@ -245,7 +245,7 @@ export function usePortfolioData() {
             item.getAttribute("data-now-playing"),
             field(item, "nowplaying")
           ].join(" ").trim().toLowerCase();
-          const nowPlaying = ["1", "true", "yes"].some((value) => nowPlayingValue.split(/\\s+/).includes(value)) ||
+          const nowPlaying = ["1", "true", "yes"].some((value) => nowPlayingValue.split(/\s+/).includes(value)) ||
             (!published && timestamp === undefined);
           const enclosure = Array.from(item.children).find((element) => element.localName.toLowerCase() === "enclosure");
           const urlValue = field(item, "track_url") || field(item, "link");
