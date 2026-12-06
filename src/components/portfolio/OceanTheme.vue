@@ -32,15 +32,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section class="ocean-theme" aria-label="Ocean theme">
-    <iframe
-      ref="frame"
-      class="ocean-theme-frame"
-      :srcdoc="oceanDocument"
-      title="Vireon ocean theme"
-      loading="eager"
-      @load="resizeFrame"
-    />
+  <Teleport to="body">
+    <section class="ocean-theme" aria-label="Ocean theme">
+      <iframe
+        ref="frame"
+        class="ocean-theme-frame"
+        :srcdoc="oceanDocument"
+        title="Vireon ocean theme"
+        loading="eager"
+        @load="resizeFrame"
+      />
+    </section>
     <div ref="themeTarget" class="ocean-theme-switcher-slot" />
-  </section>
+  </Teleport>
 </template>
