@@ -10,8 +10,7 @@
   --ocean-glass: #071624;
 }
 
-.ocean-theme { display: none; }
-html[data-theme="ocean"] .ocean-theme {
+.ocean-theme {
   display: block;
   position: fixed;
   inset: 0;
@@ -20,6 +19,14 @@ html[data-theme="ocean"] .ocean-theme {
   height: auto;
   overflow: hidden;
   background: var(--ocean-base-60);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-theme="ocean"] .ocean-theme {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
 }
 html[data-theme="ocean"] #app {
   position: relative;
