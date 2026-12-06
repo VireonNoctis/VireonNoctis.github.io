@@ -12,7 +12,26 @@ function applyTheme(theme: Theme) {
   document.body.dataset.theme = theme;
   try { localStorage.setItem("vireon-theme", theme); } catch { /* Session-only theme. */ }
 }
-function selectTheme(theme: Theme) { applyTheme(theme); isOpen.value = false; }
+function resetScrollPosition() {
+  const root = document.documentElement;
+  const previousBehavior = root.style.scrollBehavior;
+  root.style.scrollBehavior = "auto";
+  window.scrollTo(0, 0);
+  root.scrollTop = 0;
+  document.body.scrollTop = 0;
+  isScrolled.value = false;
+  window.requestAnimationFrame(() => {
+    root.style.scrollBehavior = previousBehavior;
+  });
+}
+function selectTheme(theme: Theme) {
+  if (theme !== currentTheme.value) {
+    resetScrollPosition();
+    applyTheme(theme);
+    syncScroll();
+  }
+  isOpen.value = false;
+}
 function syncScroll() {
   isScrolled.value = window.scrollY > 4;
   if (isScrolled.value) isOpen.value = false;
@@ -29,6 +48,7 @@ function handleKeydown(event: KeyboardEvent) {
 onMounted(() => {
   let saved: string | null = null;
   try { saved = localStorage.getItem("vireon-theme"); } catch { /* Use Space by default. */ }
+  resetScrollPosition();
   applyTheme(saved === "ocean" || saved === "liquid" ? "ocean" : "space");
   window.addEventListener("scroll", syncScroll, { passive: true });
   syncScroll();

@@ -21,6 +21,11 @@ html[data-theme="ocean"] .ocean-theme {
   overflow: hidden;
   background: var(--ocean-base-60);
 }
+html[data-theme="ocean"] #app {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
 html[data-theme="ocean"] #main-content {
   position: relative;
   z-index: 1;
@@ -30,6 +35,9 @@ html[data-theme="ocean"] .source-html-hero .space-scene { display: none !importa
 html[data-theme="ocean"] {
   overflow-x: hidden;
   overflow-y: auto;
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
+  scroll-padding-top: 0;
   background: var(--ocean-base-60) !important;
 }
 html[data-theme="ocean"] body {
@@ -53,6 +61,10 @@ html[data-theme="ocean"] .source-html-hero > .archive-section {
   backface-visibility: hidden;
   transform-origin: center top;
   will-change: transform, opacity, filter, clip-path;
+}
+html[data-theme="ocean"] #work {
+  scroll-snap-align: none !important;
+  scroll-snap-stop: normal !important;
 }
 html[data-theme="ocean"] .film-grain { display: none !important; }
 
