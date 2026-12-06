@@ -5,7 +5,7 @@ import ThinkingOrb from "./ThinkingOrb.vue";
 import type { PortfolioPageContext } from "../../types/PortfolioPageContext";
 
 type Topic = "languages" | "frameworks" | "graphics" | "fullstack";
-type StackItem = { name: string; logo: string; lines: number; group: string; repositories: number };
+type StackItem = { name: string; logo: string; lines: number; group: string };
 
 const props = defineProps<{ context: PortfolioPageContext }>();
 const context = props.context;
@@ -67,22 +67,21 @@ const answer = computed(() => {
 
     const leader = [...stackItems.value].sort((a, b) => b.lines - a.lines)[0];
     const totalLines = stackItems.value.reduce((sum, item) => sum + item.lines, 0);
-    const githubRepositories = stackItems.value.reduce((sum, item) => sum + item.repositories, 0);
     if (selectedTopic.value === "languages") return responseVariant([
       `The language view covers ${stackItems.value.length} languages and ${formatCount(totalLines)} tracked lines; ${leader?.name ?? "The leading language"} is currently at the top.`,
       `The language list is ordered by tracked lines, with ${leader?.name ?? "the leading language"} first.`
     ]);
     if (selectedTopic.value === "frameworks") return responseVariant([
-      `The framework view spans ${formatCount(githubRepositories)} repository matches and ${formatCount(totalLines)} tracked lines.`,
+      `The framework view covers ${stackItems.value.length} frameworks and ${formatCount(totalLines)} tracked lines.`,
       `${leader?.name ?? "The leading framework"} currently leads the framework breakdown by tracked lines.`
     ]);
     if (selectedTopic.value === "graphics") return responseVariant([
-      `The graphics view covers ${formatCount(githubRepositories)} repository matches and ${formatCount(totalLines)} tracked lines for WebGL and Three.js.`,
+      `The graphics view covers ${formatCount(totalLines)} tracked lines across WebGL and Three.js.`,
       "The rendering layer focuses on WebGL and Three.js, with their tracked line totals shown below."
     ]);
     return responseVariant([
-      `The full-stack view combines ${stackItems.value.length} language and framework entries, with ${formatCount(totalLines)} tracked lines and GitHub framework usage shown separately.`,
-      "This view brings the application languages, web frameworks and rendering layer together without counting repository usage as lines of code."
+      `The full-stack view combines ${stackItems.value.length} language and framework entries, with ${formatCount(totalLines)} tracked lines across the stack.`,
+      "This view brings the application languages, web frameworks and rendering layer together in one breakdown."
     ]);
   }
 
@@ -121,7 +120,7 @@ const expandedAnswer = computed(() => {
 });
 
 const languages = computed<StackItem[]>(() => context.languageCards.map((item) => ({
-  name: item.name, logo: item.logo, lines: item.lines, group: "LANGUAGE", repositories: 0
+  name: item.name, logo: item.logo, lines: item.lines, group: "LANGUAGE"
 })).sort((left, right) => {
   const rank = (name: string) => name === "TypeScript" ? 0 : name === "Rust" ? 1 : name === "HTML" ? 2 : 3;
   return rank(left.name) - rank(right.name) || right.lines - left.lines;
@@ -131,13 +130,11 @@ const frameworks = computed<StackItem[]>(() => context.frameworkCards
     name: item.name,
     logo: item.logo,
     lines: item.lines,
-    group: "FRAMEWORK / RUNTIME",
-    repositories: item.repositories
+    group: "FRAMEWORK / RUNTIME"
   }))
   .sort((left, right) => {
     const rank = (name: string) => name === "Next.js" || name === "Nextjs" ? 0 : 1;
     return rank(left.name) - rank(right.name) ||
-      right.repositories - left.repositories ||
       right.lines - left.lines ||
       left.name.localeCompare(right.name);
   }));
@@ -152,9 +149,7 @@ const stackItems = computed<StackItem[]>(() => {
       const normalized = name.toLowerCase();
       return normalized === "typescript" ? 0 : normalized === "next.js" || normalized === "nextjs" ? 1 : normalized === "rust" ? 2 : normalized === "html" ? 3 : 4;
     };
-    return rank(a.name) - rank(b.name) ||
-      b.repositories - a.repositories ||
-      b.lines - a.lines;
+    return rank(a.name) - rank(b.name) || b.lines - a.lines;
   });
   return [];
 });
@@ -330,10 +325,6 @@ onBeforeUnmount(() => {
                     <small>{{ item.group }}</small>
                   </span>
                   <span class="assistant-stack-counts">
-                    <span v-if="item.group !== 'LANGUAGE'" class="assistant-stack-count">
-                      <AnimatedNumber :value="item.repositories" />
-                      <small>GITHUB REPOS</small>
-                    </span>
                     <span v-if="item.lines > 0" class="assistant-stack-count">
                       <AnimatedNumber :value="item.lines" />
                       <small>LINES</small>
