@@ -462,7 +462,16 @@ def build_snapshot(feeds: dict[str, str]) -> dict[str, Any]:
     public_recent_track = public_recent_tracks[0] if public_recent_tracks else None
 
     rss_is_now_playing = bool(rss_recent_track and rss_recent_track.get("nowPlaying") is True)
-    recent_track = rss_recent_track if rss_is_now_playing else public_recent_track or rss_recent_track
+    rss_timestamp = integer(str(rss_recent_track.get("timestamp", ""))) if rss_recent_track else None
+    profile_timestamp = integer(str(public_recent_track.get("timestamp", ""))) if public_recent_track else None
+    rss_is_newer = rss_timestamp is not None and (
+        profile_timestamp is None or rss_timestamp > profile_timestamp
+    )
+    recent_track = (
+        rss_recent_track
+        if rss_is_now_playing or rss_is_newer
+        else public_recent_track or rss_recent_track
+    )
     if public_recent_track and rss_recent_track:
         same_track = (
             str(public_recent_track.get("name", "")).casefold()
