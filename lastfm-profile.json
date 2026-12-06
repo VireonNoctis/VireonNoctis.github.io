@@ -1,24 +1,24 @@
 {
   "schemaVersion": 7,
-  "generatedAt": "2026-12-06T00:27:03Z",
+  "generatedAt": "2026-12-06T17:00:17Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93124,
+    "scrobbles": 93176,
     "artists": 4192,
     "lovedTracks": 409
   },
   "recentTrack": {
-    "name": "BLACK METAL TERRORIST | 13 M T",
-    "artist": "Denzel Curry",
-    "album": "TA13OO",
-    "url": "https://www.last.fm/music/Denzel+Curry/_/BLACK+METAL+TERRORIST+%7C+13+M+T",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eb08998bcef5c46fc1aaec14be568d86.png",
+    "name": "CENTERSTAGE (feat. Roy Blair)",
+    "artist": "Don Toliver",
+    "album": "NITROUS",
+    "url": "https://www.last.fm/music/Don+Toliver/_/CENTERSTAGE+(feat.+Roy+Blair)",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/8500ccabd2fc21f494e14397c83ba969.jpg",
     "nowPlaying": false,
-    "timestamp": 1796499960
+    "timestamp": 1796567760
   },
   "currentTrackPlays": {
-    "artist": null,
+    "artist": 896,
     "album": null,
     "track": null
   }
