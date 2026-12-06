@@ -236,7 +236,10 @@ void main(){
     scrolled();
     if (!reduced) wake();
   };
-  window.addEventListener('vireon:space-activate', layout, { passive: true });
+  window.addEventListener('vireon:space-activate', () => {
+    seen = true;
+    layout();
+  }, { passive: true });
   const resizeObserver = new ResizeObserver(layout);
   resizeObserver.observe(canvas);
   addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); s.tx = (e.clientX - r.left) / r.width * 2 - 1; s.ty = 1 - (e.clientY - r.top) / r.height * 2; s.strong = e.pointerType === 'touch' ? 0 : 1; }, { passive: true });
