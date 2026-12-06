@@ -1,20 +1,21 @@
 {
   "schemaVersion": 7,
-  "generatedAt": "2026-12-06T18:51:08Z",
+  "generatedAt": "2026-12-06T19:43:46Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93206,
+    "scrobbles": 93224,
     "artists": 4192,
     "lovedTracks": 410
   },
   "recentTrack": {
-    "name": "I Hate Everything About You",
-    "artist": "Three Days Grace",
-    "album": "Three Days Grace",
-    "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
-    "nowPlaying": true
+    "name": "Work It",
+    "artist": "Sebs",
+    "album": "Work It",
+    "url": "https://www.last.fm/music/Sebs/_/Work+It",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/5380c7330421aa7d08746aed78986ca5.jpg",
+    "nowPlaying": false,
+    "timestamp": 1796585820
   },
   "currentTrackPlays": {
     "artist": null,
