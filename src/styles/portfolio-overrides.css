@@ -623,3 +623,9 @@ body { color: var(--paper); }
   .glow-button, .favorite-category-button { transition: none !important; }
   .project-card:hover, .connect-card:hover, .anilist-favorite-card:hover { transform: none; }
 }
+
+
+/* Thinking orb belongs to the reply region while a response is being formed. */
+.assistant-thinking-state { display:flex; align-items:center; gap:12px; min-height:44px; }
+.assistant-thinking-state .assistant-thinking-orb { width:32px; height:32px; flex:0 0 32px; }
+.assistant-thinking-state .assistant-thinking-orb canvas { width:32px; height:32px; max-width:none; }
