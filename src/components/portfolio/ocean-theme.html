@@ -34,7 +34,7 @@
   .glass { color: var(--on); background: color-mix(in oklab, var(--glass) 48%, transparent); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 var(--shine), 0 22px 60px -22px #000c; }
   /* Segmented control built from radio inputs: the thumb is one pseudo-element that slides on a spring to the checked option (--n options, --at index set with :has) */
   .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; padding: 0; border: 0; border-radius: 999px; background: transparent; min-width: 0; }
-  .seg::before { display: none; }
+  .seg::before { display: none !important; pointer-events: none; }
   .seg input { position: absolute; opacity: 0; pointer-events: none; }
   .seg label { position: relative; min-width: 56px; padding: 7px 14px; text-align: center; font-size: 14px; font-weight: 620; white-space: nowrap; cursor: pointer; transition: color 300ms, text-shadow 300ms; }
   .seg label[for="t0"] { color: #ffc98f; }
@@ -61,7 +61,7 @@
   .bar dl { display: flex; align-items: center; gap: clamp(16px, 2.6vw, 34px); height: 46px; padding: 0 20px; border-radius: 23px; font-size: 14.500px; text-shadow: none; } .bar dt { color: var(--dim); display: inline; } .bar dd { display: inline; font-weight: 620; font-variant-numeric: tabular-nums; margin-left: 6px; }
   .copy { grid-row: 3; align-self: start; max-width: 860px; margin-top: clamp(8px, 1.5vh, 18px); }
   h1 { font-size: clamp(40px, 5.2vw, 88px); font-weight: 650; line-height: .93; letter-spacing: -.05em; }
-  .copy p { max-width: 40ch; margin: clamp(14px, 2.4vh, 22px) 0 clamp(18px, 3vh, 28px); color: var(--dim); font-size: clamp(16px, 1.3vw, 19px); text-wrap: pretty; }
+  .copy p { max-width: 40ch; margin: clamp(14px, 2.4vh, 22px) 0 clamp(18px, 3vh, 28px); color: var(--dim); font-size: clamp(16px, 1.3vw, 19px); line-height: 1.65; text-align: left; text-wrap: balance; letter-spacing: normal; word-spacing: normal; white-space: normal; hyphens: none; }
   .copy-piece { display: inline-block; font-style: normal; opacity: 1; transform: translate3d(0,0,0) rotate(0) scale(1); filter: blur(0); transition: transform 120ms linear, opacity 100ms linear, filter 100ms linear; will-change: transform, opacity, filter; }
   .join { display: flex; gap: 8px; max-width: 480px; padding: 7px; border-radius: 34px; text-shadow: none; transition: box-shadow 300ms; } .join:focus-within { box-shadow: inset 0 0 0 1.500px #fff, 0 22px 60px -22px #000c; } .join.bad { box-shadow: inset 0 0 0 1.500px var(--accent), 0 22px 60px -22px #000c; }
   .join input { flex: 1; min-width: 0; height: 50px; padding: 0 18px; border: 0; background: none; outline: 0; font-size: 17px; } .join input::placeholder { color: #ffffff8c; }
@@ -85,7 +85,7 @@
       <p>Software, developer tools and connected experiences, from the first interaction to the underlying system.</p>
     </div>
   </div>
-  <div class="docks" data-rise style="--i:12">
+  <div class="docks" data-rise style="--i:4">
     <form class="dock glass" aria-label="Time of day"><fieldset class="seg" style="--n:4" aria-label="Time of day"><input type="radio" name="hour" id="t0" value="0"><label for="t0">Dawn</label><input type="radio" name="hour" id="t1" value="1"><label for="t1">Day</label><input type="radio" name="hour" id="t2" value="2"><label for="t2">Dusk</label><input type="radio" name="hour" id="t3" value="3"><label for="t3">Night</label></fieldset></form>
   </div>
 </main>
@@ -125,7 +125,7 @@
   const splitCopyText = element => {
     const fragment = document.createDocumentFragment();
     [...(element.textContent || "")].forEach((character, index) => {
-      if (/\\s/.test(character)) {
+      if (/\s/.test(character)) {
         fragment.append(document.createTextNode(character));
         return;
       }
@@ -266,7 +266,17 @@ void main(){
   const hourNow = new Date().getHours(), s = { hour: hourNow < 5 ? 3 : hourNow < 9 ? 0 : hourNow < 17 ? 1 : hourNow < 21 ? 2 : 3, at: 0, flash: 0, sx: .32, tx: .32 }; s.at = s.hour;
   document.querySelector(`[name=hour][value="${s.hour}"]`).checked = true;
   let S = null; try { S = shader(canvas, FRAG, { dpr: 1.5, still: reduced, frame }); } catch (e) { S = null; }
-  if (!S) canvas.style.background = 'linear-gradient(#27407f, #ffb99a 58%, #0c2a44 58.2%, #071a2c)';
+  const fallbackSkies = [
+    'linear-gradient(180deg, #a56f85 0%, #f0ad9e 46%, #315c7a 46.2%, #0b243c 100%)',
+    'linear-gradient(180deg, #4a8dbb 0%, #b8d8e9 46%, #2d7294 46.2%, #0b304b 100%)',
+    'linear-gradient(180deg, #4f416e 0%, #df927c 46%, #244967 46.2%, #091d35 100%)',
+    'linear-gradient(180deg, #050d25 0%, #172b4e 46%, #101f3e 46.2%, #050e22 100%)'
+  ];
+  const syncHour = () => {
+    document.documentElement.dataset.hour = String(s.hour);
+    if (!S) canvas.style.background = fallbackSkies[s.hour] || fallbackSkies[3];
+  };
+  syncHour();
   function frame(set, time, dt) {
     s.at += (s.hour - s.at) * Math.min(1, dt * 1.6); s.sx += (s.tx - s.sx) * Math.min(1, dt * 2); s.flash *= Math.exp(-dt * 1.4);
     if (reduced) s.at = s.hour;
@@ -275,7 +285,12 @@ void main(){
   }
   const redraw = () => { if (S && reduced) S.wake(); };
   $('page').addEventListener('pointermove', e => { s.tx = .32 + (e.clientX / innerWidth - .5) * .16; });
-  document.querySelectorAll('[name=hour]').forEach(n => n.addEventListener('change', () => { s.hour = +n.value; redraw(); }));
+  $('page').querySelector('form')?.addEventListener('submit', event => event.preventDefault());
+  document.querySelectorAll('[name=hour]').forEach(n => n.addEventListener('change', () => {
+    s.hour = +n.value;
+    syncHour();
+    redraw();
+  }));
 
 
 

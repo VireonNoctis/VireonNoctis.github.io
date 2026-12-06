@@ -246,3 +246,14 @@ html,body,#app,#main-content,.cosmic-story,.cosmic-stage{
 @media(max-width:520px){.theme-trigger{min-height:38px;padding-inline:13px}.theme-menu{min-width:164px}}
 @media(prefers-reduced-motion:reduce){.theme-switcher,.source-html-hero .bar .mark .mark-piece,.theme-trigger,.theme-trigger svg{transition:none!important;animation:none!important}.theme-menu{animation:none!important}.source-html-hero .bar.is-scrolled .mark .mark-piece{transform:none;filter:none}.source-html-hero .bar.is-scrolled .theme-switcher{transform:none;clip-path:none;filter:none;visibility:hidden}}/* Last.fm identity,cache freshness and guaranteed artwork fallback */
 .interest-overline .lastfm-brand-icon{width:16px;height:16px;flex:0 0 16px;fill:currentColor;opacity:.88}.lastfm-profile-link{display:grid;justify-items:end;gap:4px}.lastfm-sync-label{color:var(--quiet);font:7px var(--mono);letter-spacing:.08em}.lastfm-sync-label.is-stale{color:rgba(255,192,138,.78)}.lastfm-sync-label.is-unavailable{color:rgba(255,150,150,.8)}.lastfm-art-fallback{display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.08),transparent 68%),#090a0c;color:rgba(255,255,255,.84)}.lastfm-art-fallback svg{width:39%;height:39%;fill:currentColor}.album-art.is-fallback{overflow:hidden}.album-art.is-fallback .album-shatter{display:none}
+
+
+/* Assistant response polish */
+.assistant-console-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.assistant-console-brand .assistant-thinking-orb{width:32px;height:32px;flex:0 0 32px;margin-left:4px}
+.assistant-console-brand .assistant-thinking-orb canvas{width:32px;height:32px;max-width:none}
+.assistant-thread{height:auto;max-height:none!important;min-height:0;overflow:visible!important;overscroll-behavior:auto!important}
+.animated-number{display:inline-block;min-width:1ch;opacity:1;visibility:visible;font-variant-numeric:tabular-nums}
+.assistant-answer.is-writing::after{display:inline-block;width:5px;height:1em;margin-left:3px;background:#d9d9d4;content:"";vertical-align:-2px;animation:assistant-caret .75s steps(2,end) infinite}
+@keyframes assistant-caret{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.assistant-answer.is-writing::after{animation:none;opacity:0}}

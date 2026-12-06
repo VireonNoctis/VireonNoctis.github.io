@@ -16,7 +16,7 @@ type OrbState =
 const props = withDefaults(defineProps<{
   label: string;
   state?: OrbState;
-  size?: 20 | 64;
+  size?: 20 | 32 | 64;
   speed?: number;
   paused?: boolean;
 }>(), {

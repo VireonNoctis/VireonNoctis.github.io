@@ -59,6 +59,14 @@ function pulse() {
   });
 }
 
+function enterView() {
+  if (isInView) return;
+  isInView = true;
+  const firstEntry = !hasEnteredView;
+  hasEnteredView = true;
+  animate(firstEntry);
+}
+
 function animate(fromZero = false) {
   stopFrame();
   const run = generation;
@@ -122,19 +130,18 @@ onMounted(() => {
     for (const entry of entries) {
       if (entry.target !== node) continue;
       const visible = entry.isIntersecting && entry.intersectionRatio >= 0.12;
-      if (visible && !isInView) {
-        isInView = true;
-        const firstEntry = !hasEnteredView;
-        hasEnteredView = true;
-        // Begin the count when the metric is actually on screen, not while
-        // its section is still far below the fold.
-        animate(firstEntry);
+      if (visible) {
+        enterView();
       } else if (!visible) {
         isInView = false;
       }
     }
   }, { threshold: [0, 0.12], rootMargin: "0px 0px -6% 0px" });
   intersectionObserver.observe(node);
+  window.requestAnimationFrame(() => {
+    const bounds = node.getBoundingClientRect();
+    if (bounds.height > 0 && bounds.bottom > 0 && bounds.top < window.innerHeight) enterView();
+  });
 });
 
 watch(() => safeValue.value, () => {

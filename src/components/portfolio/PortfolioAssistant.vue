@@ -28,6 +28,8 @@ const selectedTopic = ref<Topic | null>(null);
 const expanded = ref(false);
 const stackExpanded = ref(false);
 const thinking = ref(false);
+const isTyping = ref(false);
+const typedAnswer = ref("");
 const thoughtText = ref("READY");
 const responseRevision = ref(0);
 const numberFormat = new Intl.NumberFormat("en-US");
@@ -36,6 +38,7 @@ const responseVariant = (variants: string[]) =>
   variants[responseRevision.value % variants.length] ?? variants[0] ?? "";
 let thinkingTimer = 0;
 let thoughtInterval = 0;
+let typingFrame = 0;
 const thoughtMessages = [
   "READING THE QUESTION", "CHECKING THE PROJECTS", "MAPPING THE STACK",
   "FOLLOWING THE SYSTEM", "CROSS-CHECKING DETAILS", "FORMING A RESPONSE"
@@ -164,11 +167,53 @@ const metrics = computed(() => [
   { label: "Words", value: context.portfolioTotals.words, note: "GitHub + LunarX" }
 ]);
 
+function beginTyping() {
+  if (typingFrame) window.cancelAnimationFrame(typingFrame);
+  typingFrame = 0;
+  const source = answer.value;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !source.length) {
+    typedAnswer.value = source;
+    isTyping.value = false;
+    thinking.value = false;
+    thoughtText.value = "READY";
+    return;
+  }
+
+  isTyping.value = true;
+  thoughtText.value = "WRITING RESPONSE";
+  const start = performance.now();
+  const duration = Math.min(4200, Math.max(900, source.length * 17));
+
+  const write = (now: number) => {
+    const progress = Math.min(1, (now - start) / duration);
+    const characterCount = Math.min(source.length, Math.ceil(source.length * progress));
+    typedAnswer.value = source.slice(0, characterCount);
+
+    if (progress < 1) {
+      typingFrame = window.requestAnimationFrame(write);
+      return;
+    }
+
+    typedAnswer.value = source;
+    typingFrame = 0;
+    isTyping.value = false;
+    thinking.value = false;
+    thoughtText.value = "READY";
+  };
+
+  typingFrame = window.requestAnimationFrame(write);
+}
+
 function beginThinking() {
   if (thinkingTimer) window.clearTimeout(thinkingTimer);
   if (thoughtInterval) window.clearInterval(thoughtInterval);
+  if (typingFrame) window.cancelAnimationFrame(typingFrame);
   thinkingTimer = 0;
   thoughtInterval = 0;
+  typingFrame = 0;
+  isTyping.value = false;
+  typedAnswer.value = "";
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     thinking.value = false;
@@ -187,13 +232,12 @@ function beginThinking() {
 
   updateThought();
   thoughtInterval = window.setInterval(updateThought, 430);
-  const duration = 2400 + Math.floor(Math.random() * 601);
+  const duration = 1000 + Math.floor(Math.random() * 4001);
   thinkingTimer = window.setTimeout(() => {
     if (thoughtInterval) window.clearInterval(thoughtInterval);
     thoughtInterval = 0;
     thinkingTimer = 0;
-    thinking.value = false;
-    thoughtText.value = "READY";
+    beginTyping();
   }, duration);
 }
 
@@ -217,6 +261,7 @@ function chooseTopic(topic: Topic) {
 onBeforeUnmount(() => {
   if (thinkingTimer) window.clearTimeout(thinkingTimer);
   if (thoughtInterval) window.clearInterval(thoughtInterval);
+  if (typingFrame) window.cancelAnimationFrame(typingFrame);
 });
 </script>
 
@@ -245,7 +290,9 @@ onBeforeUnmount(() => {
 
     <div class="evidence-console">
       <div class="evidence-console-head">
-        <span><i class="live-dot"></i> VIREON ASSISTANT</span>
+        <span class="assistant-console-brand"><i class="live-dot"></i> VIREON ASSISTANT
+          <ThinkingOrb v-if="thinking" label="Composing response" state="composing" :size="32" />
+        </span>
         <span>{{ status }}</span>
       </div>
       <div class="assistant-thread">
@@ -254,14 +301,12 @@ onBeforeUnmount(() => {
           <div class="assistant-response-byline">
             <img class="assistant-avatar" src="/brands/vireon-mark.svg" width="28" height="28" alt="" aria-hidden="true" />
             <span><strong>Vireon</strong><small>ASSISTANT</small></span>
-            <ThinkingOrb v-if="thinking" label="Composing response" state="composing" :size="20" />
           </div>
-          <div v-if="thinking" class="assistant-thinking-state" role="status" aria-live="polite">
+          <div v-if="thinking && !isTyping" class="assistant-thinking-state" role="status" aria-live="polite">
             <span>{{ thoughtText }}</span>
-
           </div>
           <template v-else>
-            <p class="assistant-answer">{{ answer }}</p>
+            <p class="assistant-answer" :class="{ 'is-writing': isTyping }" :aria-label="isTyping ? answer : undefined">{{ isTyping ? typedAnswer : answer }}</p>
             <div v-if="expanded && expandedAnswer && !selectedTopic" class="assistant-expanded">{{ expandedAnswer }}</div>
             <button v-if="expandedAnswer && !selectedTopic && !['metrics', 'contact', 'stack'].includes(selectedQuestion)" class="assistant-more" type="button" @click="expanded = !expanded">
               {{ expanded ? "Show less" : "Read more" }} <span aria-hidden="true">{{ expanded ? "−" : "+" }}</span>
@@ -316,8 +361,7 @@ onBeforeUnmount(() => {
             <div v-if="selectedQuestion === 'metrics'" class="assistant-metrics">
               <div v-for="metric in metrics" :key="metric.label" class="assistant-metric">
                 <span>{{ metric.label }}</span>
-                <strong v-if="context.codeStatsStatus === 'ready'"><AnimatedNumber :value="metric.value" /></strong>
-                <strong v-else>—</strong>
+                <strong><AnimatedNumber :value="metric.value" /></strong>
                 <small>{{ metric.note }}</small>
               </div>
             </div>
