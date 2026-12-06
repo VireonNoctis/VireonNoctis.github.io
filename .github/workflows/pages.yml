@@ -67,6 +67,10 @@ jobs:
               "Space time and swell controls removed": 'class="liquid-controls"' not in Path("src/components/portfolio/particle-morph.html").read_text() and "liquid-light" not in Path("src/components/portfolio/particle-morph.html").read_text(),
               "Ocean swell dock removed": 'id="swell"' not in Path("src/components/portfolio/ocean-theme.html").read_text() and 'class="dock glass swell"' not in Path("src/components/portfolio/ocean-theme.html").read_text(),
               "Ocean swell fixed at 5 metres": "const swellMeters = 5;" in Path("src/components/portfolio/ocean-theme.html").read_text() and "swellIntensity = swellMeters / 2.5" in Path("src/components/portfolio/ocean-theme.html").read_text(),
+              "Ocean is fixed to the full viewport": "position: fixed;" in Path("src/styles/ocean-theme.css").read_text() and "inset: 0;" in Path("src/styles/ocean-theme.css").read_text() and "height: 100svh;" in Path("src/styles/ocean-theme.css").read_text(),
+              "Ocean prevents scrolling behind the full-page scene": 'html[data-theme="ocean"] body {' in Path("src/styles/ocean-theme.css").read_text() and "overflow: hidden;" in Path("src/styles/ocean-theme.css").read_text(),
+              "Assistant and archive roll up and disintegrate": "ocean-roll-up-disintegrate" in Path("src/styles/ocean-theme.css").read_text() and ".source-html-hero > .showcase-section" in Path("src/styles/ocean-theme.css").read_text() and ".source-html-hero > .archive-section" in Path("src/styles/ocean-theme.css").read_text(),
+              "Ocean time controls stay centered at the top": ".docks { grid-row: 2;" in Path("src/components/portfolio/ocean-theme.html").read_text() and ".copy { grid-row: 3;" in Path("src/components/portfolio/ocean-theme.html").read_text(),
           }
 
           for name, passed in checks.items():
