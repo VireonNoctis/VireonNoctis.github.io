@@ -11,16 +11,29 @@ const themeTarget = ref<HTMLDivElement | null>(null);
 const isActive = ref(document.documentElement.dataset.theme === "ocean");
 let themeObserver: MutationObserver | null = null;
 
+let activationFrame = 0;
 function resizeFrame() {
-  if (document.documentElement.dataset.theme !== "ocean") return;
-  requestAnimationFrame(() => {
-    frame.value?.contentWindow?.dispatchEvent(new Event("resize"));
+  if (!isActive.value) return;
+  if (activationFrame) cancelAnimationFrame(activationFrame);
+  activationFrame = requestAnimationFrame(() => {
+    activationFrame = requestAnimationFrame(() => {
+      activationFrame = 0;
+      if (!isActive.value) return;
+      const frameWindow = frame.value?.contentWindow;
+      frameWindow?.dispatchEvent(new Event("resize"));
+      frameWindow?.dispatchEvent(new Event("vireon:ocean-activate"));
+    });
   });
 }
 
 function syncTheme() {
   isActive.value = document.documentElement.dataset.theme === "ocean";
   if (isActive.value) resizeFrame();
+  else {
+    if (activationFrame) cancelAnimationFrame(activationFrame);
+    activationFrame = 0;
+    frame.value?.contentWindow?.dispatchEvent(new Event("vireon:ocean-deactivate"));
+  }
 }
 
 onMounted(() => {
@@ -35,6 +48,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   themeObserver?.disconnect();
+  if (activationFrame) cancelAnimationFrame(activationFrame);
 });
 </script>
 
