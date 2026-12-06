@@ -12,6 +12,7 @@ let header: HTMLElement | null = null;
 let onWindowScroll: (() => void) | null = null;
 let themeObserver: MutationObserver | null = null;
 let scrollFrame = 0;
+let spaceActivationFrame = 0;
 
 onMounted(() => {
   const parsed = new DOMParser().parseFromString(sourceHtml, "text/html");
@@ -102,7 +103,13 @@ onMounted(() => {
         const delay = index === 0 ? 0 : 0.14;
         const viewportHeight = Math.max(1, window.innerHeight);
         const fadeRange = Math.max(520, viewportHeight * 0.88);
-        const sectionBottom = section.offsetTop + section.offsetHeight - window.scrollY;
+        let documentTop = section.offsetTop;
+        let offsetParent = section.offsetParent as HTMLElement | null;
+        while (offsetParent) {
+          documentTop += offsetParent.offsetTop;
+          offsetParent = offsetParent.offsetParent as HTMLElement | null;
+        }
+        const sectionBottom = documentTop + section.offsetHeight - window.scrollY;
         const sectionProgress = Math.min(1, Math.max(0, (viewportHeight * 0.88 - sectionBottom) / fadeRange));
         const progress = Math.min(1, Math.max(0, (sectionProgress - delay) / (1 - delay)));
         const edge = (1 - progress) * 100;
@@ -138,7 +145,12 @@ onMounted(() => {
   window.addEventListener("resize", syncScroll, { passive: true });
   themeObserver = new MutationObserver(() => {
     syncScroll();
-    activateSpaceExperience();
+    if (document.documentElement.dataset.theme !== "ocean" && !spaceExperienceStarted && !spaceActivationFrame) {
+      spaceActivationFrame = window.requestAnimationFrame(() => {
+        spaceActivationFrame = 0;
+        activateSpaceExperience();
+      });
+    }
   });
   themeObserver.observe(document.documentElement, {
     attributes: true,
@@ -161,7 +173,9 @@ onBeforeUnmount(() => {
   themeObserver?.disconnect();
   themeObserver = null;
   if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
+  if (spaceActivationFrame) window.cancelAnimationFrame(spaceActivationFrame);
   scrollFrame = 0;
+  spaceActivationFrame = 0;
   header = null;
   onWindowScroll = null;
   for (const element of injected) element.remove();
