@@ -45,6 +45,26 @@ PUBLIC_PROFILE_HTML = """
 </tbody></table>
 """
 
+PUBLIC_LIBRARY_ALBUMS_HTML = """
+<table><tbody>
+  <tr class="chartlist-row">
+    <td><a class="chartlist-name" href="/music/Artist+A/Album+A">Album A</a></td>
+    <td class="chartlist-count-bar">
+      <a class="chartlist-count-bar-link"><span class="chartlist-count-bar-value">7 scrobbles</span></a>
+    </td>
+  </tr>
+</tbody></table>
+"""
+
+PUBLIC_LIBRARY_TRACKS_HTML = """
+<table><tbody>
+  <tr class="chartlist-row" data-playcount="4">
+    <td><a class="chartlist-name" href="/music/Artist+A/_/Track+A">Track A</a></td>
+  </tr>
+</tbody></table>
+"""
+
+
 class LastFmRssTests(unittest.TestCase):
     def setUp(self):
         self.feeds = {
@@ -94,7 +114,7 @@ class LastFmRssTests(unittest.TestCase):
 
         with patch.object(MODULE, "fetch_feed", side_effect=fake_fetch_feed), patch.object(
             MODULE, "fetch_profile_html", return_value=PUBLIC_PROFILE_HTML
-        ):
+        ), patch.object(MODULE, "fetch_library_html", return_value=""):
             fetched = MODULE.fetch_profile()
 
         self.assertIn("recent", fetched)
@@ -286,6 +306,29 @@ class LastFmRssTests(unittest.TestCase):
             ),
             {"artist": 12, "album": None, "track": 4},
         )
+
+    def test_public_library_chart_parser_reads_exact_scrobble_counts(self):
+        albums = MODULE.parse_public_library_chart(PUBLIC_LIBRARY_ALBUMS_HTML, "Artist A")
+        tracks = MODULE.parse_public_library_chart(PUBLIC_LIBRARY_TRACKS_HTML, "Artist A")
+        self.assertEqual(albums[0]["name"], "Album A")
+        self.assertEqual(albums[0]["artist"], "Artist A")
+        self.assertEqual(albums[0]["playcount"], 7)
+        self.assertEqual(tracks[0]["name"], "Track A")
+        self.assertEqual(tracks[0]["playcount"], 4)
+
+    def test_snapshot_uses_artist_library_album_and_track_counts(self):
+        feeds = {
+            **self.feeds,
+            "library_albums_html": PUBLIC_LIBRARY_ALBUMS_HTML,
+            "library_tracks_html": PUBLIC_LIBRARY_TRACKS_HTML,
+        }
+        snapshot = MODULE.build_snapshot(feeds)
+        self.assertEqual(snapshot["currentTrackPlays"], {
+            "artist": 12,
+            "album": 7,
+            "track": 4,
+        })
+        self.assertIn("artist library HTML", snapshot["sourceType"])
 
     def test_now_playing_snapshot_refreshes_its_timestamp_heartbeat(self):
         snapshot = MODULE.build_snapshot(self.feeds)
