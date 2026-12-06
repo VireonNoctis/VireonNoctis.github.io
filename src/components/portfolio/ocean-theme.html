@@ -46,7 +46,7 @@
   html, body { height: 100%; }
   body { overflow: hidden; background: #06121f; color: var(--ink); font: 17px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
   :focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 999px; }
-  .page { position: relative; height: 100svh; min-height: 620px; overflow: hidden; display: grid; grid-template-rows: auto auto minmax(0, 1fr); row-gap: clamp(10px, 1.8vh, 18px); padding: clamp(14px, 2vw, 26px) var(--pad) clamp(16px, 3vh, 30px); }
+  .page { position: relative; height: 100vh; height: 100svh; height: 100dvh; min-height: 100vh; min-height: 100dvh; overflow: hidden; display: grid; grid-template-rows: auto auto minmax(0, 1fr); row-gap: clamp(10px, 1.8vh, 18px); padding: clamp(14px, 2vw, 26px) var(--pad) clamp(16px, 3vh, 30px); }
   #sea { position: absolute; inset: 0; width: 100%; height: 100%; }
   .page > :not(canvas) { position: relative; text-shadow: 0 1px 18px #0a1d3355; }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 56px; } .mark { font-size: 22px; font-weight: 680; letter-spacing: -.04em; }

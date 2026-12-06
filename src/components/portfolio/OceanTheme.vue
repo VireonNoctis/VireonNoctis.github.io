@@ -8,6 +8,7 @@ const emit = defineEmits<{
 
 const frame = ref<HTMLIFrameElement | null>(null);
 const themeTarget = ref<HTMLDivElement | null>(null);
+const isActive = ref(document.documentElement.dataset.theme === "ocean");
 let themeObserver: MutationObserver | null = null;
 
 function resizeFrame() {
@@ -17,13 +18,19 @@ function resizeFrame() {
   });
 }
 
+function syncTheme() {
+  isActive.value = document.documentElement.dataset.theme === "ocean";
+  if (isActive.value) resizeFrame();
+}
+
 onMounted(() => {
   if (themeTarget.value) emit("theme-target", themeTarget.value);
-  themeObserver = new MutationObserver(resizeFrame);
+  themeObserver = new MutationObserver(syncTheme);
   themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"]
   });
+  syncTheme();
 });
 
 onBeforeUnmount(() => {
@@ -35,6 +42,7 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <section class="ocean-theme" aria-label="Ocean theme">
       <iframe
+        v-if="isActive"
         ref="frame"
         class="ocean-theme-frame"
         :srcdoc="oceanDocument"

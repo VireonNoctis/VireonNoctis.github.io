@@ -51,6 +51,9 @@ html[data-theme="ocean"] body::after { display: none !important; }
 html[data-theme="ocean"] .source-html-hero {
   position: relative;
   z-index: 2;
+  padding-block-start: 100vh;
+  padding-block-start: 100svh;
+  padding-block-start: 100dvh;
 }
 html[data-theme="ocean"] .source-html-hero > .showcase-section,
 html[data-theme="ocean"] .source-html-hero > .archive-section {

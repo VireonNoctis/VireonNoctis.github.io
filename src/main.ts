@@ -14,6 +14,8 @@ import "./styles/portfolio-overrides.css";
 import "./styles/portfolio-redesign.css";
 import "./styles/ocean-theme.css";
 
+window.history.scrollRestoration = "manual";
+
 let initialTheme: "space" | "ocean" = "space";
 try {
   const savedTheme = localStorage.getItem("vireon-theme");

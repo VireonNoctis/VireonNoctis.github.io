@@ -26,15 +26,20 @@ onMounted(() => {
 
   host.innerHTML = parsed.body.innerHTML;
 
-  for (const original of parsed.body.querySelectorAll("script")) {
-    const script = document.createElement("script");
-    for (const attribute of original.attributes) {
-      script.setAttribute(attribute.name, attribute.value);
+  let spaceExperienceStarted = false;
+  const activateSpaceExperience = () => {
+    if (spaceExperienceStarted || document.documentElement.dataset.theme === "ocean") return;
+    spaceExperienceStarted = true;
+    for (const original of parsed.body.querySelectorAll("script")) {
+      const script = document.createElement("script");
+      for (const attribute of original.attributes) {
+        script.setAttribute(attribute.name, attribute.value);
+      }
+      script.textContent = original.textContent ?? "";
+      document.body.append(script);
+      injected.push(script);
     }
-    script.textContent = original.textContent ?? "";
-    document.body.append(script);
-    injected.push(script);
-  }
+  };
 
   header = host.querySelector<HTMLElement>(".bar");
   if (!header) return;
@@ -79,11 +84,6 @@ onMounted(() => {
     scrollFrame = window.requestAnimationFrame(() => {
       scrollFrame = 0;
       const oceanActive = document.documentElement.dataset.theme === "ocean";
-      const scrollRange = Math.max(520, window.innerHeight * 0.88);
-      const pageProgress = oceanActive
-        ? Math.min(1, Math.max(0, window.scrollY / scrollRange))
-        : 0;
-
       oceanSections.forEach((section, index) => {
         if (!oceanActive) {
           for (const property of [
@@ -100,7 +100,11 @@ onMounted(() => {
         }
 
         const delay = index === 0 ? 0 : 0.14;
-        const progress = Math.min(1, Math.max(0, (pageProgress - delay) / (1 - delay)));
+        const viewportHeight = Math.max(1, window.innerHeight);
+        const fadeRange = Math.max(520, viewportHeight * 0.88);
+        const sectionBottom = section.offsetTop + section.offsetHeight - window.scrollY;
+        const sectionProgress = Math.min(1, Math.max(0, (viewportHeight * 0.88 - sectionBottom) / fadeRange));
+        const progress = Math.min(1, Math.max(0, (sectionProgress - delay) / (1 - delay)));
         const edge = (1 - progress) * 100;
         const roughness = progress * 12;
         const y = Math.max(0, edge - roughness * 0.35);
@@ -132,12 +136,16 @@ onMounted(() => {
   onWindowScroll = syncScroll;
   window.addEventListener("scroll", syncScroll, { passive: true });
   window.addEventListener("resize", syncScroll, { passive: true });
-  themeObserver = new MutationObserver(syncScroll);
+  themeObserver = new MutationObserver(() => {
+    syncScroll();
+    activateSpaceExperience();
+  });
   themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"]
   });
   syncScroll();
+  activateSpaceExperience();
 
   const themeTarget = document.createElement("div");
   themeTarget.className = "theme-switcher-slot";
