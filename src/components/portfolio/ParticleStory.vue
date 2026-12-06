@@ -10,6 +10,8 @@ const mount = ref<HTMLDivElement | null>(null);
 const injected: HTMLElement[] = [];
 let header: HTMLElement | null = null;
 let onWindowScroll: (() => void) | null = null;
+let themeObserver: MutationObserver | null = null;
+let scrollFrame = 0;
 
 onMounted(() => {
   const parsed = new DOMParser().parseFromString(sourceHtml, "text/html");
@@ -69,7 +71,6 @@ onMounted(() => {
     ? Array.from(story.querySelectorAll<HTMLElement>(".showcase-section, .archive-section"))
     : [];
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let scrollFrame = 0;
 
   const syncScroll = () => {
     header?.classList.toggle("is-scrolled", window.scrollY > 4);
@@ -131,12 +132,11 @@ onMounted(() => {
   onWindowScroll = syncScroll;
   window.addEventListener("scroll", syncScroll, { passive: true });
   window.addEventListener("resize", syncScroll, { passive: true });
-  const themeObserver = new MutationObserver(syncScroll);
+  themeObserver = new MutationObserver(syncScroll);
   themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"]
   });
-  (host as HTMLDivElement & { __oceanThemeObserver?: MutationObserver }).__oceanThemeObserver = themeObserver;
   syncScroll();
 
   const themeTarget = document.createElement("div");
@@ -150,10 +150,10 @@ onBeforeUnmount(() => {
     window.removeEventListener("scroll", onWindowScroll);
     window.removeEventListener("resize", onWindowScroll);
   }
-  if (mount.value) {
-    (mount.value as HTMLDivElement & { __oceanThemeObserver?: MutationObserver })
-      .__oceanThemeObserver?.disconnect();
-  }
+  themeObserver?.disconnect();
+  themeObserver = null;
+  if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
+  scrollFrame = 0;
   header = null;
   onWindowScroll = null;
   for (const element of injected) element.remove();

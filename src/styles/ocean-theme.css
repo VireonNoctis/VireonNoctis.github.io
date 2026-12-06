@@ -33,8 +33,7 @@ html[data-theme="ocean"] {
   background: var(--ocean-base-60) !important;
 }
 html[data-theme="ocean"] body {
-  overflow-x: hidden;
-  overflow-y: visible;
+  overflow: visible;
   overscroll-behavior-y: auto;
   background: var(--ocean-base-60) !important;
   color: var(--ocean-ink);
