@@ -36,7 +36,7 @@
   .seg { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; padding: 0; border: 0; border-radius: 999px; background: transparent; min-width: 0; }
   .seg::before { display: none !important; pointer-events: none; }
   .seg input { position: absolute; opacity: 0; pointer-events: none; }
-  .seg label { position: relative; min-width: 56px; padding: 7px 14px; text-align: center; font-size: 14px; font-weight: 620; white-space: nowrap; cursor: pointer; transition: color 300ms, text-shadow 300ms; }
+  .seg label { position: relative; z-index: 1; min-width: 56px; padding: 7px 14px; touch-action: manipulation; user-select: none; pointer-events: auto; text-align: center; font-size: 14px; font-weight: 620; white-space: nowrap; cursor: pointer; transition: color 300ms, text-shadow 300ms; }
   .seg label[for="t0"] { color: #ffc98f; }
   .seg label[for="t1"] { color: #9edbff; }
   .seg label[for="t2"] { color: #ff9a79; }
@@ -149,6 +149,40 @@
   if (paragraph) {
     paragraph.setAttribute("aria-label", paragraph.textContent || "");
     splitCopyText(paragraph);
+    scrambleCopyText(paragraph);
+  }
+  function scrambleCopyText(element) {
+    const pieces = Array.from(element.querySelectorAll(".copy-piece"));
+    const original = pieces.map(piece => piece.textContent || "");
+    if (reduced || pieces.length === 0) return;
+
+    const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/<>*+=-";
+    const duration = 1250;
+    const started = performance.now();
+    element.classList.add("is-scrambling");
+
+    const animate = now => {
+      const progress = Math.min(1, (now - started) / duration);
+      const settled = Math.floor(progress * pieces.length);
+
+      pieces.forEach((piece, index) => {
+        if (index < settled || !original[index]?.trim()) {
+          piece.textContent = original[index] || "";
+          return;
+        }
+        piece.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+      });
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+        return;
+      }
+
+      pieces.forEach((piece, index) => { piece.textContent = original[index] || ""; });
+      element.classList.remove("is-scrambling");
+    };
+
+    requestAnimationFrame(animate);
   }
   if (window.parent !== window) {
     const parentWindow = window.parent;
@@ -286,11 +320,23 @@ void main(){
   const redraw = () => { if (S && reduced) S.wake(); };
   $('page').addEventListener('pointermove', e => { s.tx = .32 + (e.clientX / innerWidth - .5) * .16; });
   $('page').querySelector('form')?.addEventListener('submit', event => event.preventDefault());
-  document.querySelectorAll('[name=hour]').forEach(n => n.addEventListener('change', () => {
-    s.hour = +n.value;
+  const hourInputs = Array.from(document.querySelectorAll('input[name="hour"]'));
+  const updateHour = input => {
+    if (!input.checked) return;
+    s.hour = Number(input.value);
     syncHour();
     redraw();
-  }));
+  };
+  hourInputs.forEach(input => input.addEventListener("change", () => updateHour(input)));
+  document.querySelectorAll(".seg label[for^='t']").forEach(label => {
+    label.addEventListener("click", event => {
+      const input = document.getElementById(label.htmlFor);
+      if (!(input instanceof HTMLInputElement)) return;
+      event.preventDefault();
+      input.checked = true;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
 
 
 
