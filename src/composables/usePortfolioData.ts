@@ -191,15 +191,7 @@ export function usePortfolioData() {
     const requestTimeout = window.setTimeout(abortRequest, 12_000);
     signal.addEventListener("abort", abortRequest, { once: true });
     try {
-      const url = new URL("/lastfm-profile.json", window.location.origin);
-      url.searchParams.set("ts", String(Date.now()));
-      const response = await fetch(url, {
-        cache: "no-store",
-        signal: requestController.signal,
-        headers: { "Cache-Control": "no-cache" }
-      });
-      if (!response.ok) throw new Error("Last.fm data unavailable");
-      const payload = await response.json() as {
+      type LastFmSnapshot = {
         generatedAt?: unknown;
         profile?: { scrobbles?: unknown; artists?: unknown; lovedTracks?: unknown };
         recentTrack?: {
@@ -212,6 +204,31 @@ export function usePortfolioData() {
           track?: unknown;
         } | null;
       };
+      const snapshotUrls = [
+        new URL("/lastfm-profile.json", window.location.origin),
+        new URL("https://raw.githubusercontent.com/VireonNoctis/VireonNoctis.github.io/main/public/lastfm-profile.json")
+      ];
+      let payload: LastFmSnapshot | null = null;
+      for (const url of snapshotUrls) {
+        url.searchParams.set("ts", String(Date.now()));
+        try {
+          const response = await fetch(url, {
+            cache: "no-store",
+            signal: requestController.signal,
+            headers: { "Cache-Control": "no-cache" }
+          });
+          if (!response.ok) throw new Error("Last.fm snapshot request failed");
+          const candidate = await response.json() as LastFmSnapshot;
+          if (!candidate || typeof candidate !== "object" || !candidate.profile || !candidate.generatedAt) {
+            throw new Error("Last.fm snapshot is incomplete");
+          }
+          payload = candidate;
+          break;
+        } catch (error) {
+          if (requestController.signal.aborted) throw error;
+        }
+      }
+      if (!payload) throw new Error("No published Last.fm snapshot could be loaded");
       const count = (value: unknown) =>
         typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value
           : typeof value === "string" && /^\d+$/.test(value) ? Number(value) : undefined;
