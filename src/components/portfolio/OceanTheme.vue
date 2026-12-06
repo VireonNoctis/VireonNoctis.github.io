@@ -36,9 +36,10 @@ function resizeFrame() {
       if (!isActive.value) return;
       const frameWindow = frame.value?.contentWindow;
       if (!frameWindow) return;
-      frameWindow.dispatchEvent(new frameWindow.Event("resize"));
-      frameWindow.dispatchEvent(new frameWindow.Event("vireon:ocean-activate"));
-      postHourToFrame();
+      frameWindow.postMessage({
+        type: "vireon:ocean-activate",
+        hour: selectedHour.value
+      }, "*");
     });
   });
 }
@@ -49,8 +50,9 @@ function syncTheme() {
   else {
     if (activationFrame) cancelAnimationFrame(activationFrame);
     activationFrame = 0;
-    const frameWindow = frame.value?.contentWindow;
-    frameWindow?.dispatchEvent(new frameWindow.Event("vireon:ocean-deactivate"));
+    frame.value?.contentWindow?.postMessage({
+      type: "vireon:ocean-deactivate"
+    }, "*");
   }
 }
 
