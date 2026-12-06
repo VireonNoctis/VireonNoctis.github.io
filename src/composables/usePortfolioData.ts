@@ -308,7 +308,20 @@ export function usePortfolioData() {
       const snapshotAge = Date.now() - profileTimestamp;
       const freshnessWindow = track?.nowPlaying === true ? 15 * 60 * 1000 : 24 * 60 * 60 * 1000;
       const profileIsFresh = snapshotAge >= 0 && snapshotAge < freshnessWindow;
-      const rawCurrentTrackPlays = payload.currentTrackPlays;
+      const normalizedTrackValue = (value: unknown) =>
+        stringValue(value)?.trim().toLocaleLowerCase() ?? "";
+      const countSourceMatchesTrack = !liveFeed.track || (
+        normalizedTrackValue(track?.name) === normalizedTrackValue(payload.recentTrack?.name) &&
+        normalizedTrackValue(track?.artist) === normalizedTrackValue(payload.recentTrack?.artist) &&
+        (
+          !normalizedTrackValue(track?.album) ||
+          !normalizedTrackValue(payload.recentTrack?.album) ||
+          normalizedTrackValue(track?.album) === normalizedTrackValue(payload.recentTrack?.album)
+        )
+      );
+      // The public RSS mirror can be newer than the five-minute snapshot. Never
+      // attach the previous song's play counts to a newly scrobbled track.
+      const rawCurrentTrackPlays = countSourceMatchesTrack ? payload.currentTrackPlays : null;
       const nullableCount = (value: unknown): number | null | undefined =>
         value === null ? null : count(value);
       const artistPlays = nullableCount(rawCurrentTrackPlays?.artist);
