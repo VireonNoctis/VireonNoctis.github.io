@@ -244,6 +244,25 @@ class LastFmRssTests(unittest.TestCase):
         self.assertEqual(snapshot["recentTrack"]["artist"], "Current Artist")
         self.assertTrue(snapshot["recentTrack"]["nowPlaying"])
 
+    def test_newer_rss_scrobble_replaces_a_stale_profile_page_row(self):
+        newer_feed = feed(
+            """
+            <item>
+              <lfm:artist>New Artist</lfm:artist>
+              <lfm:track>New Scrobble</lfm:track>
+              <lfm:album>New Album</lfm:album>
+              <lfm:track_url>https://www.last.fm/music/New+Artist/_/New+Scrobble</lfm:track_url>
+              <lfm:date_uts>1796409000</lfm:date_uts>
+            </item>
+            """,
+            92740,
+        )
+        snapshot = MODULE.build_snapshot({**self.feeds, "recent": newer_feed, "profile_html": PUBLIC_PROFILE_HTML})
+        self.assertEqual(snapshot["recentTrack"]["name"], "New Scrobble")
+        self.assertEqual(snapshot["recentTrack"]["artist"], "New Artist")
+        self.assertEqual(snapshot["recentTrack"]["timestamp"], 1796409000)
+        self.assertFalse(snapshot["recentTrack"]["nowPlaying"])
+
     def test_recent_scrobbles_are_never_used_as_all_time_play_counts(self):
         current = {
             "name": "If You Had My Love",
