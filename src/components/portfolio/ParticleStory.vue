@@ -143,17 +143,28 @@ onMounted(() => {
   onWindowScroll = syncScroll;
   window.addEventListener("scroll", syncScroll, { passive: true });
   window.addEventListener("resize", syncScroll, { passive: true });
-  themeObserver = new MutationObserver(() => {
+  const syncThemeRuntime = () => {
     syncScroll();
-    if (document.documentElement.dataset.theme !== "ocean" && !spaceActivationFrame) {
+    if (spaceActivationFrame) {
+      window.cancelAnimationFrame(spaceActivationFrame);
+      spaceActivationFrame = 0;
+    }
+
+    if (document.documentElement.dataset.theme === "ocean") {
+      window.dispatchEvent(new Event("vireon:space-deactivate"));
+      return;
+    }
+
+    spaceActivationFrame = window.requestAnimationFrame(() => {
       spaceActivationFrame = window.requestAnimationFrame(() => {
         spaceActivationFrame = 0;
         if (document.documentElement.dataset.theme === "ocean") return;
         activateSpaceExperience();
         window.dispatchEvent(new Event("vireon:space-activate"));
       });
-    }
-  });
+    });
+  };
+  themeObserver = new MutationObserver(syncThemeRuntime);
   themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"]
@@ -161,7 +172,13 @@ onMounted(() => {
   syncScroll();
   if (document.documentElement.dataset.theme !== "ocean") {
     activateSpaceExperience();
-    window.dispatchEvent(new Event("vireon:space-activate"));
+    window.requestAnimationFrame(() => {
+      if (document.documentElement.dataset.theme !== "ocean") {
+        window.dispatchEvent(new Event("vireon:space-activate"));
+      }
+    });
+  } else {
+    window.dispatchEvent(new Event("vireon:space-deactivate"));
   }
 
   const themeTarget = document.createElement("div");
