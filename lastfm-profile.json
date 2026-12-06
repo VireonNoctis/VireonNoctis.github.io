@@ -1,24 +1,23 @@
 {
   "schemaVersion": 7,
-  "generatedAt": "2026-12-06T18:15:37Z",
+  "generatedAt": "2026-12-06T18:40:13Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93195,
+    "scrobbles": 93202,
     "artists": 4192,
     "lovedTracks": 410
   },
   "recentTrack": {
-    "name": "Fall",
-    "artist": "Eminem",
-    "album": "Kamikaze",
-    "url": "https://www.last.fm/music/Eminem/_/Fall",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/878a85c48fae1bb417ce736c6c53687a.jpg",
-    "nowPlaying": false,
-    "timestamp": 1796580360
+    "name": "Maybe",
+    "artist": "Milehin",
+    "album": "Comfort Therapy",
+    "url": "https://www.last.fm/music/Milehin/_/Maybe",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+    "nowPlaying": true
   },
   "currentTrackPlays": {
-    "artist": 1795,
+    "artist": null,
     "album": null,
     "track": null
   }
