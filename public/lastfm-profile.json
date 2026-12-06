@@ -1,19 +1,19 @@
 {
   "schemaVersion": 7,
-  "generatedAt": "2026-12-06T18:43:52Z",
+  "generatedAt": "2026-12-06T18:50:50Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93202,
+    "scrobbles": 93206,
     "artists": 4192,
     "lovedTracks": 410
   },
   "recentTrack": {
-    "name": "Maybe",
-    "artist": "Milehin",
-    "album": "Comfort Therapy",
-    "url": "https://www.last.fm/music/Milehin/_/Maybe",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/022503048f171c6eda548956337623d5.jpg",
+    "name": "I Hate Everything About You",
+    "artist": "Three Days Grace",
+    "album": "Three Days Grace",
+    "url": "https://www.last.fm/music/Three+Days+Grace/_/I+Hate+Everything+About+You",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eade5b1cda36e45cf989ce649d4b186f.jpg",
     "nowPlaying": true
   },
   "currentTrackPlays": {
