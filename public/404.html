@@ -1,43 +1,1371 @@
 <!doctype html>
-<html lang="en" data-theme="nothing">
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#070707" />
-  <meta name="color-scheme" content="dark" />
-  <meta name="robots" content="noindex, follow" />
-  <title>404 | Vireon</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#05060B">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, follow">
+  <title>404 — Vireon Noctis</title>
+  <meta name="description" content="This path is outside the Vireon observatory index.">
   <style>
-    :root{color-scheme:dark;background:#070707;color:#f1f1ed;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    *{box-sizing:border-box}
-    body{min-height:100svh;margin:0;display:grid;place-items:center;padding:clamp(20px,5vw,64px);background:radial-gradient(ellipse at 68% 28%,rgba(255,255,255,.075),transparent 36%),#070707}
-    main{position:relative;width:min(980px,100%);min-height:min(640px,76svh);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,5vw,58px);border:1px solid rgba(255,255,255,.18);background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 45%)}
-    header,footer{display:flex;align-items:center;justify-content:space-between;gap:20px;color:#92928e;font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase}
-    .brand{display:flex;align-items:center;gap:12px;color:#f1f1ed}
-    .mark{width:26px;height:26px;border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;font-size:12px;letter-spacing:0}
-    .content{padding-block:clamp(60px,10vh,120px)}
-    .eyebrow{color:#999;font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.2em}
-    h1{margin:22px 0 24px;font-size:clamp(82px,18vw,220px);line-height:.75;letter-spacing:-.115em;font-weight:600}
-    h1 span{display:block;color:transparent;-webkit-text-stroke:1px rgba(245,245,240,.72)}
-    p{max-width:38ch;color:#a6a6a0;font-size:clamp(14px,1.5vw,17px);line-height:1.8}
-    a{display:inline-flex;align-items:center;gap:24px;margin-top:24px;padding:14px 0;border-bottom:1px solid #e8e8e2;color:#f1f1ed;font:10px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.11em;text-transform:uppercase}
-    a span{font:18px system-ui;transition:transform .2s ease}
-    a:hover span{transform:translate(4px,-4px)}
-    a:focus-visible{outline:2px solid #f1f1ed;outline-offset:6px}
-    @media(max-width:520px){main{min-height:72svh}header,footer{font-size:8px;letter-spacing:.1em}footer span:last-child{display:none}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+    @property --foil-color {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #7A8CFF;
+    }
+
+    @property --phase-color {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: #B77A96;
+    }
+
+    :root {
+      color-scheme: dark;
+      --page: #05060B;
+      --ink: #EEF0F8;
+      --muted: #9A9EAE;
+      --line: rgba(235, 239, 255, .14);
+      --foil-color: #7A8CFF;
+      --phase-color: #B77A96;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--page);
+      color: var(--ink);
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { min-width: 320px; min-height: 100%; }
+
+    body {
+      position: relative;
+      min-height: 100svh;
+      margin: 0;
+      overflow-x: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(29, 34, 64, .16), transparent 49%),
+        var(--page);
+    }
+
+    body::before,
+    body::after {
+      position: fixed;
+      z-index: -2;
+      pointer-events: none;
+      content: "";
+    }
+
+    body::before {
+      inset: -18%;
+      background: radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--foil-color) 20%, transparent), transparent 43%);
+      filter: blur(72px);
+      opacity: .7;
+      transition: background 700ms ease, opacity 700ms ease;
+    }
+
+    body::after {
+      left: 50%;
+      top: 72%;
+      width: min(760px, 88vw);
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, color-mix(in srgb, var(--foil-color) 37%, transparent), transparent 68%);
+      filter: blur(38px);
+      opacity: .52;
+      transform: translateX(-50%);
+      transition: background 700ms ease, opacity 700ms ease;
+    }
+
+    .phase-glow {
+      position: fixed;
+      z-index: -3;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 78%, color-mix(in srgb, var(--phase-color) 10%, transparent), transparent 54%);
+      transition: background 1800ms ease;
+    }
+
+    .grain {
+      position: fixed;
+      z-index: 20;
+      inset: -50%;
+      pointer-events: none;
+      opacity: .09;
+      mix-blend-mode: soft-light;
+      background-image:
+        repeating-radial-gradient(circle at 17% 71%, rgba(255,255,255,.52) 0 .38px, transparent .7px 1.7px),
+        repeating-radial-gradient(circle at 83% 19%, rgba(255,255,255,.34) 0 .32px, transparent .7px 2.1px),
+        repeating-linear-gradient(0deg, transparent 0 2px, rgba(255,255,255,.12) 2.5px 3px);
+      background-size: 4px 4px, 5px 5px, 100% 5px;
+      transform: rotate(-7deg);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(240px, 1fr) minmax(0, 350px) minmax(220px, 1fr);
+      align-items: center;
+      gap: clamp(32px, 5.2vw, 82px);
+      width: min(1320px, calc(100% - 64px));
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: 72px 0;
+    }
+
+    .copy,
+    .controls,
+    .card-column {
+      opacity: 0;
+      filter: blur(12px);
+      transform: translateY(14px);
+    }
+
+    .ready .copy,
+    .ready .controls,
+    .ready .card-column {
+      animation: settle-in 1.05s cubic-bezier(.2,.82,.2,1) forwards;
+    }
+
+    .ready .copy { animation-delay: 80ms; }
+    .ready .card-column { animation-delay: 150ms; }
+    .ready .controls { animation-delay: 220ms; }
+
+    @keyframes settle-in {
+      0% { opacity: 0; filter: blur(12px); transform: translateY(14px); }
+      68% { opacity: 1; filter: blur(0); transform: translateY(-2px); }
+      100% { opacity: 1; filter: blur(0); transform: translateY(0); }
+    }
+
+    .copy { max-width: 420px; }
+
+    .eyebrow,
+    .phase-line,
+    .dock-label,
+    .instruction,
+    .footer,
+    .card-meta,
+    .back-kicker,
+    .back-number {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin: 0 0 27px;
+      color: #A7ABBA;
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .eyebrow-mark {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border: 1px solid rgba(238,240,248,.72);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(122,140,255,.45);
+    }
+
+    h1 {
+      max-width: 12ch;
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(34px, 3.8vw, 60px);
+      font-weight: 640;
+      line-height: 1.035;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+    }
+
+    .copy-lines {
+      display: grid;
+      gap: 4px;
+      margin-top: 25px;
+      color: #A9ADBC;
+      font-size: 13px;
+      line-height: 1.75;
+    }
+
+    .copy-lines p { margin: 0; }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 22px;
+      margin-top: 35px;
+      padding: 0 0 10px;
+      border-bottom: 1px solid rgba(238,240,248,.42);
+      color: var(--ink);
+      font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .13em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: gap 220ms cubic-bezier(.2,.8,.2,1), border-color 220ms ease;
+    }
+
+    .home-link span {
+      font: 17px/1 ui-sans-serif, system-ui, sans-serif;
+      transition: transform 220ms ease;
+    }
+
+    .home-link:hover { gap: 30px; border-color: var(--foil-color); }
+    .home-link:hover span { transform: translate(3px,-3px); }
+    .home-link:focus-visible { outline: 2px solid var(--ink); outline-offset: 7px; }
+
+    .card-column {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 22px;
+      min-width: 0;
+    }
+
+    .card-space {
+      position: relative;
+      width: min(350px, 76vw, 46vh);
+      aspect-ratio: 5 / 7;
+      perspective: 1300px;
+      isolation: isolate;
+    }
+
+    .card-aura {
+      position: absolute;
+      z-index: -1;
+      inset: -18% -28%;
+      pointer-events: none;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, color-mix(in srgb, var(--foil-color) 21%, transparent), transparent 65%);
+      filter: blur(40px);
+      opacity: .9;
+      transition: background 700ms ease;
+    }
+
+    .card-shadow {
+      position: absolute;
+      z-index: -2;
+      left: 10%;
+      right: 10%;
+      bottom: -7%;
+      height: 14%;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--foil-color) 35%, transparent);
+      filter: blur(30px);
+      opacity: .5;
+      transform: translateY(12px);
+      transition: background 700ms ease;
+    }
+
+    .ticket {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      overflow: visible;
+      appearance: none;
+      border: 0;
+      border-radius: 22px;
+      color: var(--ink);
+      background: transparent;
+      cursor: grab;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transform-style: preserve-3d;
+      transform-origin: center;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: pan-y;
+      will-change: transform;
+      outline: none;
+    }
+
+    .ticket:active { cursor: grabbing; }
+
+    .ticket:focus-visible .front,
+    .ticket:focus-visible .back {
+      outline: 2px solid rgba(238,240,248,.92);
+      outline-offset: 5px;
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border: 1px solid rgba(235,239,255,.29);
+      border-radius: 22px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: #080B18;
+      box-shadow:
+        0 26px 72px rgba(0,0,0,.42),
+        inset 0 1px 0 rgba(255,255,255,.13);
+    }
+
+    .front { transform: translateZ(.1px); }
+    .back { transform: rotateY(180deg) translateZ(.1px); }
+
+    .foil-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .front::before {
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      content: "";
+      opacity: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 78% 24%, rgba(111,131,255,.55), transparent 31%),
+        conic-gradient(from 214deg at 66% 45%, rgba(62,222,193,.12), rgba(108,124,255,.58), rgba(235,110,183,.22), rgba(240,178,74,.18), rgba(62,222,193,.12));
+      mix-blend-mode: screen;
+      transition: opacity 240ms ease;
+    }
+
+    .ticket.no-webgl .front::before { opacity: .86; }
+
+    .card-ink {
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8.5% 8.2% 9%;
+      pointer-events: none;
+      text-align: left;
+    }
+
+    .card-topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: rgba(244,246,255,.94);
+      font-size: clamp(8px, 2.8cqw, 10px);
+      font-weight: 560;
+      letter-spacing: .04em;
+      text-shadow: 0 1px 9px rgba(0,0,0,.7);
+    }
+
+    .card-number {
+      color: rgba(230,235,255,.78);
+      font: 8px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .12em;
+    }
+
+    .card-bottom { display: grid; gap: 10px; }
+
+    .pass-title {
+      margin: 0;
+      color: #F7F8FF;
+      font-size: 8.2cqw;
+      font-weight: 680;
+      line-height: .96;
+      letter-spacing: .18em;
+      white-space: nowrap;
+      text-shadow: 0 2px 18px rgba(0,0,0,.62);
+    }
+
+    .pass-detail {
+      max-width: 31ch;
+      margin: 0;
+      color: rgba(238,240,248,.9);
+      font-size: clamp(8px, 2.75cqw, 10px);
+      line-height: 1.65;
+      letter-spacing: .015em;
+      text-shadow: 0 1px 10px rgba(0,0,0,.8);
+    }
+
+    .back {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 9%;
+      background:
+        radial-gradient(ellipse at 75% 16%, rgba(122,140,255,.17), transparent 42%),
+        linear-gradient(155deg, #101526, #080A12 68%);
+      text-align: left;
+    }
+
+    .back::before {
+      position: absolute;
+      inset: 5%;
+      border: 1px solid rgba(231,237,255,.2);
+      border-radius: 13px;
+      content: "";
+      pointer-events: none;
+    }
+
+    .back-head,
+    .back-copy,
+    .back-foot {
+      position: relative;
+      z-index: 1;
+    }
+
+    .back-kicker {
+      margin: 0 0 12px;
+      color: #AEB9E6;
+      font-size: 8px;
+      line-height: 1.6;
+    }
+
+    .back h2 {
+      margin: 0;
+      font-size: clamp(21px, 7cqw, 28px);
+      font-weight: 590;
+      line-height: 1.02;
+      letter-spacing: -.045em;
+    }
+
+    .back-number {
+      display: block;
+      margin-top: 12px;
+      color: #8F99B9;
+      font-size: 7px;
+    }
+
+    .back-copy {
+      display: grid;
+      gap: 10px;
+      margin: 28px 0;
+      color: #B9C0D4;
+      font-size: clamp(9px, 3cqw, 11px);
+      line-height: 1.7;
+    }
+
+    .back-copy p { margin: 0; }
+
+    .barcode {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 58px;
+      border: 5px solid #ECEEF7;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #0A0D17 0 2px,
+          #ECEEF7 2px 3px,
+          #0A0D17 3px 4px,
+          #ECEEF7 4px 7px,
+          #0A0D17 7px 9px,
+          #ECEEF7 9px 10px,
+          #0A0D17 10px 14px,
+          #ECEEF7 14px 16px,
+          #0A0D17 16px 17px,
+          #ECEEF7 17px 21px
+        );
+    }
+
+    .back-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      color: #929BB6;
+      font: 7px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .12em;
+    }
+
+    .card-hint {
+      margin: 0;
+      color: #777D90;
+      font: 9px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .1em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: grid;
+      align-content: center;
+      justify-items: start;
+      gap: 18px;
+      width: 100%;
+      max-width: 280px;
+      justify-self: end;
+    }
+
+    .phase-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      color: #858B9D;
+      font-size: 8px;
+      line-height: 1.6;
+    }
+
+    .phase-dot {
+      width: 6px;
+      height: 6px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--phase-color);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--phase-color) 75%, transparent);
+      transition: background 1800ms ease, box-shadow 1800ms ease;
+    }
+
+    .phase-name { color: #DCE0EE; }
+
+    .phase-timer {
+      flex-basis: 100%;
+      padding-left: 15px;
+      color: #5F6576;
+      font-size: 7px;
+    }
+
+    .foil-dock {
+      position: relative;
+      width: 100%;
+      margin: 0;
+      padding: 18px 16px 16px;
+      border: 1px solid rgba(232,237,255,.13);
+      border-radius: 17px;
+      background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.018));
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.075),
+        0 20px 60px rgba(0,0,0,.18);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+    }
+
+    .foil-dock legend {
+      float: left;
+      width: 100%;
+      margin: 0 0 14px;
+      padding: 0;
+      color: #A8ADBF;
+      font: 9px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .foil-options {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      clear: both;
+      min-height: 42px;
+      padding: 3px;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 11px;
+      background: rgba(0,0,0,.28);
+      isolation: isolate;
+    }
+
+    .foil-options input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .foil-options label {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      min-width: 0;
+      place-items: center;
+      border-radius: 8px;
+      color: #878D9F;
+      font-size: 10px;
+      cursor: pointer;
+      transition: color 180ms ease;
+    }
+
+    .foil-options input:checked + label { color: #F2F4FF; }
+    .foil-options input:focus-visible + label { outline: 2px solid #EEF0F8; outline-offset: 2px; }
+
+    .foil-thumb {
+      position: absolute;
+      z-index: 0;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: calc((100% - 6px) / 3);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 8px;
+      background: linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.055));
+      box-shadow: 0 2px 12px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.08);
+      transition: transform 520ms cubic-bezier(.2,1.45,.35,1);
+    }
+
+    .foil-options:has(#foil-aurora:checked) .foil-thumb { transform: translateX(100%); }
+    .foil-options:has(#foil-gold:checked) .foil-thumb { transform: translateX(200%); }
+
+    .instruction {
+      max-width: 30ch;
+      margin: 0;
+      color: #777D90;
+      font-size: 8px;
+      line-height: 1.85;
+      letter-spacing: .09em;
+      text-transform: none;
+    }
+
+    .footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      width: min(1320px, calc(100% - 64px));
+      margin: -35px auto 0;
+      padding: 0 0 28px;
+      color: #545B6C;
+      font-size: 8px;
+      line-height: 1.5;
+    }
+
+    .footer span:last-child { color: #707789; }
+
+    @media (max-width: 900px) {
+      .stage {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 36px;
+        width: min(520px, calc(100% - 40px));
+        min-height: auto;
+        padding: clamp(58px, 9vh, 90px) 0 82px;
+      }
+
+      .copy {
+        max-width: 520px;
+        text-align: center;
+      }
+
+      .eyebrow { justify-content: center; }
+      h1 { max-width: 14ch; margin-inline: auto; }
+      .copy-lines { margin-top: 19px; }
+      .home-link { margin-top: 23px; }
+      .card-column { order: 2; gap: 16px; }
+      .controls {
+        order: 3;
+        justify-self: center;
+        justify-items: center;
+        max-width: 350px;
+        gap: 15px;
+      }
+
+      .phase-line { justify-content: center; }
+      .phase-timer { flex-basis: auto; padding-left: 0; }
+      .instruction { max-width: none; text-align: center; }
+      .footer { margin-top: -28px; }
+    }
+
+    @media (max-width: 520px) {
+      .stage { gap: 31px; }
+      .copy { max-width: 360px; }
+      .eyebrow { margin-bottom: 20px; font-size: 8px; }
+      h1 { font-size: clamp(34px, 9vw, 44px); }
+      .copy-lines { font-size: 12px; }
+      .card-space { width: min(350px, 76vw, 46vh); }
+      .footer {
+        width: calc(100% - 40px);
+        font-size: 7px;
+        letter-spacing: .1em;
+      }
+    }
+
+    @media (max-height: 720px) and (min-width: 901px) {
+      .stage { padding-block: 34px 62px; gap: 34px; }
+      .card-space { width: min(310px, 72vw, 46vh); }
+      .footer { margin-top: -28px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+
+      .copy, .controls, .card-column {
+        opacity: 1;
+        filter: none;
+        transform: none;
+      }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <header><span class="brand"><span class="mark">V</span> VIREON</span><span>ERROR / 404</span></header>
-    <section class="content">
-      <span class="eyebrow">OUTSIDE THE INDEX</span>
-      <h1>NOT<br /><span>FOUND.</span></h1>
-      <p>The address does not lead to a page in this collection.</p>
-      <a href="/">Return to the beginning <span aria-hidden="true">↗</span></a>
+  <div class="phase-glow" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="stage" aria-label="Vireon observatory access pass">
+    <section class="copy" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> VIREON / OUTSIDE THE INDEX</p>
+      <h1 id="page-title">A ticket you will keep in a drawer for twenty years.</h1>
+      <div class="copy-lines">
+        <p>This coordinate is not in the collection.</p>
+        <p>The observatory is still open. Your way back is below.</p>
+      </div>
+      <a class="home-link" href="/">Return to the beginning <span aria-hidden="true">↗</span></a>
     </section>
-    <footer><span>VIREON / NOCTIS</span><span>END OF THIS PATH</span></footer>
+
+    <section class="card-column" aria-label="Interactive observatory pass">
+      <div class="card-space" id="card-space">
+        <div class="card-aura" aria-hidden="true"></div>
+        <div class="card-shadow" aria-hidden="true"></div>
+
+        <button
+          class="ticket"
+          id="ticket"
+          type="button"
+          aria-pressed="false"
+          aria-label="Observatory night pass, front face. Drag sideways to spin it, or press Enter to turn it over."
+        >
+          <span class="face front" id="front-face">
+            <canvas class="foil-canvas" id="foil-canvas" aria-hidden="true"></canvas>
+            <span class="card-ink">
+              <span class="card-topline">
+                <span>Calder Ridge Observatory</span>
+                <span class="card-number">No. 0412</span>
+              </span>
+              <span class="card-bottom">
+                <span class="pass-title">NIGHT PASS</span>
+                <span class="pass-detail">Perseid season, August 9 to 14, 2026. Admits one, dusk to dawn.</span>
+              </span>
+            </span>
+          </span>
+
+          <span class="face back" id="back-face" aria-hidden="true">
+            <span class="back-head">
+              <span class="back-kicker">Calder Ridge / Guest entry</span>
+              <span class="back-number">ACCESS CLASS 01 · 0412</span>
+            </span>
+            <span class="back-copy">
+              <h2>Keep your eyes on the sky.</h2>
+              <p>Present this pass at the north gate after sunset. Follow the ridge markers to the upper deck.</p>
+              <p>One guest. One clear night. No reservations required.</p>
+            </span>
+            <span class="back-foot"><span>PERSEID SEASON</span><span>2026 / 08</span></span>
+            <span class="barcode" aria-label="Decorative access barcode"></span>
+          </span>
+        </button>
+      </div>
+      <p class="card-hint">A small object for a very large sky</p>
+    </section>
+
+    <aside class="controls" aria-label="Card finish and sky cycle">
+      <div class="phase-line" aria-live="off">
+        <span class="phase-dot" aria-hidden="true"></span>
+        <span>SKY / <span class="phase-name" id="phase-name">DAWN</span></span>
+        <span class="phase-timer">PHASE SHIFTS EVERY 30 SECONDS</span>
+      </div>
+
+      <fieldset class="foil-dock">
+        <legend>Foil</legend>
+        <div class="foil-options">
+          <input type="radio" name="foil" id="foil-prism" value="0" checked>
+          <label for="foil-prism">Prism</label>
+          <input type="radio" name="foil" id="foil-aurora" value="1">
+          <label for="foil-aurora">Aurora</label>
+          <input type="radio" name="foil" id="foil-gold" value="2">
+          <label for="foil-gold">Gold</label>
+          <span class="foil-thumb" aria-hidden="true"></span>
+        </div>
+      </fieldset>
+
+      <p class="instruction">Drag sideways to turn. Press Enter to flip. Arrow keys tilt the pass.</p>
+    </aside>
   </main>
+
+  <footer class="footer">
+    <span>VIREON NOCTIS / OBSERVATORY ACCESS</span>
+    <span>THE SKY WILL KEEP MOVING</span>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const ticket = document.getElementById("ticket");
+      const cardSpace = document.getElementById("card-space");
+      const canvas = document.getElementById("foil-canvas");
+      const frontFace = document.getElementById("front-face");
+      const backFace = document.getElementById("back-face");
+      const phaseName = document.getElementById("phase-name");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const phaseNames = ["DAWN", "DAY", "DUSK", "NIGHT"];
+      const phaseColors = ["#B77A96", "#6F91B8", "#CD8358", "#6475C1"];
+      const foilColors = ["#7A8CFF", "#3FE0C0", "#F0B24A"];
+      const cycleOrigin = performance.now();
+
+      let gl = null;
+      let program = null;
+      let uniforms = null;
+      let buffer = null;
+      let running = false;
+      let pageVisible = !document.hidden;
+      let inView = true;
+      let frameRequest = 0;
+      let lastFrame = 0;
+      let previousPhase = -1;
+      let previousFinish = 0;
+      let finishFrom = 0;
+      let finishTarget = 0;
+      let finishStarted = 0;
+      let qualityStep = 0;
+      let slowFrames = 0;
+      let canvasWidth = 0;
+      let canvasHeight = 0;
+      let spin = 0;
+      let spinVelocity = 0;
+      let spinTarget = 0;
+      let pitch = 0;
+      let pitchVelocity = 0;
+      let hoverYaw = 0;
+      let hoverYawVelocity = 0;
+      let pointerInside = false;
+      let pointerPitchTarget = 0;
+      let pointerYawTarget = 0;
+      let keyboardPitchTarget = 0;
+      let keyboardYawTarget = 0;
+      let pointerState = null;
+      let suppressClick = false;
+      let lastDisplayedFace = false;
+
+      const smoothstep = (edge0, edge1, value) => {
+        const t = Math.max(0, Math.min(1, (value - edge0) / (edge1 - edge0)));
+        return t * t * (3 - 2 * t);
+      };
+
+      const vertexSource = [
+        "attribute vec2 a_position;",
+        "varying vec2 v_uv;",
+        "void main() {",
+        "  v_uv = a_position * 0.5 + 0.5;",
+        "  gl_Position = vec4(a_position, 0.0, 1.0);",
+        "}"
+      ].join("\n");
+
+      const fragmentSource = [
+        "precision highp float;",
+        "varying vec2 v_uv;",
+        "uniform vec2 u_resolution;",
+        "uniform vec2 u_tilt;",
+        "uniform float u_time;",
+        "uniform float u_finish;",
+        "uniform float u_phase;",
+
+        "const float PI = 3.14159265359;",
+        "const float TAU = 6.28318530718;",
+
+        "float hash21(vec2 p) {",
+        "  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);",
+        "}",
+
+        "float hash11(float p) {",
+        "  return fract(sin(p * 127.1) * 43758.5453123);",
+        "}",
+
+        "float starSheet(vec2 uv, float cells, float slide, float density) {",
+        "  float aspect = u_resolution.x / u_resolution.y;",
+        "  vec2 grid = (uv + vec2(u_tilt.x * slide, u_tilt.y * slide * 0.38)) * vec2(cells * aspect, cells);",
+        "  vec2 id = floor(grid);",
+        "  vec2 local = fract(grid);",
+        "  vec2 point = vec2(hash21(id + 12.7), hash21(id + 47.3));",
+        "  float radius = length((local - point) * vec2(1.0, 1.0));",
+        "  float exists = step(1.0 - density, hash21(id + 83.1));",
+        "  float core = 1.0 - smoothstep(0.012, 0.042, radius);",
+        "  return core * exists * (0.28 + 0.72 * hash21(id + 5.4));",
+        "}",
+
+        "vec3 phaseColor(float phaseIndex) {",
+        "  if (phaseIndex < 0.5) return vec3(0.72, 0.39, 0.58);",
+        "  if (phaseIndex < 1.5) return vec3(0.34, 0.53, 0.79);",
+        "  if (phaseIndex < 2.5) return vec3(0.82, 0.38, 0.19);",
+        "  return vec3(0.23, 0.31, 0.76);",
+        "}",
+
+        "vec3 foilTone(float tone) {",
+        "  vec3 prism = 0.5 + 0.5 * cos(TAU * (tone * 0.19 + vec3(0.0, 0.333, 0.667)));",
+        "  float auroraShift = 0.5 + 0.5 * sin(tone * 1.72 + 0.55);",
+        "  vec3 aurora = mix(vec3(0.055, 0.72, 0.57), vec3(0.47, 0.29, 0.86), auroraShift);",
+        "  aurora += vec3(0.30, 0.055, 0.22) * exp(-pow((tone - 1.55) * 1.35, 2.0));",
+        "  vec3 gold = mix(vec3(0.16, 0.082, 0.018), vec3(1.0, 0.83, 0.49), smoothstep(-0.75, 4.65, tone));",
+        "  if (u_finish < 1.0) return mix(prism, aurora, smoothstep(0.0, 1.0, u_finish));",
+        "  return mix(aurora, gold, smoothstep(1.0, 2.0, u_finish));",
+        "}",
+
+        "void main() {",
+        "  vec2 uv = v_uv;",
+        "  float aspect = u_resolution.x / u_resolution.y;",
+        "  vec2 centered = (uv - 0.5) * vec2(aspect, 1.0);",
+        "  float vignette = 1.0 - smoothstep(0.32, 0.94, length(centered * vec2(0.92, 0.9)));",
+        "  vec3 night = mix(vec3(0.012, 0.019, 0.055), vec3(0.025, 0.041, 0.105), smoothstep(0.0, 1.0, uv.y));",
+        "  night *= 0.57 + 0.43 * vignette;",
+
+        "  float phaseValue = mod(u_phase, 4.0);",
+        "  float phaseIndex = floor(phaseValue);",
+        "  float phaseBlend = smoothstep(0.0, 1.0, fract(phaseValue));",
+        "  vec3 phaseTint = mix(phaseColor(phaseIndex), phaseColor(mod(phaseIndex + 1.0, 4.0)), phaseBlend);",
+        "  float horizon = exp(-pow((uv.y - 0.15) * 4.2, 2.0)) * (0.45 + 0.55 * vignette);",
+        "  vec3 background = night + phaseTint * horizon * 0.17;",
+
+        "  vec3 V = normalize(vec3(-u_tilt.x, u_tilt.y, 1.0));",
+        "  vec3 L = normalize(vec3(0.35 - 1.6 * u_tilt.x, 0.55 + 1.6 * u_tilt.y, 0.75));",
+        "  vec3 H = normalize(L + V);",
+
+        "  vec2 radiant = vec2(0.785, 0.775);",
+        "  vec2 delta = (uv - radiant) * vec2(aspect, 1.0);",
+        "  float distanceToRadiant = length(delta);",
+        "  vec2 direction = normalize(delta + vec2(0.00001));",
+
+        "  float starA = starSheet(uv, 26.0, 0.02, 0.17);",
+        "  float starB = starSheet(uv, 15.0, 0.06, 0.22);",
+        "  float starC = starSheet(uv, 8.0, 0.12, 0.27);",
+        "  float stars = starA * 0.68 + starB * 0.82 + starC * 0.92;",
+
+        "  float grooveWave = 0.5 + 0.5 * sin(150.0 * distanceToRadiant);",
+        "  float grooves = smoothstep(0.91, 0.995, grooveWave) * (1.0 - smoothstep(0.08, 0.62, distanceToRadiant));",
+
+        "  float spokePosition = (atan(delta.y, delta.x) + PI) / (TAU / 11.0);",
+        "  float spokeSector = floor(spokePosition + 0.5);",
+        "  float spokeDistance = abs(fract(spokePosition) - 0.5);",
+        "  float spokes = (1.0 - smoothstep(0.014, 0.043, spokeDistance)) * (1.0 - smoothstep(0.12, 0.62, distanceToRadiant));",
+        "  float spokeAngle = spokeSector * (TAU / 11.0) - PI;",
+        "  float meteorSeed = hash11(spokeSector + 19.7);",
+        "  float meteorOn = step(0.48, hash11(spokeSector + 71.3));",
+        "  float meteorHead = fract(meteorSeed + 1.4 * u_tilt.x + 0.9 * u_tilt.y + u_time * 0.024);",
+        "  float radial = distanceToRadiant / 0.62;",
+        "  float perpendicular = abs(sin(atan(delta.y, delta.x) - spokeAngle)) * distanceToRadiant;",
+        "  float tail = smoothstep(meteorHead - 0.18, meteorHead - 0.115, radial) * (1.0 - smoothstep(meteorHead - 0.012, meteorHead + 0.006, radial));",
+        "  float head = exp(-abs(radial - meteorHead) * 120.0);",
+        "  float meteor = meteorOn * exp(-perpendicular * 470.0) * (tail * 0.58 + head * 1.2) * (1.0 - smoothstep(0.62, 0.72, distanceToRadiant));",
+
+        "  float bandMask = smoothstep(0.285, 0.30, uv.y) * (1.0 - smoothstep(0.40, 0.415, uv.y));",
+        "  float diagonal = 0.5 + 0.5 * sin((uv.x + uv.y * 0.68) * 218.0);",
+        "  float bandLines = smoothstep(0.89, 0.99, diagonal) * bandMask;",
+
+        "  float frameDistance = min(min(abs(uv.x - 0.045), abs(uv.x - 0.955)), min(abs(uv.y - 0.035), abs(uv.y - 0.965)));",
+        "  float frame = 1.0 - smoothstep(0.0015, 0.0045, frameDistance);",
+
+        "  float tone = dot(direction, H.xy) * 2.2 + distanceToRadiant * 1.6 + dot(H.xy, vec2(1.7, 1.1)) * 2.0;",
+        "  vec3 foilColor = foilTone(tone);",
+        "  float sweepWave = 0.5 + 0.5 * sin(dot(uv, vec2(2.6, 3.4)) + 10.0 * u_tilt.x + 8.0 * u_tilt.y);",
+        "  float sweep = mix(0.10, 1.0, smoothstep(0.2, 1.0, sweepWave));",
+        "  float foilDetail = stars * 0.78 + grooves * 0.42 + spokes * 0.16 + meteor * 1.15 + bandLines * 0.30 + frame * 0.20;",
+        "  vec3 color = background + foilColor * foilDetail * sweep;",
+
+        "  vec2 glitterGrid = uv * vec2(90.0, 126.0);",
+        "  vec2 glitterCell = floor(glitterGrid);",
+        "  vec2 glitterLocal = fract(glitterGrid) - 0.5;",
+        "  float mirrorAlive = step(0.5, hash21(glitterCell + 101.2));",
+        "  float mirrorZ = mix(0.45, 0.999, hash21(glitterCell + 17.8));",
+        "  float mirrorAngle = TAU * hash21(glitterCell + 42.6);",
+        "  float mirrorRadius = sqrt(max(0.0, 1.0 - mirrorZ * mirrorZ));",
+        "  vec3 mirrorFacing = vec3(cos(mirrorAngle) * mirrorRadius, sin(mirrorAngle) * mirrorRadius, mirrorZ);",
+        "  float mirrorFire = pow(max(dot(mirrorFacing, H), 0.0), 240.0) * mirrorAlive;",
+        "  float mirrorShape = 1.0 - smoothstep(0.075, 0.19, length(glitterLocal));",
+        "  vec3 mirrorHue = foilTone(hash21(glitterCell + 8.4) * 4.0 - 1.0);",
+        "  float glitter = mirrorFire * mirrorShape * 1.65;",
+        "  color += glitter * mix(vec3(1.0), mirrorHue, 0.42);",
+
+        "  vec2 lampPoint = vec2(0.5 + u_tilt.x * 0.20, 0.52 + u_tilt.y * 0.17);",
+        "  vec2 lampDelta = (uv - lampPoint) * vec2(aspect, 1.0);",
+        "  float lampSpot = exp(-dot(lampDelta, lampDelta) * 118.0);",
+        "  float lampCore = exp(-dot(lampDelta, lampDelta) * 760.0);",
+        "  color += vec3(0.55, 0.67, 1.0) * lampSpot * 0.22 + vec3(1.0) * lampCore * 0.42;",
+
+        "  gl_FragColor = vec4(color, 1.0);",
+        "}"
+      ].join("\n");
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          const message = gl.getShaderInfoLog(shader) || "Unknown shader compilation error";
+          gl.deleteShader(shader);
+          throw new Error(message);
+        }
+        return shader;
+      }
+
+      function initializeWebGL() {
+        try {
+          gl = canvas.getContext("webgl", {
+            alpha: false,
+            antialias: false,
+            depth: false,
+            stencil: false,
+            powerPreference: "low-power"
+          });
+          if (!gl) throw new Error("WebGL is unavailable");
+
+          const vertex = compileShader(gl.VERTEX_SHADER, vertexSource);
+          const fragment = compileShader(gl.FRAGMENT_SHADER, fragmentSource);
+          program = gl.createProgram();
+          gl.attachShader(program, vertex);
+          gl.attachShader(program, fragment);
+          gl.linkProgram(program);
+          gl.deleteShader(vertex);
+          gl.deleteShader(fragment);
+
+          if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+            throw new Error(gl.getProgramInfoLog(program) || "Unable to link foil shader");
+          }
+
+          buffer = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+            -1, -1, 1, -1, -1, 1, 1, 1
+          ]), gl.STATIC_DRAW);
+
+          gl.useProgram(program);
+          const position = gl.getAttribLocation(program, "a_position");
+          gl.enableVertexAttribArray(position);
+          gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+          uniforms = {
+            resolution: gl.getUniformLocation(program, "u_resolution"),
+            tilt: gl.getUniformLocation(program, "u_tilt"),
+            time: gl.getUniformLocation(program, "u_time"),
+            finish: gl.getUniformLocation(program, "u_finish"),
+            phase: gl.getUniformLocation(program, "u_phase")
+          };
+          gl.disable(gl.DEPTH_TEST);
+          gl.disable(gl.BLEND);
+          resizeCanvas();
+        } catch (error) {
+          if (gl) {
+            const lose = gl.getExtension("WEBGL_lose_context");
+            if (lose) lose.loseContext();
+          }
+          gl = null;
+          program = null;
+          uniforms = null;
+          ticket.classList.add("no-webgl");
+          console.warn("Observatory foil is using its CSS fallback.", error);
+        }
+      }
+
+      function resizeCanvas() {
+        const rect = cardSpace.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2) * [1, 0.85, 0.7, 0.55][qualityStep];
+        const width = Math.max(1, Math.round(rect.width * pixelRatio));
+        const height = Math.max(1, Math.round(rect.height * pixelRatio));
+        if (width === canvasWidth && height === canvasHeight) return;
+        canvasWidth = width;
+        canvasHeight = height;
+        canvas.width = width;
+        canvas.height = height;
+        if (gl) gl.viewport(0, 0, width, height);
+      }
+
+      function setPhase(now) {
+        const elapsed = Math.max(0, now - cycleOrigin);
+        const phaseSlot = Math.floor(elapsed / 30000);
+        const phaseIndex = phaseSlot % 4;
+        const phaseProgress = (elapsed % 30000) / 30000;
+        const transition = reducedMotion.matches ? 1 : smoothstep(0, 0.12, phaseProgress);
+        const phasePosition = phaseIndex - 1 + transition;
+
+        if (phaseIndex !== previousPhase) {
+          previousPhase = phaseIndex;
+          phaseName.textContent = phaseNames[phaseIndex];
+          document.documentElement.style.setProperty("--phase-color", phaseColors[phaseIndex]);
+        }
+
+        return phasePosition;
+      }
+
+      function spring(position, velocity, target, stiffness, damping, delta) {
+        const acceleration = (target - position) * stiffness - velocity * damping;
+        velocity += acceleration * delta;
+        position += velocity * delta;
+        return [position, velocity];
+      }
+
+      function updateFaceState() {
+        const isBack = Math.abs(Math.round(spin / 180) % 2) === 1;
+        if (isBack !== lastDisplayedFace) {
+          lastDisplayedFace = isBack;
+          ticket.setAttribute("aria-pressed", String(isBack));
+          ticket.setAttribute(
+            "aria-label",
+            isBack
+              ? "Observatory night pass, reverse face. Drag sideways to spin it, or press Enter to return to the front."
+              : "Observatory night pass, front face. Drag sideways to spin it, or press Enter to turn it over."
+          );
+          frontFace.setAttribute("aria-hidden", String(isBack));
+          backFace.setAttribute("aria-hidden", String(!isBack));
+        }
+      }
+
+      function render(now) {
+        const elapsedSeconds = (now - cycleOrigin) / 1000;
+        const delta = Math.min(0.04, Math.max(0.001, (now - (lastFrame || now)) / 1000));
+        lastFrame = now;
+
+        if (!pointerState || !pointerState.dragging) {
+          const targetPitch = pointerInside ? pointerPitchTarget : keyboardPitchTarget;
+          const targetHoverYaw = pointerInside ? pointerYawTarget : keyboardYawTarget;
+          [pitch, pitchVelocity] = spring(pitch, pitchVelocity, targetPitch, 90, 13, delta);
+          [hoverYaw, hoverYawVelocity] = spring(hoverYaw, hoverYawVelocity, targetHoverYaw, 70, 11, delta);
+        } else {
+          [pitch, pitchVelocity] = spring(pitch, pitchVelocity, 0, 90, 13, delta);
+          [hoverYaw, hoverYawVelocity] = spring(hoverYaw, hoverYawVelocity, 0, 70, 11, delta);
+        }
+
+        if (!pointerState || !pointerState.dragging) {
+          if (spinTarget !== null) {
+            [spin, spinVelocity] = spring(spin, spinVelocity, spinTarget, 66, 15, delta);
+            if (Math.abs(spinTarget - spin) < 0.045 && Math.abs(spinVelocity) < 0.045) {
+              spin = spinTarget;
+              spinVelocity = 0;
+              spinTarget = null;
+            }
+          } else if (Math.abs(spinVelocity) > 0.002) {
+            spin += spinVelocity * delta * 60;
+            spinVelocity *= Math.exp(-delta * 5.2);
+          }
+        }
+
+        const idlePitch = reducedMotion.matches || pointerInside ? 0 : Math.sin(elapsedSeconds * 0.57) * 1.35;
+        const idleYaw = reducedMotion.matches || pointerInside ? 0 : Math.sin(elapsedSeconds * 0.39 + 0.8) * 1.8;
+        const rx = pitch + idlePitch;
+        const ry = spin + hoverYaw + idleYaw;
+
+        ticket.style.setProperty("--rx", rx.toFixed(3) + "deg");
+        ticket.style.setProperty("--ry", ry.toFixed(3) + "deg");
+        updateFaceState();
+
+        const phase = setPhase(now);
+        const finishProgress = Math.min(1, (now - finishStarted) / 210);
+        const finishEase = finishProgress * finishProgress * (3 - 2 * finishProgress);
+        const finish = finishFrom + (finishTarget - finishFrom) * finishEase;
+
+        if (gl && program && uniforms) {
+          gl.useProgram(program);
+          gl.uniform2f(uniforms.resolution, canvas.width, canvas.height);
+          const faceSign = Math.cos(spin * Math.PI / 180) >= 0 ? 1 : -1;
+          gl.uniform2f(
+            uniforms.tilt,
+            Math.sin(ry * Math.PI / 180) * faceSign,
+            Math.sin(rx * Math.PI / 180) * faceSign
+          );
+          gl.uniform1f(uniforms.time, elapsedSeconds);
+          gl.uniform1f(uniforms.finish, finish);
+          gl.uniform1f(uniforms.phase, phase);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+
+        if (now - (render.lastQualityCheck || 0) > 1000) {
+          render.lastQualityCheck = now;
+          if (slowFrames > 12 && qualityStep < 3) {
+            qualityStep += 1;
+            slowFrames = 0;
+            resizeCanvas();
+          }
+        }
+      }
+
+      function frame(now) {
+        if (!running) return;
+        const frameDuration = lastFrame ? now - lastFrame : 16;
+        if (frameDuration > 27) slowFrames += 1;
+        else slowFrames = Math.max(0, slowFrames - 1);
+        render(now);
+        frameRequest = window.requestAnimationFrame(frame);
+      }
+
+      function syncLoop() {
+        const shouldRun = pageVisible && inView;
+        if (shouldRun && !running) {
+          running = true;
+          lastFrame = 0;
+          resizeCanvas();
+          frameRequest = window.requestAnimationFrame(frame);
+        } else if (!shouldRun && running) {
+          running = false;
+          window.cancelAnimationFrame(frameRequest);
+        }
+      }
+
+      function setFinish(value) {
+        const now = performance.now();
+        const currentProgress = Math.min(1, (now - finishStarted) / 210);
+        const currentEase = currentProgress * currentProgress * (3 - 2 * currentProgress);
+        finishFrom = finishFrom + (finishTarget - finishFrom) * currentEase;
+        finishTarget = Number(value);
+        finishStarted = now;
+        document.documentElement.style.setProperty("--foil-color", foilColors[finishTarget]);
+      }
+
+      document.querySelectorAll('input[name="foil"]').forEach((input) => {
+        input.addEventListener("change", (event) => {
+          if (event.currentTarget.checked) setFinish(event.currentTarget.value);
+        });
+      });
+
+      function toggleFace() {
+        const nearestFace = Math.round(spin / 180);
+        spinTarget = (nearestFace + 1) * 180;
+        spinVelocity += Math.sign(spinTarget - spin) * 0.24;
+      }
+
+      ticket.addEventListener("click", (event) => {
+        if (suppressClick) {
+          suppressClick = false;
+          event.preventDefault();
+          return;
+        }
+        toggleFace();
+      });
+
+      ticket.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "touch") return;
+        pointerInside = true;
+      });
+
+      ticket.addEventListener("pointermove", (event) => {
+        const rect = ticket.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+
+        if (pointerState && pointerState.pointerId === event.pointerId) {
+          const dx = event.clientX - pointerState.x;
+          const elapsed = Math.max(1, event.timeStamp - pointerState.time);
+          pointerState.distance += Math.abs(dx);
+          if (!pointerState.dragging && pointerState.distance > 5) {
+            pointerState.dragging = true;
+            ticket.classList.add("dragging");
+            pointerInside = false;
+            pointerYawTarget = 0;
+            pointerPitchTarget = 0;
+            spinTarget = null;
+          }
+          if (pointerState.dragging) {
+            const degrees = dx * 0.55;
+            spin += degrees;
+            spinVelocity = (degrees / (elapsed / 16.667)) * 0.9;
+          }
+          pointerState.x = event.clientX;
+          pointerState.time = event.timeStamp;
+          return;
+        }
+
+        if (event.pointerType !== "touch") {
+          pointerInside = true;
+          pointerPitchTarget = Math.max(-17, Math.min(17, (0.5 - y) * 34));
+          pointerYawTarget = Math.max(-22, Math.min(22, (x - 0.5) * 44));
+        }
+      });
+
+      ticket.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 && event.pointerType === "mouse") return;
+        pointerState = {
+          pointerId: event.pointerId,
+          x: event.clientX,
+          time: event.timeStamp,
+          distance: 0,
+          dragging: false
+        };
+        if (ticket.setPointerCapture) ticket.setPointerCapture(event.pointerId);
+      });
+
+      function finishPointer(event) {
+        if (!pointerState || pointerState.pointerId !== event.pointerId) return;
+        const wasDragging = pointerState.dragging;
+        pointerState = null;
+        ticket.classList.remove("dragging");
+        if (wasDragging) {
+          suppressClick = true;
+          const projected = spin + spinVelocity * 18;
+          spinTarget = Math.round(projected / 180) * 180;
+          spinVelocity *= 0.72;
+        }
+      }
+
+      ticket.addEventListener("pointerup", finishPointer);
+      ticket.addEventListener("pointercancel", finishPointer);
+      ticket.addEventListener("lostpointercapture", finishPointer);
+
+      ticket.addEventListener("pointerleave", (event) => {
+        if (event.pointerType !== "touch" && (!pointerState || !pointerState.dragging)) {
+          pointerInside = false;
+          pointerPitchTarget = 0;
+          pointerYawTarget = 0;
+        }
+      });
+
+      ticket.addEventListener("keydown", (event) => {
+        const step = event.shiftKey ? 16 : 9;
+        if (event.key === "ArrowUp") keyboardPitchTarget = Math.min(17, keyboardPitchTarget + step);
+        else if (event.key === "ArrowDown") keyboardPitchTarget = Math.max(-17, keyboardPitchTarget - step);
+        else if (event.key === "ArrowLeft") keyboardYawTarget = Math.max(-22, keyboardYawTarget - step);
+        else if (event.key === "ArrowRight") keyboardYawTarget = Math.min(22, keyboardYawTarget + step);
+        else return;
+        event.preventDefault();
+      });
+
+      ticket.addEventListener("keyup", (event) => {
+        if (["ArrowUp", "ArrowDown"].includes(event.key)) keyboardPitchTarget = 0;
+        if (["ArrowLeft", "ArrowRight"].includes(event.key)) keyboardYawTarget = 0;
+      });
+
+      window.addEventListener("blur", () => {
+        keyboardPitchTarget = 0;
+        keyboardYawTarget = 0;
+        pointerInside = false;
+        pointerPitchTarget = 0;
+        pointerYawTarget = 0;
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        pageVisible = !document.hidden;
+        syncLoop();
+      });
+
+      const observer = new IntersectionObserver((entries) => {
+        inView = entries.some((entry) => entry.isIntersecting);
+        syncLoop();
+      }, { threshold: 0.01 });
+      observer.observe(cardSpace);
+
+      const resizeObserver = new ResizeObserver(resizeCanvas);
+      resizeObserver.observe(cardSpace);
+      window.addEventListener("resize", resizeCanvas, { passive: true });
+
+      if (reducedMotion.addEventListener) {
+        reducedMotion.addEventListener("change", () => {
+          if (reducedMotion.matches) {
+            pointerInside = false;
+            pointerPitchTarget = 0;
+            pointerYawTarget = 0;
+          }
+        });
+      }
+
+      initializeWebGL();
+      window.requestAnimationFrame(() => document.body.classList.add("ready"));
+      syncLoop();
+    })();
+  </script>
 </body>
 </html>
