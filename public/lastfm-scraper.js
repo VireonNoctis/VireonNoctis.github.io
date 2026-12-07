@@ -12,7 +12,7 @@
   let controlsMounted = false;
 
   window.fetch = (input, init) => {
-    const rawUrl = typeof input === "string" ? input : input?.url || "";
+    const rawUrl = typeof input === "string" ? input : input?.url || input?.href || String(input ?? "");
     if (activeSnapshot && rawUrl.includes("lastfm-profile.json")) {
       return Promise.resolve(new Response(JSON.stringify(activeSnapshot), {
         status: 200,
@@ -81,7 +81,8 @@
       const target = panel.querySelector('[data-stat="' + key + '"] strong');
       if (!target) continue;
       const count = integer(value);
-      target.textContent = count === null ? "—" : new Intl.NumberFormat().format(count);
+      const formatted = count === null ? "—" : new Intl.NumberFormat().format(count);
+      if (target.textContent !== formatted) target.textContent = formatted;
     }
   };
   const addStyles = () => {
@@ -324,6 +325,10 @@
   };
   window.addEventListener("load", () => {
     mountWhenReady();
+    const statsObserver = new MutationObserver(() => {
+      if (activeSnapshot) updateStats(activeSnapshot);
+    });
+    statsObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
     nativeFetch("/lastfm-profile.json?ts=" + Date.now(), { cache: "no-store" })
       .then((response) => response.ok ? response.json() : null)
       .then((data) => { if (data) updateStats(data); })

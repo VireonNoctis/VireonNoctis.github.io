@@ -18,7 +18,7 @@
   let controlsMounted = false;
 
   window.fetch = (input, init) => {
-    const rawUrl = typeof input === "string" ? input : input?.url || "";
+    const rawUrl = typeof input === "string" ? input : input?.url || input?.href || String(input ?? "");
     if (snapshot && rawUrl.includes("spotify-now-playing.json")) {
       return Promise.resolve(new Response(JSON.stringify(snapshot), {
         status: 200,
