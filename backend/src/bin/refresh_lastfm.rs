@@ -543,14 +543,17 @@ async fn fetch_text(client: &Client, url: &str, browser_headers: bool) -> Result
 }
 
 async fn fetch_profile(client: &Client) -> HashMap<String, Option<String>> {
+    let loved_url = format!("{MIRROR_URL}/loved");
+    let artists_url = format!("{MIRROR_URL}/topartists?period=overall");
+    let tracks_url = format!("{MIRROR_URL}/toptracks?period=overall");
     let (profile, album_library, track_library, recent, loved, artists, tracks) = tokio::join!(
         fetch_text(client, PROFILE_URL, true),
         fetch_text(client, ALBUM_LIBRARY_URL, true),
         fetch_text(client, TRACK_LIBRARY_URL, true),
         fetch_text(client, MIRROR_URL, false),
-        fetch_text(client, &format!("{MIRROR_URL}/loved"), false),
-        fetch_text(client, &format!("{MIRROR_URL}/topartists?period=overall"), false),
-        fetch_text(client, &format!("{MIRROR_URL}/toptracks?period=overall"), false),
+        fetch_text(client, &loved_url, false),
+        fetch_text(client, &artists_url, false),
+        fetch_text(client, &tracks_url, false),
     );
 
     let mut result = HashMap::new();
@@ -586,9 +589,11 @@ async fn fetch_profile(client: &Client) -> HashMap<String, Option<String>> {
     let current_track = select_recent_track(rss_recent.first(), recent_page.recent_tracks.first());
 
     if let Some(artist) = current_track.as_ref().map(|track| track.artist.trim()).filter(|artist| !artist.is_empty()) {
+        let album_url = library_chart_url(artist, "albums");
+        let track_url = library_chart_url(artist, "tracks");
         let (albums, tracks) = tokio::join!(
-            fetch_text(client, &library_chart_url(artist, "albums"), true),
-            fetch_text(client, &library_chart_url(artist, "tracks"), true),
+            fetch_text(client, &album_url, true),
+            fetch_text(client, &track_url, true),
         );
         for (name, value) in [("library_albums_html", albums), ("library_tracks_html", tracks)] {
             match value {
