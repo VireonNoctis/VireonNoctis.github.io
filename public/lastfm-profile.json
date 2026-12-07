@@ -1,23 +1,23 @@
 {
   "schemaVersion": 7,
-  "generatedAt": "2026-12-06T23:14:21Z",
+  "generatedAt": "2026-12-07T04:20:03Z",
   "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer",
   "sourceType": "public Last.fm RSS mirror",
   "profile": {
-    "scrobbles": 93298,
+    "scrobbles": 93420,
     "artists": 4192,
     "lovedTracks": 410
   },
   "recentTrack": {
-    "name": "BLACK BALLOONS | 13LACK 13ALLOONZ [FEAT. TWELVE'LEN & GOLDLINK | TWELVE'LEN + GOLDL1NK]",
+    "name": "MAD I GOT IT | MAD 1 GOT 1T",
     "artist": "Denzel Curry",
     "album": "TA13OO",
-    "url": "https://www.last.fm/music/Denzel+Curry/_/BLACK+BALLOONS+%7C+13LACK+13ALLOONZ+%5BFEAT.+TWELVE%27LEN+&+GOLDLINK+%7C+TWELVE%27LEN+%252B+GOLDL1NK%5D",
+    "url": "https://www.last.fm/music/Denzel+Curry/_/MAD+I+GOT+IT+%7C+MAD+1+GOT+1T",
     "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/eb08998bcef5c46fc1aaec14be568d86.png",
     "nowPlaying": true
   },
   "currentTrackPlays": {
-    "artist": null,
+    "artist": 456,
     "album": null,
     "track": null
   }
