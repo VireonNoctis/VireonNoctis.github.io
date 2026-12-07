@@ -7,6 +7,8 @@ The portfolio has two independent media sources:
 
 All scheduled scrapers and snapshot utilities are Rust binaries under `backend/src/bin/`.
 
+Before the first deployment, set the repository's Pages source to **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. This repository-level setting must be changed by an admin; the workflow token cannot change it.
+
 ## Last.fm profile and library snapshot
 
 Run the scraper locally:

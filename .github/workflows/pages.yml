@@ -50,11 +50,9 @@ jobs:
         with:
           enablement: true
 
-      - name: Use GitHub Actions as the Pages source
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Check the Pages publishing source
         run: |
-          gh api --method PUT "/repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow --jq '.build_type' | grep -qx workflow
+          echo "::notice title=GitHub Pages setup::Set Settings > Pages > Build and deployment > Source to GitHub Actions once. Repository settings cannot be changed by this workflow token."
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
