@@ -41,6 +41,49 @@
       status.dataset.state = state;
     }
   };
+  const ensureStats = () => {
+    let panel = document.querySelector(".lastfm-total-stats");
+    if (panel) return panel;
+    const anchor = document.querySelector(".listening-main");
+    if (!anchor) return null;
+    panel = document.createElement("div");
+    panel.className = "lastfm-total-stats";
+    panel.setAttribute("aria-label", "Last.fm lifetime listening totals");
+    for (const [key, label] of [
+      ["scrobbles", "TOTAL SCROBBLES"],
+      ["artists", "ARTISTS"],
+      ["albums", "ALBUMS"],
+      ["tracks", "TRACKS"]
+    ]) {
+      const card = document.createElement("article");
+      card.className = "lastfm-total-stat";
+      card.dataset.stat = key;
+      const caption = document.createElement("span");
+      caption.textContent = label;
+      const value = document.createElement("strong");
+      value.textContent = "—";
+      card.append(caption, value);
+      panel.append(card);
+    }
+    anchor.parentElement?.insertBefore(panel, anchor);
+    return panel;
+  };
+  const updateStats = (data) => {
+    const panel = ensureStats();
+    if (!panel) return;
+    const values = {
+      scrobbles: data?.profile?.scrobbles,
+      artists: data?.profile?.artists,
+      albums: data?.profile?.albums,
+      tracks: data?.profile?.tracks
+    };
+    for (const [key, value] of Object.entries(values)) {
+      const target = panel.querySelector('[data-stat="' + key + '"] strong');
+      if (!target) continue;
+      const count = integer(value);
+      target.textContent = count === null ? "—" : new Intl.NumberFormat().format(count);
+    }
+  };
   const addStyles = () => {
     if (document.getElementById("vireon-lastfm-scraper-style")) return;
     const style = document.createElement("style");
@@ -53,7 +96,12 @@
       ".lastfm-scrape-button:disabled{opacity:.5;cursor:progress}",
       ".lastfm-scraper-status{font:8px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:#ffffff85}",
       ".lastfm-scraper-status[data-state=error]{color:#ff9c9c}",
-      ".lastfm-scraper-status[data-state=working]{color:#d6d6d6}"
+      ".lastfm-scraper-status[data-state=working]{color:#d6d6d6}",
+      ".lastfm-total-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 20px}",
+      ".lastfm-total-stat{min-width:0;display:grid;gap:8px;padding:13px 12px;border:1px solid #ffffff18;border-radius:13px;background:#ffffff05}",
+      ".lastfm-total-stat>span{font:8px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;color:#ffffff80}",
+      ".lastfm-total-stat>strong{font:600 clamp(16px,2.2vw,23px)/1.1 system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#f4f4f4;overflow-wrap:anywhere}",
+      "@media(max-width:640px){.lastfm-total-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lastfm-total-stat{padding:11px 10px}}"
     ].join("");
     document.head.append(style);
   };
@@ -62,6 +110,7 @@
     const links = document.querySelector(".music-service-links");
     if (!links) return;
     addStyles();
+    ensureStats();
     const wrapper = document.createElement("span");
     wrapper.className = "lastfm-scraper-control";
     const button = document.createElement("button");
@@ -141,9 +190,19 @@
     const playcount = integer(childText(item, "playcount"));
     return name && playcount !== null ? [{ name, playcount }] : [];
   });
-  const parseTrackFeed = (feed) => feed.tracks.flatMap((track, index) => {
-    const playcount = integer(childText(feed.items[index], "playcount"));
-    return playcount === null ? [] : [{ ...track, playcount }];
+  const parseTrackFeed = (feed) => feed.items.flatMap((item) => {
+    const name = childText(item, "track");
+    const artist = childText(item, "artist");
+    const playcount = integer(childText(item, "playcount"));
+    const enclosure = Array.from(item.children).find((node) => node.localName.toLowerCase() === "enclosure");
+    if (!name || !artist || playcount === null) return [];
+    const url = childText(item, "track_url") || childText(item, "link");
+    return [{
+      name, artist, playcount,
+      ...(childText(item, "album") ? { album: childText(item, "album") } : {}),
+      ...(url ? { url } : {}),
+      ...(enclosure?.getAttribute("url") ? { image: enclosure.getAttribute("url") } : {})
+    }];
   });
   const chartRows = (markup, artistHint) => {
     const doc = new DOMParser().parseFromString(markup, "text/html");
@@ -246,6 +305,7 @@
       const snapshot = await scrape();
       activeSnapshot = snapshot;
       window.__VIREON_LASTFM_SNAPSHOT = snapshot;
+      updateStats(snapshot);
       window.dispatchEvent(new Event("focus"));
       window.dispatchEvent(new CustomEvent("vireon:lastfm-updated", { detail: snapshot }));
       const date = new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit" }).format(new Date(snapshot.generatedAt));
@@ -264,6 +324,10 @@
   };
   window.addEventListener("load", () => {
     mountWhenReady();
+    nativeFetch("/lastfm-profile.json?ts=" + Date.now(), { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((data) => { if (data) updateStats(data); })
+      .catch(() => {});
     window.setTimeout(() => { const button = document.querySelector(".lastfm-scrape-button"); void refresh(button); }, 1800);
     refreshTimer = window.setInterval(() => {
       if (document.visibilityState === "visible") void refresh(document.querySelector(".lastfm-scrape-button"));
