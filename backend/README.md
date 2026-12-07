@@ -1,31 +1,70 @@
-# Spotify utilities
+# Media snapshot utilities
 
-These small Rust binaries support the portfolio's scheduled Spotify snapshot.
+The portfolio has two independent media sources:
 
-## OAuth setup
+- **Last.fm** supplies every listening statistic and its recent-track feed.
+- **Spotify** supplies optional currently-playing track information only. It never supplies the lifetime statistics displayed in the portfolio.
 
-Run the local callback utility to authorize the Spotify application and obtain a refresh token:
+All scheduled scrapers and snapshot utilities are Rust binaries under `backend/src/bin/`.
+
+## Last.fm profile and library snapshot
+
+Run the scraper locally:
 
 ```sh
+cargo run --manifest-path backend/Cargo.toml --release --bin refresh-lastfm
+```
+
+It reads the public Last.fm profile and library pages plus the public RSS mirror. It writes `public/lastfm-profile.json` with the available lifetime totals:
+
+- Total scrobbles
+- Artists
+- Albums
+- Tracks
+
+It also resolves the current item's all-time artist, album and track play counts from the relevant Last.fm charts. Missing Last.fm totals remain unavailable; values are never inferred from recent tracks or Spotify.
+
+## Spotify OAuth setup
+
+Create a Spotify application and add this exact redirect URI to its settings:
+
+```text
+http://127.0.0.1:8888/callback
+```
+
+Set your application credentials in the local shell, then run the callback utility:
+
+```sh
+export SPOTIFY_CLIENT_ID="..."
+export SPOTIFY_CLIENT_SECRET="..."
 cargo run --manifest-path backend/Cargo.toml --bin spotify-auth
 ```
 
-Keep the returned refresh token private. Store it as the repository Actions secret `SPOTIFY_REFRESH_TOKEN`, alongside `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`.
+Open the printed authorization URL and copy the refresh token printed by the local process. Add all three values as repository Actions secrets under **Settings → Secrets and variables → Actions**:
 
-## Playback snapshot
+- `SPOTIFY_CLIENT_ID`
+- `SPOTIFY_CLIENT_SECRET`
+- `SPOTIFY_REFRESH_TOKEN`
 
-The scheduled GitHub Actions workflow runs this binary every five minutes:
+Do not place credentials in source files or public JSON.
+
+## Spotify playback snapshot
+
+The scheduled workflow runs this utility when all three secrets are configured:
 
 ```sh
 cargo run --manifest-path backend/Cargo.toml --release --bin spotify-now-playing
 ```
 
-It updates `public/spotify-now-playing.json` only when the current playback snapshot changes. The site reads that public JSON directly.
+It refreshes the access token and writes `public/spotify-now-playing.json`. Spotify playback is used only for the current-track presentation; all aggregate and per-item listening statistics remain Last.fm data.
 
-## Build
+## Tests and build
 
-Requires the stable Rust toolchain.
+Requires the stable Rust toolchain:
 
 ```sh
+cargo test --manifest-path backend/Cargo.toml --all-targets
 cargo check --manifest-path backend/Cargo.toml --all-targets
 ```
+
+The five-minute GitHub Actions media workflow runs the Rust tests, updates both snapshots when their sources are available, and requests a Pages deployment only when the committed snapshot changes.

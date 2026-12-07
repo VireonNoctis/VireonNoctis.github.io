@@ -121,10 +121,37 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
             <svg class="lastfm-brand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.1 10.1c0-3.5 1.8-5.8 5-5.8 3.5 0 4.5 2.1 5.8 5.5l1.5 4c.8 2.1 1.5 3 3.1 3 1.5 0 2.4-.8 2.4-2.1 0-1.4-.9-2.2-2.6-2.2h-1.2v-3.1h1.5c3.4 0 5.1 2.1 5.1 5.1 0 3.1-2.1 5.3-5.2 5.3-3.2 0-4.5-1.9-5.6-4.8l-1.7-4.5c-.9-2.3-1.6-3.2-3-3.2-1.6 0-2.5 1.1-2.5 3 0 2.1 1 3.4 2.7 3.4.8 0 1.4-.2 1.9-.6v3.1c-.7.4-1.6.6-2.5.6-3.9 0-6.7-2.8-6.7-6.7Z" /></svg>
             <i class="live-dot"></i> {{ context.listeningStatus }}
           </span>
-          <a class="lastfm-profile-link" href="https://www.last.fm/user/reasfeetadmirer" target="_blank" rel="noopener noreferrer">
-            <span>LAST.FM ↗</span>
-            <small class="lastfm-sync-label" :class="{ 'is-stale': context.live.lastFmStatus === 'stale', 'is-unavailable': context.live.lastFmStatus === 'unavailable' }">{{ lastFmUpdatedLabel }}</small>
-          </a>
+          <div class="music-service-links">
+            <a class="lastfm-profile-link" href="https://www.last.fm/user/reasfeetadmirer" target="_blank" rel="noopener noreferrer">
+              <span>LAST.FM ↗</span>
+              <small class="lastfm-sync-label" :class="{ 'is-stale': context.live.lastFmStatus === 'stale', 'is-unavailable': context.live.lastFmStatus === 'unavailable' }">{{ lastFmUpdatedLabel }}</small>
+            </a>
+            <a v-if="context.spotifyIsPlaying && context.spotify?.url" class="spotify-profile-link" :href="context.spotify.url" target="_blank" rel="noopener noreferrer">
+              <img src="/brands/spotify.svg" alt="" /> SPOTIFY ↗
+            </a>
+          </div>
+        </div>
+        <div class="lastfm-total-stats" aria-label="Last.fm lifetime listening totals">
+          <article class="lastfm-total-stat">
+            <span>TOTAL SCROBBLES</span>
+            <strong v-if="context.live.scrobbles != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-scrobbles'" :value="context.live.scrobbles" /></strong>
+            <strong v-else>—</strong>
+          </article>
+          <article class="lastfm-total-stat">
+            <span>ARTISTS</span>
+            <strong v-if="context.live.lastFmArtists != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-artists'" :value="context.live.lastFmArtists" /></strong>
+            <strong v-else>—</strong>
+          </article>
+          <article class="lastfm-total-stat">
+            <span>ALBUMS</span>
+            <strong v-if="context.live.lastFmAlbums != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-albums'" :value="context.live.lastFmAlbums" /></strong>
+            <strong v-else>—</strong>
+          </article>
+          <article class="lastfm-total-stat">
+            <span>TRACKS</span>
+            <strong v-if="context.live.lastFmTracks != null"><AnimatedNumber :key="context.live.lastFmUpdatedAt + '-tracks'" :value="context.live.lastFmTracks" /></strong>
+            <strong v-else>—</strong>
+          </article>
         </div>
         <div class="listening-main">
           <div class="listening-current">
@@ -145,10 +172,10 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
               </Transition>
             </div>
             <div class="listening-copy">
-              <span class="interest-label">{{ context.live.playing ? "NOW PLAYING" : "RECENT TRACK" }}</span>
+              <span class="interest-label">{{ context.spotifyIsPlaying || context.live.playing ? "NOW PLAYING" : "RECENT TRACK" }}</span>
               <h3 :title="context.listeningTrack">{{ context.listeningTrack }}</h3>
               <p>{{ context.listeningArtist }}<template v-if="context.listeningAlbum && context.listeningAlbum !== 'Album unavailable'"> · {{ context.listeningAlbum }}</template></p>
-              <a v-if="context.listeningTrackUrl" class="text-arrow" :href="context.listeningTrackUrl" target="_blank" rel="noopener noreferrer">Open track ↗</a>
+              <a v-if="context.listeningTrackUrl" class="text-arrow" :href="context.listeningTrackUrl" target="_blank" rel="noopener noreferrer">{{ context.spotifyIsPlaying ? "Open in Spotify ↗" : "Open on Last.fm ↗" }}</a>
             </div>
           </div>
           <div class="listening-divider" aria-hidden="true"></div>

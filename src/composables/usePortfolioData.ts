@@ -193,7 +193,7 @@ export function usePortfolioData() {
     try {
       type LastFmSnapshot = {
         generatedAt?: unknown;
-        profile?: { scrobbles?: unknown; artists?: unknown; lovedTracks?: unknown };
+        profile?: { scrobbles?: unknown; artists?: unknown; albums?: unknown; tracks?: unknown; lovedTracks?: unknown };
         recentTrack?: {
           name?: unknown; artist?: unknown; album?: unknown; url?: unknown;
           image?: unknown; nowPlaying?: unknown; timestamp?: unknown;
@@ -335,6 +335,8 @@ export function usePortfolioData() {
         ...live.value,
         ...(count(profile?.scrobbles) !== undefined ? { scrobbles: count(profile?.scrobbles) } : {}),
         ...(count(profile?.artists) !== undefined ? { lastFmArtists: count(profile?.artists) } : {}),
+        ...(count(profile?.albums) !== undefined ? { lastFmAlbums: count(profile?.albums) } : {}),
+        ...(count(profile?.tracks) !== undefined ? { lastFmTracks: count(profile?.tracks) } : {}),
         ...(count(profile?.lovedTracks) !== undefined ? { lastFmLovedTracks: count(profile?.lovedTracks) } : {}),
         track: stringValue(track?.name),
         artist: stringValue(track?.artist),

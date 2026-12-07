@@ -1,0 +1,64 @@
+name: Refresh media snapshots
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: media-snapshots
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test Rust media workers
+        run: cargo test --manifest-path backend/Cargo.toml --all-targets
+
+      - name: Refresh Last.fm lifetime statistics and listening state
+        run: cargo run --manifest-path backend/Cargo.toml --release --bin refresh-lastfm
+
+      - name: Refresh Spotify now-playing snapshot
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          SPOTIFY_REFRESH_TOKEN: ${{ secrets.SPOTIFY_REFRESH_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -n "$SPOTIFY_CLIENT_ID" && -n "$SPOTIFY_CLIENT_SECRET" && -n "$SPOTIFY_REFRESH_TOKEN" ]]; then
+            cargo run --manifest-path backend/Cargo.toml --release --bin spotify-now-playing
+          else
+            echo "::notice::Spotify is not configured yet. Add SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET and SPOTIFY_REFRESH_TOKEN to Actions secrets; Last.fm refresh will continue."
+          fi
+
+      - name: Publish changed snapshots and rebuild Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/lastfm-profile.json public/spotify-now-playing.json
+
+          if git diff --cached --quiet; then
+            echo "Media snapshots have not changed."
+            exit 0
+          fi
+
+          git commit -m "chore(media): refresh Last.fm and Spotify snapshots"
+          git push origin HEAD:main
+          gh workflow run pages.yml --ref main

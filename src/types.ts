@@ -48,6 +48,8 @@ export interface Live {
   manga?: number;
   scrobbles?: number;
   lastFmArtists?: number;
+  lastFmAlbums?: number;
+  lastFmTracks?: number;
   lastFmLovedTracks?: number;
   lastFmUpdatedAt?: string;
   lastFmStatus?: "loading" | "ready" | "stale" | "unavailable";

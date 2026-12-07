@@ -262,7 +262,7 @@ export function usePortfolioPage() {
     portfolioTotals, languageCards, frameworkCards, codeStatsStatus, live, spotify,
     selectedFavoriteCategory, favoriteCategories, favoriteItems,
     hasFavoriteCollection, genreListElement, genreBarsVisible,
-    listeningTrack, listeningArtist, listeningAlbum, listeningStatus, listeningArtwork,
+    spotifyIsPlaying, listeningTrack, listeningArtist, listeningAlbum, listeningStatus, listeningArtwork,
     listeningTrackUrl, handleArtworkError, genreWidth,
     setGenreListElement, selectFavoriteCategory
   };

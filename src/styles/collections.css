@@ -1,4 +1,51 @@
 /* Complete metrics, favourites and webnovel collections. */
+.lastfm-total-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 20px 0 4px;
+}
+.lastfm-total-stat {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+  min-height: 76px;
+  align-content: space-between;
+  padding: 12px 14px;
+  border: 1px solid rgba(242,241,237,.13);
+  background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.01));
+}
+.lastfm-total-stat > span {
+  color: #aaa9a3;
+  font: 7px var(--mono);
+  letter-spacing: .09em;
+  white-space: nowrap;
+}
+.lastfm-total-stat > strong,
+.lastfm-total-stat > strong .animated-number {
+  display: block;
+  color: #fff;
+  font: 600 clamp(20px, 2.3vw, 29px)/1.05 var(--sans);
+  letter-spacing: -.055em;
+  font-variant-numeric: tabular-nums;
+}
+.music-service-links {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 16px;
+}
+.spotify-profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font: 9px var(--mono);
+  letter-spacing: .1em;
+  text-decoration: none;
+}
+.spotify-profile-link:hover { color: var(--paper); }
+.spotify-profile-link img { width: 13px; height: 13px; object-fit: contain; }
 .lastfm-track-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -203,6 +250,7 @@
 .webnovel-card:focus-visible { outline: 1px solid var(--paper); outline-offset: 5px; }
 @media (max-width: 800px) {
   .lastfm-track-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lastfm-total-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
   .lastfm-track-stats .lastfm-global-track { grid-column: auto; }
   .anilist-favorite-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .anilist-favorite-card { grid-column: span 2; }
@@ -211,6 +259,11 @@
 }
 @media (max-width: 560px) {
   .lastfm-track-stats { gap: 6px; }
+  .lastfm-total-stats { gap: 5px; }
+  .lastfm-total-stat { min-height: 66px; padding: 9px 7px; gap: 7px; }
+  .lastfm-total-stat > span { font-size: 6px; letter-spacing: .035em; }
+  .lastfm-total-stat > strong, .lastfm-total-stat > strong .animated-number { font-size: clamp(15px, 4.2vw, 20px); }
+  .music-service-links { gap: 10px; }
   .lastfm-track-stats .lastfm-global-track { min-height: 66px; padding: 9px 4px; }
   .lastfm-track-stats .lastfm-global-track > span { font-size: 6px; letter-spacing: .04em; }
   .lastfm-track-stats .lastfm-global-track > strong { font-size: clamp(15px, 4.6vw, 20px); }
