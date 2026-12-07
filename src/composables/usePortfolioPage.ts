@@ -3,7 +3,7 @@ import { usePortfolioData } from "./usePortfolioData";
 import type { AniListFavoriteCategory, GenreItem } from "../types";
 
 export function usePortfolioPage() {
-  const { codeStats, codeStatsStatus, live, spotify, lastFmAlbum } = usePortfolioData();
+  const { codeStats, codeStatsStatus, live, spotify, lastFmAlbum, spotifyConnectAvailable, connectSpotify, refreshMedia, mediaLoading } = usePortfolioData();
   
   interface WebnovelCard {
     id: string;
@@ -263,7 +263,7 @@ export function usePortfolioPage() {
     selectedFavoriteCategory, favoriteCategories, favoriteItems,
     hasFavoriteCollection, genreListElement, genreBarsVisible,
     spotifyIsPlaying, listeningTrack, listeningArtist, listeningAlbum, listeningStatus, listeningArtwork,
-    listeningTrackUrl, handleArtworkError, genreWidth,
+    listeningTrackUrl, spotifyConnectAvailable, connectSpotify, refreshMedia, mediaLoading, handleArtworkError, genreWidth,
     setGenreListElement, selectFavoriteCategory
   };
 }

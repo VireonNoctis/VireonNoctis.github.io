@@ -126,9 +126,15 @@ watch(() => context.favoriteItems.length, () => { visibleFavoriteCount.value = 5
               <span>LAST.FM ↗</span>
               <small class="lastfm-sync-label" :class="{ 'is-stale': context.live.lastFmStatus === 'stale', 'is-unavailable': context.live.lastFmStatus === 'unavailable' }">{{ lastFmUpdatedLabel }}</small>
             </a>
+            <button v-if="context.spotifyConnectAvailable" class="spotify-profile-link spotify-connect-control" type="button" @click="context.connectSpotify()" aria-label="Connect the portfolio Spotify account">
+              <img src="/brands/spotify.svg" alt="" /> CONNECT SPOTIFY ↗
+            </button>
             <a v-if="context.spotifyIsPlaying && context.spotify?.url" class="spotify-profile-link" :href="context.spotify.url" target="_blank" rel="noopener noreferrer">
               <img src="/brands/spotify.svg" alt="" /> SPOTIFY ↗
             </a>
+            <button class="lastfm-refresh-control" type="button" :disabled="context.mediaLoading" @click="context.refreshMedia()" aria-label="Refresh Last.fm and Spotify data">
+              {{ context.mediaLoading ? "REFRESHING" : "REFRESH" }}
+            </button>
           </div>
         </div>
         <div class="lastfm-total-stats" aria-label="Last.fm lifetime listening totals">

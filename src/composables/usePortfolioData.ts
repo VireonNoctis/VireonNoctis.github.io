@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import type { AniListFavoriteCategory, AniListFavorites, CodeStats, Live, SpotifyNowPlaying } from "../types";
 
 type SpotifyPlaybackSnapshot = SpotifyNowPlaying & {
@@ -36,8 +36,12 @@ export function usePortfolioData() {
   let mediaRefresh = 0;
   let codeStatsRefresh = 0;
   let codeStatsLoading = false;
-  let spotifyLoading = false;
-  let lastFmLoading = false;
+  const mediaApiBaseUrl = ref<string | null>(null);
+  const mediaLoading = ref(false);
+  let mediaConfigLoaded = false;
+  const spotifyConnectAvailable = computed(() =>
+    Boolean(mediaApiBaseUrl.value) && !spotify.value.configured
+  );
 
   async function loadCodeStats(signal: AbortSignal) {
     if (codeStatsLoading || signal.aborted) return;
@@ -68,44 +72,181 @@ export function usePortfolioData() {
     }
   }
 
-  async function loadSpotify(signal: AbortSignal) {
-    if (spotifyLoading || signal.aborted) return;
-    spotifyLoading = true;
+  async function loadMedia(signal: AbortSignal, force = false) {
+    if (mediaLoading.value || signal.aborted) return;
+    mediaLoading.value = true;
     try {
-      const path = new URL("https://raw.githubusercontent.com/VireonNoctis/VireonNoctis.github.io/main/public/spotify-now-playing.json");
-      path.searchParams.set("ts", String(Date.now()));
-      const response = await fetch(path, { cache: "no-store", signal });
-      if (!response.ok) return;
-      const data = await response.json() as Partial<SpotifyPlaybackSnapshot>;
+      if (!mediaConfigLoaded) {
+        mediaConfigLoaded = true;
+        try {
+          const configResponse = await fetch("/media-config.json", { cache: "no-store", signal });
+          if (configResponse.ok) {
+            const config = await configResponse.json() as { apiBaseUrl?: unknown };
+            const apiBaseUrl = typeof config.apiBaseUrl === "string" ? config.apiBaseUrl.trim() : "";
+            mediaApiBaseUrl.value = apiBaseUrl ? apiBaseUrl.replace(/\/+$/, "") : null;
+          }
+        } catch {
+          mediaApiBaseUrl.value = null;
+        }
+      }
+
+      if (!mediaApiBaseUrl.value) {
+        const fallbackResponse = await fetch("/lastfm-profile.json?ts=" + Date.now(), { cache: "no-store", signal });
+        if (fallbackResponse.ok) {
+          const fallback = await fallbackResponse.json() as {
+            generatedAt?: unknown;
+            profile?: { scrobbles?: unknown; artists?: unknown; albums?: unknown; tracks?: unknown; lovedTracks?: unknown };
+            recentTrack?: { name?: unknown; artist?: unknown; album?: unknown; url?: unknown; image?: unknown; nowPlaying?: unknown } | null;
+          };
+          const number = (value: unknown) =>
+            typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+          const string = (value: unknown) => typeof value === "string" && value.trim() ? value.trim() : undefined;
+          const profile = fallback.profile;
+          const track = fallback.recentTrack;
+          live.value = {
+            ...live.value,
+            ...(number(profile?.scrobbles) !== undefined ? { scrobbles: number(profile?.scrobbles) } : {}),
+            ...(number(profile?.artists) !== undefined ? { lastFmArtists: number(profile?.artists) } : {}),
+            ...(number(profile?.albums) !== undefined ? { lastFmAlbums: number(profile?.albums) } : {}),
+            ...(number(profile?.tracks) !== undefined ? { lastFmTracks: number(profile?.tracks) } : {}),
+            ...(number(profile?.lovedTracks) !== undefined ? { lastFmLovedTracks: number(profile?.lovedTracks) } : {}),
+            track: string(track?.name),
+            artist: string(track?.artist),
+            trackUrl: string(track?.url),
+            trackImage: string(track?.image),
+            playing: track?.nowPlaying === true,
+            lastFmUpdatedAt: string(fallback.generatedAt),
+            lastFmStatus: "stale"
+          };
+          lastFmAlbum.value = string(track?.album) ?? null;
+        } else {
+          live.value = { ...live.value, lastFmStatus: "unavailable" };
+        }
+        spotify.value = { ...EMPTY_SPOTIFY };
+        return;
+      }
+
+      const endpoint = new URL(mediaApiBaseUrl.value + "/api/media");
+      if (force) endpoint.searchParams.set("refresh", "1");
+      const response = await fetch(endpoint, {
+        cache: "no-store",
+        signal
+      });
+      if (!response.ok) throw new Error("Media service returned HTTP " + response.status);
+
+      const payload = await response.json() as {
+        lastfm?: {
+          status?: unknown;
+          generatedAt?: unknown;
+          profile?: { scrobbles?: unknown; artists?: unknown; albums?: unknown; tracks?: unknown; lovedTracks?: unknown };
+          recentTrack?: {
+            name?: unknown; artist?: unknown; album?: unknown; url?: unknown;
+            image?: unknown; nowPlaying?: unknown; timestamp?: unknown;
+          } | null;
+          currentTrackPlays?: { artist?: unknown; album?: unknown; track?: unknown };
+        };
+        spotify?: Partial<SpotifyPlaybackSnapshot>;
+      };
+      const number = (value: unknown) =>
+        typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+      const string = (value: unknown) => typeof value === "string" && value.trim() ? value.trim() : undefined;
+      const nullableCount = (value: unknown): number | null =>
+        value === null ? null : number(value) ?? null;
+      const lastfm = payload.lastfm;
+      const profile = lastfm?.profile;
+      const track = lastfm?.recentTrack;
+      const timestamp = string(lastfm?.generatedAt);
+
+      live.value = {
+        ...live.value,
+        ...(number(profile?.scrobbles) !== undefined ? { scrobbles: number(profile?.scrobbles) } : {}),
+        ...(number(profile?.artists) !== undefined ? { lastFmArtists: number(profile?.artists) } : {}),
+        ...(number(profile?.albums) !== undefined ? { lastFmAlbums: number(profile?.albums) } : {}),
+        ...(number(profile?.tracks) !== undefined ? { lastFmTracks: number(profile?.tracks) } : {}),
+        ...(number(profile?.lovedTracks) !== undefined ? { lastFmLovedTracks: number(profile?.lovedTracks) } : {}),
+        track: string(track?.name),
+        artist: string(track?.artist),
+        trackUrl: string(track?.url),
+        trackImage: string(track?.image),
+        playing: track?.nowPlaying === true,
+        lastFmCurrentTrackPlays: {
+          artist: nullableCount(lastfm?.currentTrackPlays?.artist),
+          album: nullableCount(lastfm?.currentTrackPlays?.album),
+          track: nullableCount(lastfm?.currentTrackPlays?.track)
+        },
+        lastFmUpdatedAt: timestamp,
+        lastFmStatus: lastfm?.status === "ready"
+          ? "ready"
+          : live.value.lastFmUpdatedAt ? "stale" : "unavailable"
+      };
+      lastFmAlbum.value = string(track?.album) ?? null;
+
+      const spotifyData = payload.spotify;
       const numberOrNull = (value: unknown) => typeof value === "number" && Number.isFinite(value) ? value : null;
       const stringOrNull = (value: unknown) => typeof value === "string" && value.length > 0 ? value : null;
       spotify.value = {
-        configured: data.configured === true,
-        isPlaying: data.isPlaying === true,
-        track: stringOrNull(data.track),
-        artist: stringOrNull(data.artist),
-        album: stringOrNull(data.album),
-        albumImage: stringOrNull(data.albumImage),
-        url: stringOrNull(data.url),
-        progressMs: numberOrNull(data.progressMs),
-        durationMs: numberOrNull(data.durationMs),
-        updatedAtMs: numberOrNull(data.updatedAtMs),
-        albumUrl: stringOrNull(data.albumUrl),
-        albumReleaseDate: stringOrNull(data.albumReleaseDate),
-        albumType: stringOrNull(data.albumType),
-        albumTotalTracks: numberOrNull(data.albumTotalTracks),
-        trackNumber: numberOrNull(data.trackNumber),
-        discNumber: numberOrNull(data.discNumber),
-        explicit: typeof data.explicit === "boolean" ? data.explicit : null,
-        deviceName: stringOrNull(data.deviceName),
-        deviceType: stringOrNull(data.deviceType),
-        volumePercent: numberOrNull(data.volumePercent),
-        shuffleState: typeof data.shuffleState === "boolean" ? data.shuffleState : null,
-        repeatState: stringOrNull(data.repeatState),
-        albumArtists: stringOrNull(data.albumArtists)
+        configured: spotifyData?.configured === true,
+        isPlaying: spotifyData?.isPlaying === true,
+        track: stringOrNull(spotifyData?.track),
+        artist: stringOrNull(spotifyData?.artist),
+        album: stringOrNull(spotifyData?.album),
+        albumImage: stringOrNull(spotifyData?.albumImage),
+        url: stringOrNull(spotifyData?.url),
+        progressMs: numberOrNull(spotifyData?.progressMs),
+        durationMs: numberOrNull(spotifyData?.durationMs),
+        updatedAtMs: numberOrNull(spotifyData?.updatedAtMs),
+        albumUrl: stringOrNull(spotifyData?.albumUrl),
+        albumReleaseDate: stringOrNull(spotifyData?.albumReleaseDate),
+        albumType: stringOrNull(spotifyData?.albumType),
+        albumTotalTracks: numberOrNull(spotifyData?.albumTotalTracks),
+        trackNumber: numberOrNull(spotifyData?.trackNumber),
+        discNumber: numberOrNull(spotifyData?.discNumber),
+        explicit: typeof spotifyData?.explicit === "boolean" ? spotifyData.explicit : null,
+        deviceName: stringOrNull(spotifyData?.deviceName),
+        deviceType: stringOrNull(spotifyData?.deviceType),
+        volumePercent: numberOrNull(spotifyData?.volumePercent),
+        shuffleState: typeof spotifyData?.shuffleState === "boolean" ? spotifyData.shuffleState : null,
+        repeatState: stringOrNull(spotifyData?.repeatState),
+        albumArtists: stringOrNull(spotifyData?.albumArtists)
       };
-    } catch { /* Live playback is progressive enhancement. */ }
-    finally { spotifyLoading = false; }
+    } catch {
+      if (!signal.aborted) {
+        live.value = {
+          ...live.value,
+          lastFmStatus: live.value.lastFmUpdatedAt ? "stale" : "unavailable"
+        };
+      }
+    } finally {
+      mediaLoading.value = false;
+    }
+  }
+
+  function refreshMedia() {
+    if (controller && !controller.signal.aborted) void loadMedia(controller.signal, true);
+  }
+
+  async function connectSpotify() {
+    const baseUrl = mediaApiBaseUrl.value;
+    if (!baseUrl || spotify.value.configured) return;
+    const code = window.prompt("Enter the private one-time Spotify setup code configured for the media service.");
+    if (!code) return;
+    try {
+      const response = await fetch(baseUrl + "/auth/spotify/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code })
+      });
+      if (!response.ok) throw new Error("Spotify authorization could not be started.");
+      const payload = await response.json() as { authorizeUrl?: unknown };
+      if (typeof payload.authorizeUrl !== "string" ||
+          new URL(payload.authorizeUrl).origin !== "https://accounts.spotify.com") {
+        throw new Error("Spotify returned an invalid authorization URL.");
+      }
+      window.location.assign(payload.authorizeUrl);
+    } catch (error) {
+      console.warn("[Vireon] Spotify connection could not start:", error);
+      window.alert("Spotify connection could not start. Check the media service configuration and setup code.");
+    }
   }
 
   async function loadAniList(signal: AbortSignal) {
@@ -182,189 +323,9 @@ export function usePortfolioData() {
     } catch { /* AniList is non-blocking. */ }
   }
 
-  async function loadLastFm(signal: AbortSignal) {
-    if (lastFmLoading || signal.aborted) return;
-    lastFmLoading = true;
-    if (!live.value.lastFmUpdatedAt) live.value = { ...live.value, lastFmStatus: "loading" };
-    const requestController = new AbortController();
-    const abortRequest = () => requestController.abort();
-    const requestTimeout = window.setTimeout(abortRequest, 12_000);
-    signal.addEventListener("abort", abortRequest, { once: true });
-    try {
-      type LastFmSnapshot = {
-        generatedAt?: unknown;
-        profile?: { scrobbles?: unknown; artists?: unknown; albums?: unknown; tracks?: unknown; lovedTracks?: unknown };
-        recentTrack?: {
-          name?: unknown; artist?: unknown; album?: unknown; url?: unknown;
-          image?: unknown; nowPlaying?: unknown; timestamp?: unknown;
-        } | null;
-        currentTrackPlays?: {
-          artist?: unknown;
-          album?: unknown;
-          track?: unknown;
-        } | null;
-      };
-      type RecentTrack = {
-        name: string;
-        artist: string;
-        album?: string;
-        url?: string;
-        image?: string;
-        nowPlaying: boolean;
-        timestamp?: number;
-      };
-      const liveFeedController = new AbortController();
-      const abortLiveFeed = () => liveFeedController.abort();
-      const liveFeedTimeout = window.setTimeout(abortLiveFeed, 4_000);
-      signal.addEventListener("abort", abortLiveFeed, { once: true });
-      const liveFeedPromise: Promise<{ fetched: boolean; track: RecentTrack | null }> = (async () => {
-        try {
-          const url = new URL("https://lfm.xiffy.nl/reasfeetadmirer");
-          url.searchParams.set("ts", String(Date.now()));
-          const response = await fetch(url, { cache: "no-store", signal: liveFeedController.signal });
-          if (!response.ok) throw new Error("Last.fm recent feed unavailable");
-          const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
-          if (xml.querySelector("parsererror")) throw new Error("Last.fm recent feed is not valid XML");
-          const channel = Array.from(xml.documentElement.children).find((element) => element.localName.toLowerCase() === "channel");
-          const item = channel && Array.from(channel.children).find((element) => element.localName.toLowerCase() === "item");
-          if (!item) return { fetched: true, track: null };
-          const field = (element: Element, name: string) =>
-            Array.from(element.children).find((child) => child.localName.toLowerCase() === name.toLowerCase())?.textContent?.trim() ?? "";
-          const name = field(item, "track");
-          const artist = field(item, "artist");
-          if (!name || !artist) return { fetched: true, track: null };
-          const published = field(item, "pubDate");
-          const rawTimestamp = field(item, "date_uts");
-          const parsedDate = published ? Date.parse(published) : Number.NaN;
-          const timestamp = /^\d+$/.test(rawTimestamp) ? Number(rawTimestamp)
-            : Number.isFinite(parsedDate) ? Math.floor(parsedDate / 1000) : undefined;
-          const nowPlayingValue = [
-            item.getAttribute("nowplaying"),
-            item.getAttribute("nowPlaying"),
-            item.getAttribute("data-nowplaying"),
-            item.getAttribute("data-now-playing"),
-            field(item, "nowplaying")
-          ].join(" ").trim().toLowerCase();
-          const nowPlaying = ["1", "true", "yes"].some((value) => nowPlayingValue.split(/\s+/).includes(value)) ||
-            (!published && timestamp === undefined);
-          const enclosure = Array.from(item.children).find((element) => element.localName.toLowerCase() === "enclosure");
-          const urlValue = field(item, "track_url") || field(item, "link");
-          const imageValue = enclosure?.getAttribute("url") || field(item, "image");
-          return {
-            fetched: true,
-            track: {
-              name,
-              artist,
-              ...(field(item, "album") ? { album: field(item, "album") } : {}),
-              ...(urlValue ? { url: urlValue } : {}),
-              ...(imageValue ? { image: imageValue } : {}),
-              nowPlaying,
-              ...(timestamp !== undefined ? { timestamp } : {})
-            }
-          };
-        } catch {
-          return { fetched: false, track: null };
-        } finally {
-          window.clearTimeout(liveFeedTimeout);
-          signal.removeEventListener("abort", abortLiveFeed);
-        }
-      })();
-      const snapshotUrls = [
-        new URL("/lastfm-profile.json", window.location.origin),
-        new URL("https://raw.githubusercontent.com/VireonNoctis/VireonNoctis.github.io/main/public/lastfm-profile.json")
-      ];
-      let payload: LastFmSnapshot | null = null;
-      for (const url of snapshotUrls) {
-        url.searchParams.set("ts", String(Date.now()));
-        try {
-          const response = await fetch(url, {
-            cache: "no-store",
-            signal: requestController.signal,
-            headers: { "Cache-Control": "no-cache" }
-          });
-          if (!response.ok) throw new Error("Last.fm snapshot request failed");
-          const candidate = await response.json() as LastFmSnapshot;
-          if (!candidate || typeof candidate !== "object" || !candidate.profile || !candidate.generatedAt) {
-            throw new Error("Last.fm snapshot is incomplete");
-          }
-          payload = candidate;
-          break;
-        } catch (error) {
-          if (requestController.signal.aborted) throw error;
-        }
-      }
-      if (!payload) throw new Error("No published Last.fm snapshot could be loaded");
-      const count = (value: unknown) =>
-        typeof value === "number" && Number.isSafeInteger(value) && value >= 0 ? value
-          : typeof value === "string" && /^\d+$/.test(value) ? Number(value) : undefined;
-      const stringValue = (value: unknown) =>
-        typeof value === "string" && value.trim() ? value.trim() : undefined;
-      const profile = payload.profile;
-      const liveFeed = await liveFeedPromise;
-      const track = liveFeed.track ?? payload.recentTrack;
-      const profileUpdatedAt = stringValue(payload.generatedAt);
-      const profileTimestamp = profileUpdatedAt ? Date.parse(profileUpdatedAt) : Number.NaN;
-      if (!Number.isFinite(profileTimestamp)) throw new Error("Last.fm snapshot has no valid update timestamp");
-      const snapshotAge = Date.now() - profileTimestamp;
-      const freshnessWindow = track?.nowPlaying === true ? 15 * 60 * 1000 : 24 * 60 * 60 * 1000;
-      const profileIsFresh = snapshotAge >= 0 && snapshotAge < freshnessWindow;
-      const normalizedTrackValue = (value: unknown) =>
-        stringValue(value)?.trim().toLocaleLowerCase() ?? "";
-      const countSourceMatchesTrack = !liveFeed.track || (
-        normalizedTrackValue(track?.name) === normalizedTrackValue(payload.recentTrack?.name) &&
-        normalizedTrackValue(track?.artist) === normalizedTrackValue(payload.recentTrack?.artist) &&
-        (
-          !normalizedTrackValue(track?.album) ||
-          !normalizedTrackValue(payload.recentTrack?.album) ||
-          normalizedTrackValue(track?.album) === normalizedTrackValue(payload.recentTrack?.album)
-        )
-      );
-      // The public RSS mirror can be newer than the five-minute snapshot. Never
-      // attach the previous song's play counts to a newly scrobbled track.
-      const rawCurrentTrackPlays = countSourceMatchesTrack ? payload.currentTrackPlays : null;
-      const nullableCount = (value: unknown): number | null | undefined =>
-        value === null ? null : count(value);
-      const artistPlays = nullableCount(rawCurrentTrackPlays?.artist);
-      const albumPlays = nullableCount(rawCurrentTrackPlays?.album);
-      const trackPlays = nullableCount(rawCurrentTrackPlays?.track);
-      const lastFmCurrentTrackPlays = rawCurrentTrackPlays &&
-        artistPlays !== undefined && albumPlays !== undefined && trackPlays !== undefined
-        ? { artist: artistPlays, album: albumPlays, track: trackPlays }
-        : undefined;
-      live.value = {
-        ...live.value,
-        ...(count(profile?.scrobbles) !== undefined ? { scrobbles: count(profile?.scrobbles) } : {}),
-        ...(count(profile?.artists) !== undefined ? { lastFmArtists: count(profile?.artists) } : {}),
-        ...(count(profile?.albums) !== undefined ? { lastFmAlbums: count(profile?.albums) } : {}),
-        ...(count(profile?.tracks) !== undefined ? { lastFmTracks: count(profile?.tracks) } : {}),
-        ...(count(profile?.lovedTracks) !== undefined ? { lastFmLovedTracks: count(profile?.lovedTracks) } : {}),
-        track: stringValue(track?.name),
-        artist: stringValue(track?.artist),
-        trackUrl: stringValue(track?.url),
-        trackImage: stringValue(track?.image),
-        playing: track?.nowPlaying === true && (liveFeed.fetched || profileIsFresh),
-        lastFmCurrentTrackPlays,
-        lastFmUpdatedAt: liveFeed.fetched ? new Date().toISOString() : profileUpdatedAt,
-        lastFmStatus: liveFeed.fetched || profileIsFresh ? "ready" : "stale"
-      };
-      lastFmAlbum.value = stringValue(track?.album) ?? null;
-    } catch {
-      if (!signal.aborted) {
-        live.value = {
-          ...live.value,
-          lastFmStatus: live.value.lastFmUpdatedAt ? "stale" : "unavailable"
-        };
-      }
-    } finally {
-      window.clearTimeout(requestTimeout);
-      signal.removeEventListener("abort", abortRequest);
-      lastFmLoading = false;
-    }
-  }
   const refreshVisibleMedia = () => {
     if (!controller || controller.signal.aborted || document.visibilityState !== "visible") return;
-    void loadSpotify(controller.signal);
-    void loadLastFm(controller.signal);
+    void loadMedia(controller.signal);
   };
   const refreshCodeStats = () => {
     if (!controller || controller.signal.aborted || document.visibilityState !== "visible") return;
@@ -374,9 +335,8 @@ export function usePortfolioData() {
     controller = new AbortController();
     const signal = controller.signal;
     void loadCodeStats(signal);
-    void loadSpotify(signal);
+    void loadMedia(signal);
     void loadAniList(signal);
-    void loadLastFm(signal);
     document.addEventListener("visibilitychange", refreshVisibleMedia);
     window.addEventListener("focus", refreshVisibleMedia);
     document.addEventListener("visibilitychange", refreshCodeStats);
@@ -395,5 +355,5 @@ export function usePortfolioData() {
     if (codeStatsRefresh) window.clearInterval(codeStatsRefresh);
   });
 
-  return { codeStats, codeStatsStatus, live, spotify, lastFmAlbum };
+  return { codeStats, codeStatsStatus, live, spotify, lastFmAlbum, spotifyConnectAvailable, connectSpotify, mediaLoading, refreshMedia };
 }

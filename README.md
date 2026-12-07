@@ -10,15 +10,15 @@ A motion-led portfolio for software systems, product work and personal interests
 - **Assistant** — question-led answers for the portfolio, language stack, project metrics and contact
 - **Stack detail** — language, framework and rendering metrics inside the assistant
 - **Project footprint** — combined totals and stack detail
-- **Interests** — Last.fm lifetime listening statistics, in-page refresh, Spotify now playing and AniList collections
+- **Interests** — Last.fm lifetime listening statistics, Rust media service, Spotify now playing and AniList collections
 
 ## Architecture
 
 ![Vireon portfolio architecture](docs/architecture.svg)
 
-The application is a Vue 3 + TypeScript + Vite single-page app. Composables load the GitHub code snapshot and connected media data; typed page context feeds the presentation components. The opening story uses a dedicated WebGL2 point renderer. The portfolio assistant surfaces portfolio context and connected project totals.
+The application is a Vue 3 + TypeScript + Vite single-page app. Composables load the GitHub code snapshot and the Rust media API; typed page context feeds the presentation components. The opening story uses a dedicated WebGL2 point renderer. The portfolio assistant surfaces portfolio context and connected project totals.
 
-Last.fm remains the only source for lifetime listening totals. The browser-side scraper refreshes the public Last.fm profile, library pages and RSS feeds from the music section; the Rust CLI in `backend/src/bin/refresh_lastfm.rs` remains available for a full local snapshot refresh. Spotify is an optional browser-side PKCE connection for currently playing track information only.
+Last.fm remains the only source for lifetime listening totals. A Rust Cloudflare Worker reads the public Last.fm profile, all-time album and track library HTML, and recent-track RSS. The same Worker refreshes Spotify playback using server-side OAuth credentials and a private refresh token. The Vue page consumes its JSON API; it never receives the Spotify client secret or refresh token. See `backend/README.md` for manual setup.
 
 ## Publishing without workflows
 

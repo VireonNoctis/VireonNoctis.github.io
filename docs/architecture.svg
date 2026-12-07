@@ -1,84 +1,91 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="architecture-title architecture-desc">
-  <title id="architecture-title">Vireon portfolio architecture</title>
-  <desc id="architecture-desc">GitHub and connected media data flow into the Vue application, which presents an abstract WebGL2 particle story, question-led portfolio assistant and interests. Source files move through Vite and an inlining step into a Pages deployment artifact.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" role="img" aria-labelledby="architecture-title architecture-desc">
+  <title id="architecture-title">Vireon portfolio and Rust media architecture</title>
+  <desc id="architecture-desc">Last.fm public profile and library HTML and Spotify OAuth and playback flow into a Rust Cloudflare Worker. The worker stores cached media data and private Spotify tokens in Workers KV, then serves media JSON to the Vue portfolio on GitHub Pages. The website is built locally with Vite and published from the main branch without GitHub Actions.</desc>
   <defs>
-    <pattern id="grid-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-      <circle cx="1" cy="1" r="0.8" fill="#F4EFE6" opacity=".14"/>
+    <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r=".8" fill="#F4EFE6" opacity=".13"/>
     </pattern>
-    <marker id="arrow-muted" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
       <path d="M0 0 7 3.5 0 7Z" fill="#92959D"/>
     </marker>
-    <marker id="arrow-accent" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+    <marker id="arrow-active" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
       <path d="M0 0 7 3.5 0 7Z" fill="#FFC08A"/>
     </marker>
+    <style>
+      .eyebrow{font:9px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:1.8px;fill:#A4A6AC}
+      .heading{font:600 19px system-ui,-apple-system,sans-serif;fill:#F4EFE6}
+      .body{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#A4A6AC}
+      .small{font:9px ui-monospace,SFMono-Regular,Menlo,monospace;fill:#777B84}
+      .node{fill:#11131A;stroke:#F4EFE6;stroke-opacity:.19}
+      .active{fill:#171716;stroke:#FFC08A;stroke-opacity:.78}
+      .line{fill:none;stroke:#92959D;stroke-width:1.25;marker-end:url(#arrow)}
+      .line-active{fill:none;stroke:#FFC08A;stroke-width:1.45;marker-end:url(#arrow-active)}
+      .line-soft{fill:none;stroke:#777B84;stroke-width:1;stroke-dasharray:4 5}
+    </style>
   </defs>
-  <rect width="1200" height="560" fill="#08090D"/>
-  <rect width="1200" height="560" fill="url(#grid-dots)"/>
-  <rect x="34" y="52" width="1132" height="232" rx="8" fill="#F4EFE6" fill-opacity=".018" stroke="#F4EFE6" stroke-opacity=".13"/>
-  <rect x="52" y="56" width="102" height="14" rx="2" fill="#08090D"/>
-  <text x="58" y="67" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.8">RUNTIME</text>
-  <rect x="34" y="318" width="1132" height="198" rx="8" fill="#F4EFE6" fill-opacity=".018" stroke="#F4EFE6" stroke-opacity=".13"/>
-  <rect x="52" y="322" width="112" height="14" rx="2" fill="#08090D"/>
-  <text x="58" y="333" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.8">DELIVERY</text>
+  <rect width="1200" height="620" fill="#08090D"/>
+  <rect width="1200" height="620" fill="url(#dots)"/>
+  <text x="48" y="40" class="eyebrow">VIREON / SYSTEM MAP</text>
+  <text x="1152" y="40" text-anchor="end" class="small">MEDIA PIPELINE · 2026.12</text>
 
-  <path d="M220 176H280" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
-  <path d="M480 176H548" fill="none" stroke="#FFC08A" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
-  <path d="M800 176H866" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+  <rect x="36" y="66" width="1128" height="400" rx="8" fill="#F4EFE6" fill-opacity=".018" stroke="#F4EFE6" stroke-opacity=".13"/>
+  <text x="56" y="91" class="eyebrow">LIVE MEDIA / RUST RUNTIME</text>
 
-  <rect x="66" y="126" width="154" height="100" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
-  <text x="82" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">INPUTS</text>
-  <text x="82" y="178" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="15" font-weight="600">Live sources</text>
-  <text x="82" y="197" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">GitHub · AniList</text>
-  <text x="82" y="211" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Spotify · Last.fm</text>
+  <rect x="72" y="132" width="242" height="112" rx="6" class="node"/>
+  <text x="92" y="158" class="eyebrow">SOURCE 01</text>
+  <text x="92" y="190" class="heading">Last.fm</text>
+  <text x="92" y="212" class="body">Profile + all-time libraries</text>
+  <text x="92" y="229" class="small">HTML totals · recent RSS</text>
 
-  <rect x="280" y="126" width="200" height="100" rx="6" fill="#1A1716" stroke="#FFC08A" stroke-width="1.3"/>
-  <text x="296" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">APPLICATION</text>
-  <text x="296" y="178" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="16" font-weight="600">Vue 3</text>
-  <text x="296" y="198" fill="#C5C0BA" font-family="ui-monospace,monospace" font-size="9">TypeScript · composables</text>
-  <text x="296" y="212" fill="#C5C0BA" font-family="ui-monospace,monospace" font-size="9">typed portfolio context</text>
+  <rect x="72" y="286" width="242" height="112" rx="6" class="node"/>
+  <text x="92" y="312" class="eyebrow">SOURCE 02</text>
+  <text x="92" y="344" class="heading">Spotify</text>
+  <text x="92" y="366" class="body">OAuth · current playback</text>
+  <text x="92" y="383" class="small">Client ID + secret on Worker</text>
 
-  <rect x="548" y="126" width="252" height="100" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
-  <text x="564" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">EXPERIENCE</text>
-  <text x="564" y="177" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Particle story</text>
-  <text x="564" y="194" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Raw WebGL2 · 150k grains</text>
-  <text x="564" y="210" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Assistant · stack · interests</text>
+  <rect x="410" y="164" width="344" height="216" rx="7" class="active"/>
+  <text x="434" y="192" class="eyebrow" style="fill:#FFC08A">RUST / CLOUDFLARE WORKER</text>
+  <text x="434" y="226" class="heading">Vireon Media</text>
+  <path d="M434 244H730" class="line-soft"/>
+  <text x="434" y="271" class="body">01  Parse Last.fm profile + library HTML</text>
+  <text x="434" y="298" class="body">02  Refresh Spotify playback tokens</text>
+  <text x="434" y="325" class="body">03  Normalize current listening data</text>
+  <text x="434" y="352" class="body">04  Serve one media JSON endpoint</text>
 
-  <rect x="866" y="126" width="252" height="100" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
-  <text x="882" y="150" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">PORTFOLIO DATA</text>
-  <text x="882" y="177" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Assistant context</text>
-  <text x="882" y="194" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">GitHub scan + project totals</text>
-  <text x="882" y="210" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Totals, stack and contacts</text>
+  <rect x="850" y="132" width="250" height="112" rx="6" class="node"/>
+  <text x="870" y="158" class="eyebrow">PERSISTENCE</text>
+  <text x="870" y="190" class="heading">Workers KV</text>
+  <text x="870" y="212" class="body">Short-lived media cache</text>
+  <text x="870" y="229" class="small">Private OAuth + refresh tokens</text>
 
-  <path d="M220 418H280" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
-  <path d="M448 418H508" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
-  <path d="M706 418H766" fill="none" stroke="#FFC08A" stroke-width="1.5" marker-end="url(#arrow-accent)"/>
-  <path d="M946 418H1006" fill="none" stroke="#92959D" stroke-width="1.2" marker-end="url(#arrow-muted)"/>
+  <rect x="850" y="286" width="250" height="112" rx="6" class="node"/>
+  <text x="870" y="312" class="eyebrow">PRESENTATION</text>
+  <text x="870" y="344" class="heading">Vue portfolio</text>
+  <text x="870" y="366" class="body">Last.fm totals · Spotify playback</text>
+  <text x="870" y="383" class="small">GitHub Pages · static frontend</text>
 
-  <rect x="66" y="374" width="154" height="88" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
-  <text x="82" y="398" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">SOURCE</text>
-  <text x="82" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">src / public</text>
-  <text x="82" y="444" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Vue · CSS · SVG</text>
+  <path d="M314 188H410" class="line-active"/>
+  <path d="M314 342H358V352H410" class="line-active"/>
+  <path d="M754 220H850" class="line"/>
+  <path d="M850 230H804V248H754" class="line"/>
+  <path d="M754 330H850" class="line-active"/>
+  <text x="362" y="175" class="small" text-anchor="middle">SCRAPE</text>
+  <text x="362" y="329" class="small" text-anchor="middle">AUTHORIZE</text>
+  <text x="802" y="207" class="small" text-anchor="middle">CACHE</text>
+  <text x="802" y="317" class="small" text-anchor="middle">JSON API</text>
 
-  <rect x="280" y="374" width="168" height="88" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
-  <text x="296" y="398" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">BUILD</text>
-  <text x="296" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Vite</text>
-  <text x="296" y="444" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Production bundle</text>
-
-  <rect x="508" y="374" width="198" height="88" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
-  <text x="524" y="398" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">OUTPUT</text>
-  <text x="524" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Inline bundles</text>
-  <text x="524" y="444" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">inline-pages.mjs</text>
-
-  <rect x="766" y="374" width="180" height="88" rx="6" fill="#1A1716" stroke="#FFC08A" stroke-width="1.3"/>
-  <text x="782" y="398" fill="#FFC08A" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">HOSTING</text>
-  <text x="782" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">GitHub Pages</text>
-  <text x="782" y="444" fill="#C5C0BA" font-family="ui-monospace,monospace" font-size="9">Pages artifact</text>
-
-  <rect x="1006" y="374" width="112" height="88" rx="6" fill="#11131A" stroke="#F4EFE6" stroke-opacity=".2"/>
-  <text x="1022" y="398" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.4">VISIT</text>
-  <text x="1022" y="426" fill="#F4EFE6" font-family="system-ui,sans-serif" font-size="14" font-weight="600">Browser</text>
-  <text x="1022" y="444" fill="#A4A6AC" font-family="ui-monospace,monospace" font-size="9">Static page</text>
-
-  <text x="36" y="544" fill="#777B84" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.1">VIREON / SYSTEM MAP / 2026.12</text>
-  <text x="1164" y="544" fill="#777B84" font-family="ui-monospace,monospace" font-size="8" letter-spacing="1.1" text-anchor="end">WEBGL2 · ASSISTANT · PAGES</text>
+  <rect x="36" y="492" width="1128" height="92" rx="8" fill="#F4EFE6" fill-opacity=".018" stroke="#F4EFE6" stroke-opacity=".13"/>
+  <text x="56" y="518" class="eyebrow">STATIC DELIVERY / NO WORKFLOWS</text>
+  <text x="56" y="550" class="heading" style="font-size:16px">Source</text>
+  <text x="56" y="570" class="small">Vue · TypeScript · CSS</text>
+  <path d="M238 548H328" class="line"/>
+  <text x="368" y="550" class="heading" style="font-size:16px">Vite build</text>
+  <text x="368" y="570" class="small">Inline + publish script</text>
+  <path d="M540 548H630" class="line"/>
+  <text x="670" y="550" class="heading" style="font-size:16px">GitHub Pages</text>
+  <text x="670" y="570" class="small">main · repository root</text>
+  <path d="M852 548H942" class="line"/>
+  <text x="982" y="550" class="heading" style="font-size:16px">Browser</text>
+  <text x="982" y="570" class="small">Reads media API</text>
+  <text x="1160" y="608" class="small" text-anchor="end">LAST.FM OWNS ALL LIFETIME TOTALS</text>
 </svg>

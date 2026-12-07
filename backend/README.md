@@ -1,36 +1,85 @@
-# Media integration
+# Vireon media service
 
-The portfolio uses two independent music sources:
+The media integration runs in Rust as a Cloudflare Worker. GitHub Pages remains the static frontend and does not execute native processes or expose repository secrets.
 
-- **Last.fm** provides all lifetime statistics and recent listening data.
-- **Spotify** provides optional currently-playing information only. It is never used for listening totals.
+## Responsibilities
 
-## Last.fm scraper
+- Scrape the public Last.fm profile and the all-time album and track library pages as HTML.
+- Read the recent-track RSS feed for the current Last.fm track and artwork.
+- Use Last.fm HTML as the only authority for lifetime scrobbles, artists, albums and tracks. Missing values remain unavailable; they are never estimated.
+- Read Spotify's currently-playing endpoint and refresh the account token server-side.
+- Store short-lived cache entries, Spotify tokens and OAuth state in the private Workers KV binding.
+- Protect the one-time Spotify account connection with a setup code so public visitors cannot replace the portfolio owner's connection.
 
-The live site includes a browser-side scraper in `public/lastfm-scraper.js`. The music section refreshes the public Last.fm profile, all-time album and track library totals, recent RSS feed and all-time chart feeds. It updates the active page without a GitHub workflow or a scheduled commit. Public Last.fm HTML is retrieved through the AllOrigins CORS relay because browser security prevents direct cross-origin HTML reads.
+## Configure and deploy manually
 
-For a complete local snapshot, the Rust scraper remains available:
+No GitHub Actions or workflow files are used.
 
-```sh
-cargo run --manifest-path backend/Cargo.toml --release --bin refresh-lastfm
-```
+1. Install Rust, add the WebAssembly target, install Wrangler and authenticate with Cloudflare:
 
-It writes `public/lastfm-profile.json`. Missing counts remain unavailable; values are never inferred from recent tracks or Spotify.
+   ```sh
+   rustup target add wasm32-unknown-unknown
+   cargo install worker-build
+   npm install --global wrangler
+   npx wrangler login
+   ```
 
-## Spotify connection
+2. Create the private state namespace from this directory:
 
-The site uses Spotify Authorization Code with PKCE in `public/spotify-client.js`. It needs a Spotify **Client ID** only; a client secret is not safe in a static website and must never be placed in browser code. GitHub repository secrets are not readable by GitHub Pages when no server or workflow is present.
+   ```sh
+   cd backend
+   npx wrangler kv namespace create MEDIA_STATE
+   ```
 
-Create a Spotify app and add the exact redirect URI shown by the site's Connect Spotify dialog (normally `https://vireonnoctis.github.io/`). Enter the app's Client ID once in the music section. Spotify authorization and the currently-playing API run in the visitor's browser. The Client ID and refresh token remain in that browser's local storage; they are not committed to the repository.
+   Copy the returned namespace ID into `wrangler.toml`, replacing `REPLACE_WITH_KV_NAMESPACE_ID`.
 
-The only requested Spotify permission is `user-read-currently-playing`. Spotify never supplies total scrobbles, artists, albums or tracks.
+3. Create a Spotify app. Once the Worker is deployed, add this exact redirect URI to the Spotify app:
 
-## Manual publishing
+   ```
+   https://vireon-media.<your-workers-subdomain>.workers.dev/auth/spotify/callback
+   ```
 
-There are no GitHub Actions workflows. Configure Pages to publish `main` from the repository root. Run:
+4. Add the Spotify credentials and a private one-time setup code as Cloudflare Worker secrets. Keep all three out of the repository and GitHub Pages:
 
-```sh
-npm run publish
-```
+   ```sh
+   openssl rand -hex 32
+   npx wrangler secret put SPOTIFY_CLIENT_ID
+   npx wrangler secret put SPOTIFY_CLIENT_SECRET
+   npx wrangler secret put SPOTIFY_CONNECT_CODE
+   ```
 
-Then commit and push the generated root entrypoint and public assets. To refresh the committed Last.fm fallback snapshot separately, run the Rust command above and commit the changed `public/lastfm-profile.json`.
+   Run the first command locally and use its output as the setup code when prompted. Store that value as `SPOTIFY_CONNECT_CODE` and keep it private; do not paste it into the repository. The Worker accepts only one successful owner connection. The setup code is separate from the Spotify client secret.
+
+5. Deploy the Worker:
+
+   ```sh
+   npx wrangler deploy
+   ```
+
+6. Set `public/media-config.json` to the deployed Worker origin:
+
+   ```json
+   {
+     "apiBaseUrl": "https://vireon-media.<your-workers-subdomain>.workers.dev"
+   }
+   ```
+
+7. From the repository root, build and publish the site using the existing command:
+
+   ```sh
+   npm run publish
+   ```
+
+   Commit the generated root `index.html` and copied assets through the normal repository workflow. No workflow files are required. The existing publish script removes the retired browser scripts and Spotify snapshot from the generated root after the rebuilt site is copied.
+
+8. In the Interests section, choose **CONNECT SPOTIFY** and enter the private setup code. Spotify redirects to the Worker callback; the Worker stores the refresh token in KV. Future visitors see the portfolio owner's currently-playing track and do not need their own Spotify account.
+
+## API
+
+- `GET /health` — Worker health.
+- `GET /api/media` — Last.fm profile and Spotify playback.
+- `GET /api/media?refresh=1` — manual refresh, with a short server-side cooldown.
+- `POST /auth/spotify/start` — validates the one-time setup code and begins Spotify authorization.
+- `GET /auth/spotify/callback` — validates OAuth state and stores the owner refresh token.
+
+The Worker returns CORS headers for `https://vireonnoctis.github.io`. Lifetime totals are read from Last.fm's public profile and all-time library HTML; any count Last.fm does not expose remains unavailable.

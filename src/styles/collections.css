@@ -333,3 +333,27 @@
   .anilist-favorite-title { font-size: 11px; }
   .anilist-favorite-card.is-webnovel .anilist-favorite-title { font-size: 12px; }
 }
+
+/* Compact controls for the shared Rust media service. */
+.spotify-connect-control {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.lastfm-refresh-control {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--quiet);
+  font: 7px var(--mono);
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: color .18s ease, opacity .18s ease;
+}
+.lastfm-refresh-control:hover { color: var(--paper); }
+.lastfm-refresh-control:focus-visible,
+.spotify-connect-control:focus-visible { outline: 1px solid currentColor; outline-offset: 4px; }
+.lastfm-refresh-control:disabled { opacity: .48; cursor: progress; }
