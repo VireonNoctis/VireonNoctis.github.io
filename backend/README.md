@@ -1,72 +1,36 @@
-# Media snapshot utilities
+# Media integration
 
-The portfolio has two independent media sources:
+The portfolio uses two independent music sources:
 
-- **Last.fm** supplies every listening statistic and its recent-track feed.
-- **Spotify** supplies optional currently-playing track information only. It never supplies the lifetime statistics displayed in the portfolio.
+- **Last.fm** provides all lifetime statistics and recent listening data.
+- **Spotify** provides optional currently-playing information only. It is never used for listening totals.
 
-All scheduled scrapers and snapshot utilities are Rust binaries under `backend/src/bin/`.
+## Last.fm scraper
 
-Before the first deployment, set the repository's Pages source to **GitHub Actions** under **Settings → Pages → Build and deployment → Source**. This repository-level setting must be changed by an admin; the workflow token cannot change it.
+The live site includes a browser-side scraper in `public/lastfm-scraper.js`. The music section refreshes the public Last.fm profile, all-time album and track library totals, recent RSS feed and all-time chart feeds. It updates the active page without a GitHub workflow or a scheduled commit. Public Last.fm HTML is retrieved through the AllOrigins CORS relay because browser security prevents direct cross-origin HTML reads.
 
-## Last.fm profile and library snapshot
-
-Run the scraper locally:
+For a complete local snapshot, the Rust scraper remains available:
 
 ```sh
 cargo run --manifest-path backend/Cargo.toml --release --bin refresh-lastfm
 ```
 
-It reads the public Last.fm profile and library pages plus the public RSS mirror. It writes `public/lastfm-profile.json` with the available lifetime totals:
+It writes `public/lastfm-profile.json`. Missing counts remain unavailable; values are never inferred from recent tracks or Spotify.
 
-- Total scrobbles
-- Artists
-- Albums
-- Tracks
+## Spotify connection
 
-It also resolves the current item's all-time artist, album and track play counts from the relevant Last.fm charts. Missing Last.fm totals remain unavailable; values are never inferred from recent tracks or Spotify.
+The site uses Spotify Authorization Code with PKCE in `public/spotify-client.js`. It needs a Spotify **Client ID** only; a client secret is not safe in a static website and must never be placed in browser code. GitHub repository secrets are not readable by GitHub Pages when no server or workflow is present.
 
-## Spotify OAuth setup
+Create a Spotify app and add the exact redirect URI shown by the site's Connect Spotify dialog (normally `https://vireonnoctis.github.io/`). Enter the app's Client ID once in the music section. Spotify authorization and the currently-playing API run in the visitor's browser. The Client ID and refresh token remain in that browser's local storage; they are not committed to the repository.
 
-Create a Spotify application and add this exact redirect URI to its settings:
+The only requested Spotify permission is `user-read-currently-playing`. Spotify never supplies total scrobbles, artists, albums or tracks.
 
-```text
-http://127.0.0.1:8888/callback
-```
+## Manual publishing
 
-Set your application credentials in the local shell, then run the callback utility:
+There are no GitHub Actions workflows. Configure Pages to publish `main` from the repository root. Run:
 
 ```sh
-export SPOTIFY_CLIENT_ID="..."
-export SPOTIFY_CLIENT_SECRET="..."
-cargo run --manifest-path backend/Cargo.toml --bin spotify-auth
+npm run publish
 ```
 
-Open the printed authorization URL and copy the refresh token printed by the local process. Add all three values as repository Actions secrets under **Settings → Secrets and variables → Actions**:
-
-- `SPOTIFY_CLIENT_ID`
-- `SPOTIFY_CLIENT_SECRET`
-- `SPOTIFY_REFRESH_TOKEN`
-
-Do not place credentials in source files or public JSON.
-
-## Spotify playback snapshot
-
-The scheduled workflow runs this utility when all three secrets are configured:
-
-```sh
-cargo run --manifest-path backend/Cargo.toml --release --bin spotify-now-playing
-```
-
-It refreshes the access token and writes `public/spotify-now-playing.json`. Spotify playback is used only for the current-track presentation; all aggregate and per-item listening statistics remain Last.fm data.
-
-## Tests and build
-
-Requires the stable Rust toolchain:
-
-```sh
-cargo test --manifest-path backend/Cargo.toml --all-targets
-cargo check --manifest-path backend/Cargo.toml --all-targets
-```
-
-The five-minute GitHub Actions media workflow runs the Rust tests, updates both snapshots when their sources are available, and requests a Pages deployment only when the committed snapshot changes.
+Then commit and push the generated root entrypoint and public assets. To refresh the committed Last.fm fallback snapshot separately, run the Rust command above and commit the changed `public/lastfm-profile.json`.

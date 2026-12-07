@@ -1,0 +1,25 @@
+{
+  "currentTrackPlays": {
+    "album": null,
+    "artist": null,
+    "track": null
+  },
+  "generatedAt": "2026-12-07T11:42:25Z",
+  "profile": {
+    "artists": 4192,
+    "lovedTracks": 410,
+    "scrobbles": 93546
+  },
+  "recentTrack": {
+    "album": "BODIES",
+    "artist": "Thornhill",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f95467f40fa9d1acf03644edde32ecf0.jpg",
+    "name": "Tongues",
+    "nowPlaying": false,
+    "timestamp": 1796642460,
+    "url": "https://www.last.fm/music/Thornhill/_/Tongues"
+  },
+  "schemaVersion": 8,
+  "sourceType": "public Last.fm RSS mirror",
+  "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer"
+}

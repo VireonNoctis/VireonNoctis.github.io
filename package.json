@@ -8,7 +8,8 @@
     "typecheck": "vue-tsc --noEmit",
     "lint": "npm run typecheck",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0"
+    "preview": "vite preview --host 0.0.0.0",
+    "publish": "npm run build && node scripts/inline-pages.mjs && node scripts/publish-pages.mjs"
   },
   "dependencies": {
     "@ui-sdk/core": "^0.1.0-beta.23",

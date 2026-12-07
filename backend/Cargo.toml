@@ -1,8 +1,8 @@
 [package]
-name = "vireon-noctis-api"
-version = "0.2.0"
+name = "vireon-noctis-media"
+version = "0.3.0"
 edition = "2021"
-description = "Rust media snapshot utilities for Last.fm statistics and Spotify playback"
+description = "Rust Last.fm profile and library scraper"
 license-file = "LICENSE"
 autobins = false
 
@@ -10,21 +10,11 @@ autobins = false
 name = "refresh-lastfm"
 path = "src/bin/refresh_lastfm.rs"
 
-[[bin]]
-name = "spotify-now-playing"
-path = "src/bin/spotify_now_playing.rs"
-
-[[bin]]
-name = "spotify-auth"
-path = "src/bin/spotify_auth.rs"
-
 [dependencies]
-axum = { version = "0.8", features = ["json"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
-rand = "0.8"
 reqwest = { version = "0.12", features = ["json", "rustls-tls"] }
 roxmltree = "0.20"
 scraper = "0.22"
 serde_json = "1"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "time"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
 url = "2"

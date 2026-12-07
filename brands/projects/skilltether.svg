@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="184" viewBox="0 0 1120 184" role="img" aria-labelledby="skilltether-title skilltether-desc">
+<title id="skilltether-title">SkillTether</title>
+<desc id="skilltether-desc">Validates reusable agent skills and keeps localization consistent.</desc>
+<rect x="4" y="4" width="1112" height="176" rx="8" fill="#111111" stroke="#383838" stroke-width="1"/>
+<text x="36" y="88" fill="#F4F4F4" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="30" font-weight="600" letter-spacing="-.5">SkillTether</text>
+<text x="36" y="128" fill="#B8B8B8" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="400">Validates reusable agent skills and keeps localization consistent.</text>
+<path d="M888 28V156" fill="none" stroke="#383838" stroke-width="1"/>
+<g transform="translate(936 28)" fill="none" stroke="#F0F0F0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+
+<path d="M28 42L47 23H92L72 43H56L45 54L56 65H72L92 45"/>
+<path d="M100 88L81 107H36L56 87H72L83 76L72 65H56L36 85" stroke="#BEBEBE"/>
+
+</g>
+</svg>
