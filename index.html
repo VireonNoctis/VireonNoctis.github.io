@@ -34,11 +34,76 @@ application.textContent = decode("dmFyIGU9T2JqZWN0LmNyZWF0ZSx0PU9iamVjdC5kZWZpbm
 document.body.append(application);
 </script>
     
+      <style id="lastfm-total-stat-cards">
+.lastfm-total-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:100%;margin-top:17px}
+.lastfm-total-stat{display:flex;min-width:0;min-height:82px;flex-direction:column;justify-content:space-between;gap:10px;padding:13px 12px;border:1px solid rgba(245,245,242,.14);border-radius:6px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.lastfm-total-stat>span{color:#aaa9a2;font:8px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase}
+.lastfm-total-stat>strong{display:block;color:#fff;font:560 clamp(19px,2.1vw,26px)/1 system-ui,-apple-system,sans-serif;letter-spacing:-.055em;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:760px){.lastfm-total-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.lastfm-total-stat{min-height:76px;padding:12px 11px}.lastfm-total-stat>strong{font-size:clamp(19px,5vw,23px)}}
+@media(max-width:360px){.lastfm-total-stats{gap:6px}.lastfm-total-stat{padding:10px 9px}.lastfm-total-stat>strong{font-size:18px}}
+    </style>
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/lastfm-scraper.js"></script>
-    <script type="module" src="/spotify-client.js"></script>
+    <script>
+(() => {
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input, init) => {
+    const url = input instanceof URL
+      ? input.href
+      : (typeof Request !== "undefined" && input instanceof Request)
+        ? input.url
+        : typeof input === "string" ? input : "";
+    if (url.startsWith("https://lfm.xiffy.nl/")) {
+      return Promise.resolve(new Response("<rss><channel></channel></rss>", {
+        status: 200,
+        headers: { "Content-Type": "application/rss+xml; charset=utf-8" }
+      }));
+    }
+    return nativeFetch(input, init);
+  };
+
+  async function mountLastFmTotals() {
+    const panel = document.querySelector(".listening-panel");
+    const anchor = panel?.querySelector(".listening-main");
+    if (!panel || !anchor || panel.querySelector("[data-lastfm-overview]")) return;
+
+    const response = await nativeFetch("/lastfm-profile.json?ts=" + Date.now(), { cache: "no-store" });
+    if (!response.ok) return;
+    const snapshot = await response.json();
+    const profile = snapshot?.profile;
+    const keys = ["scrobbles", "artists", "albums", "tracks"];
+    if (!profile || !keys.every((key) => Number.isSafeInteger(profile[key]) && profile[key] >= 0)) return;
+
+    const items = [
+      ["TOTAL SCROBBLES", profile.scrobbles],
+      ["ARTISTS", profile.artists],
+      ["ALBUMS", profile.albums],
+      ["TRACKS", profile.tracks]
+    ];
+    const grid = document.createElement("div");
+    grid.className = "lastfm-total-stats";
+    grid.dataset.lastfmOverview = "true";
+    grid.setAttribute("aria-label", "Last.fm lifetime listening totals");
+
+    for (const [label, value] of items) {
+      const card = document.createElement("article");
+      card.className = "lastfm-total-stat";
+      const caption = document.createElement("span");
+      caption.textContent = label;
+      const count = document.createElement("strong");
+      count.textContent = new Intl.NumberFormat().format(value);
+      card.append(caption, count);
+      grid.append(card);
+    }
+    anchor.before(grid);
+  }
+
+  const observer = new MutationObserver(() => { void mountLastFmTotals().catch(() => {}); });
+  observer.observe(document.body, { childList: true, subtree: true });
+  void mountLastFmTotals().catch(() => {});
+})();
+    </script>
 
   </body>
 </html>

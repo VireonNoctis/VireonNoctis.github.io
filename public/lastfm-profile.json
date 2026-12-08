@@ -1,27 +1,27 @@
 {
   "schemaVersion": 9,
-  "generatedAt": "2026-12-08T14:33:39.039Z",
+  "generatedAt": "2026-12-08T14:50:22.875Z",
   "sourceUrl": "https://www.last.fm/user/reasfeetadmirer",
   "sourceType": "public Last.fm profile and all-time library HTML; no API",
   "profile": {
-    "scrobbles": 93833,
-    "artists": 4204,
-    "albums": 6850,
-    "tracks": 14314,
+    "scrobbles": 93842,
+    "artists": 4208,
+    "albums": 6856,
+    "tracks": 14320,
     "lovedTracks": 411
   },
   "recentTrack": {
-    "name": "cyan",
-    "artist": "parallel21",
-    "album": "cyan",
-    "url": "https://www.last.fm/music/parallel21/_/cyan",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/64s/071c1655fe71cdd5d1112a4cb6c41dec.jpg",
+    "name": "moments that i want to keep",
+    "artist": "Mint",
+    "album": "moments that i want to keep",
+    "url": "https://www.last.fm/music/Mint/_/moments+that+i+want+to+keep",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/64s/cc9b66fd6eaed8131be17f46d931128e.jpg",
     "nowPlaying": true,
-    "timestamp": 1796738836
+    "timestamp": 1796741122
   },
   "currentTrackPlays": {
     "artist": null,
-    "album": 1,
-    "track": 1
+    "album": 3,
+    "track": 3
   }
 }
