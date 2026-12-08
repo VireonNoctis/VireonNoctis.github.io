@@ -1,25 +1,27 @@
 {
-  "currentTrackPlays": {
-    "album": null,
-    "artist": null,
-    "track": null
-  },
-  "generatedAt": "2026-12-07T11:42:25Z",
+  "schemaVersion": 9,
+  "generatedAt": "2026-12-08T14:33:39.039Z",
+  "sourceUrl": "https://www.last.fm/user/reasfeetadmirer",
+  "sourceType": "public Last.fm profile and all-time library HTML; no API",
   "profile": {
-    "artists": 4192,
-    "lovedTracks": 410,
-    "scrobbles": 93546
+    "scrobbles": 93833,
+    "artists": 4204,
+    "albums": 6850,
+    "tracks": 14314,
+    "lovedTracks": 411
   },
   "recentTrack": {
-    "album": "BODIES",
-    "artist": "Thornhill",
-    "image": "https://lastfm-img.freetls.fastly.net/i/u/174s/f95467f40fa9d1acf03644edde32ecf0.jpg",
-    "name": "Tongues",
-    "nowPlaying": false,
-    "timestamp": 1796642460,
-    "url": "https://www.last.fm/music/Thornhill/_/Tongues"
+    "name": "cyan",
+    "artist": "parallel21",
+    "album": "cyan",
+    "url": "https://www.last.fm/music/parallel21/_/cyan",
+    "image": "https://lastfm-img.freetls.fastly.net/i/u/64s/071c1655fe71cdd5d1112a4cb6c41dec.jpg",
+    "nowPlaying": true,
+    "timestamp": 1796738836
   },
-  "schemaVersion": 8,
-  "sourceType": "public Last.fm RSS mirror",
-  "sourceUrl": "https://lfm.xiffy.nl/reasfeetadmirer"
+  "currentTrackPlays": {
+    "artist": null,
+    "album": 1,
+    "track": 1
+  }
 }

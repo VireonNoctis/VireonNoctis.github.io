@@ -1,10 +1,9 @@
-use chrono::{DateTime, SecondsFormat, Utc};
+use chrono::{SecondsFormat, Utc};
 use reqwest::Client;
-use roxmltree::{Document, Node};
 use scraper::{ElementRef, Html, Selector};
 use serde_json::{json, Map, Value};
 use std::{
-    collections::{HashMap, HashSet},
+    collections::HashMap,
     fs,
     path::Path,
     time::Duration,
@@ -12,9 +11,9 @@ use std::{
 use tokio::time::sleep;
 
 const PROFILE_URL: &str = "https://www.last.fm/user/reasfeetadmirer";
-const ALBUM_LIBRARY_URL: &str = "https://www.last.fm/user/reasfeetadmirer/library/albums?date_preset=ALL";
-const TRACK_LIBRARY_URL: &str = "https://www.last.fm/user/reasfeetadmirer/library/tracks?date_preset=ALL";
-const MIRROR_URL: &str = "https://lfm.xiffy.nl/reasfeetadmirer";
+const ALBUM_LIBRARY_URL: &str = "https://www.last.fm/user/reasfeetadmirer/library/albums";
+const TRACK_LIBRARY_URL: &str = "https://www.last.fm/user/reasfeetadmirer/library/tracks";
+const ARTIST_LIBRARY_URL: &str = "https://www.last.fm/user/reasfeetadmirer/library/artists";
 const OUTPUT: &str = "public/lastfm-profile.json";
 const USER_AGENT: &str = "VireonPortfolioStats/4.0 (+https://vireonnoctis.github.io/)";
 
@@ -35,19 +34,6 @@ struct ParsedPage {
     profile: HashMap<String, u64>,
     recent_tracks: Vec<Track>,
     chart_items: Vec<Track>,
-}
-
-#[derive(Clone, Debug, Default)]
-struct FeedItem {
-    fields: HashMap<String, String>,
-    attributes: HashMap<String, String>,
-    enclosure: Option<String>,
-}
-
-#[derive(Clone, Debug, Default)]
-struct Feed {
-    total: Option<u64>,
-    items: Vec<FeedItem>,
 }
 
 fn clean(value: &str) -> String {
@@ -113,7 +99,7 @@ fn encode_path_segment(value: &str) -> String {
 
 fn library_chart_url(artist: &str, kind: &str) -> String {
     format!(
-        "{PROFILE_URL}/library/music/{}/+{}?date_preset=ALL",
+        "{PROFILE_URL}/library/music/{}/+{}",
         encode_path_segment(artist),
         kind
     )
@@ -122,9 +108,9 @@ fn library_chart_url(artist: &str, kind: &str) -> String {
 fn metadata_key(label: &str) -> Option<&'static str> {
     match normalized(label).as_str() {
         "scrobbles" | "scrobble count" | "total scrobbles" => Some("scrobbles"),
-        "artists" | "artist" => Some("artists"),
-        "albums" | "album" => Some("albums"),
-        "tracks" | "track" => Some("tracks"),
+        "artists" | "artist" | "artists scrobbled" => Some("artists"),
+        "albums" | "album" | "albums scrobbled" => Some("albums"),
+        "tracks" | "track" | "tracks scrobbled" => Some("tracks"),
         "loved tracks" => Some("lovedTracks"),
         "plays" | "play count" | "playcount" | "total plays" => Some("playCount"),
         "album plays" => Some("playCount"),
@@ -139,9 +125,9 @@ fn parse_public_page(markup: &str, artist_hint: Option<&str>) -> ParsedPage {
     }
 
     let document = Html::parse_document(markup);
-    let metadata_items = selector(".header-metadata-item");
-    let metadata_title = selector(".header-metadata-title");
-    let metadata_value = selector(".header-metadata-display, p");
+    let metadata_items = selector(".header-metadata-item, .metadata-item");
+    let metadata_title = selector(".header-metadata-title, .metadata-title");
+    let metadata_value = selector(".header-metadata-display, .metadata-display, p[data-top-item-count]");
 
     let mut result = ParsedPage::default();
     for item in document.select(&metadata_items) {
@@ -183,7 +169,7 @@ fn parse_public_page(markup: &str, artist_hint: Option<&str>) -> ParsedPage {
             .or(data_artist_name)
             .or_else(|| row.value().attr("data-artist-name").map(clean))
             .or_else(|| artist_hint.map(clean))
-            .unwrap_or_default();
+            .unwrap_or_else(|| name.clone());
         if name.is_empty() || artist.is_empty() {
             continue;
         }
@@ -215,7 +201,7 @@ fn parse_public_page(markup: &str, artist_hint: Option<&str>) -> ParsedPage {
             .or_else(|| row.value().attr("data-track-url").and_then(join_profile_url));
         let classes = row.value().attr("class").unwrap_or_default();
         let now_playing = classes.split_whitespace().any(|class_name| {
-            matches!(class_name, "chartlist-row--nowplaying" | "chartlist-row--now-playing")
+            matches!(class_name, "chartlist-row--now-scrobbling" | "chartlist-row--nowplaying" | "chartlist-row--now-playing")
         }) || ["data-nowplaying", "data-now-playing"].iter().any(|attribute| {
             row.value()
                 .attr(attribute)
@@ -242,204 +228,11 @@ fn parse_public_page(markup: &str, artist_hint: Option<&str>) -> ParsedPage {
         result.recent_tracks.push(track);
     }
 
+    result.recent_tracks.sort_by_key(|track| (track.now_playing, track.timestamp.unwrap_or_default()));
+    result.recent_tracks.reverse();
     result.recent_tracks.truncate(5);
     result.chart_items.truncate(100);
     result
-}
-
-fn xml_field(item: Node<'_, '_>, name: &str) -> Option<String> {
-    let node = item.descendants().find(|node| {
-        node.is_element() && node.tag_name().name().eq_ignore_ascii_case(name)
-    })?;
-    let direct = node.text().map(clean).unwrap_or_default();
-    if !direct.is_empty() {
-        return Some(direct);
-    }
-    node.descendants()
-        .find(|child| child.is_element() && child.tag_name().name().eq_ignore_ascii_case("name"))
-        .and_then(|child| child.text())
-        .map(clean)
-        .filter(|value| !value.is_empty())
-}
-
-fn parse_feed(markup: &str) -> Result<Feed, String> {
-    let document = Document::parse(markup).map_err(|error| error.to_string())?;
-    let channel = document
-        .descendants()
-        .find(|node| node.is_element() && node.tag_name().name().eq_ignore_ascii_case("channel"))
-        .ok_or_else(|| "RSS feed did not contain a channel".to_owned())?;
-
-    let total = xml_field(channel, "total").and_then(|value| parse_count(&value));
-    let mut feed = Feed { total, items: Vec::new() };
-    for item in channel.children().filter(|node| {
-        node.is_element() && node.tag_name().name().eq_ignore_ascii_case("item")
-    }) {
-        let mut fields = HashMap::new();
-        for field in [
-            "track", "artist", "album", "track_url", "artist_url", "playcount",
-            "date_uts", "nowplaying", "pubDate", "link", "title",
-        ] {
-            if let Some(value) = xml_field(item, field) {
-                fields.insert(field.to_lowercase(), value);
-            }
-        }
-        let attributes = item
-            .attributes()
-            .map(|attribute| (attribute.name().to_owned(), attribute.value().to_owned()))
-            .collect::<HashMap<_, _>>();
-        let enclosure = item
-            .descendants()
-            .find(|node| node.is_element() && node.tag_name().name().eq_ignore_ascii_case("enclosure"))
-            .and_then(|node| node.attribute("url"))
-            .map(str::to_owned);
-        feed.items.push(FeedItem { fields, attributes, enclosure });
-    }
-    Ok(feed)
-}
-
-fn feed_field<'a>(item: &'a FeedItem, name: &str) -> Option<&'a str> {
-    item.fields
-        .get(&name.to_lowercase())
-        .map(String::as_str)
-        .filter(|value| !value.trim().is_empty())
-}
-
-fn parse_recent(feed: Option<&Feed>) -> Vec<Track> {
-    let Some(feed) = feed else {
-        return Vec::new();
-    };
-    let mut tracks = Vec::new();
-    let mut seen = HashSet::new();
-
-    for (index, item) in feed.items.iter().take(50).enumerate() {
-        let Some(name) = feed_field(item, "track").map(clean).filter(|value| !value.is_empty()) else {
-            continue;
-        };
-        let Some(artist) = feed_field(item, "artist").map(clean).filter(|value| !value.is_empty()) else {
-            continue;
-        };
-
-        let published = feed_field(item, "pubdate").unwrap_or_default();
-        let timestamp = feed_field(item, "date_uts")
-            .and_then(parse_count)
-            .and_then(|value| i64::try_from(value).ok())
-            .or_else(|| {
-                DateTime::parse_from_rfc2822(published)
-                    .ok()
-                    .map(|date| date.timestamp())
-            });
-        if let Some(timestamp) = timestamp {
-            let key = (normalized(&artist), normalized(&name), timestamp);
-            if !seen.insert(key) {
-                continue;
-            }
-        }
-
-        let truthy = |value: &str| matches!(value.to_lowercase().as_str(), "1" | "true" | "yes");
-        let explicit_now_playing = [
-            "nowplaying", "nowPlaying", "data-nowplaying", "data-now-playing",
-        ]
-        .iter()
-        .any(|attribute| item.attributes.get(*attribute).map(|value| truthy(value)).unwrap_or(false))
-            || feed_field(item, "nowplaying").map(truthy).unwrap_or(false);
-        let now_playing = explicit_now_playing
-            || (index == 0 && published.trim().is_empty() && timestamp.is_none());
-
-        let url = feed_field(item, "track_url")
-            .or_else(|| feed_field(item, "link"))
-            .and_then(join_profile_url);
-        let track = Track {
-            name,
-            artist,
-            album: feed_field(item, "album").map(clean).filter(|value| !value.is_empty()),
-            url,
-            image: item.enclosure.clone(),
-            now_playing,
-            timestamp,
-            playcount: None,
-        };
-        tracks.push(track);
-    }
-
-    tracks.sort_by_key(|track| {
-        (
-            track.now_playing,
-            track.timestamp.unwrap_or_default(),
-        )
-    });
-    tracks.reverse();
-    tracks.truncate(50);
-    tracks
-}
-
-fn parse_top_artists(feed: Option<&Feed>) -> Vec<(String, u64)> {
-    feed.into_iter()
-        .flat_map(|feed| feed.items.iter())
-        .take(50)
-        .filter_map(|item| {
-            let name = feed_field(item, "artist")
-                .or_else(|| feed_field(item, "title"))
-                .map(clean)?;
-            let plays = feed_field(item, "playcount").and_then(parse_count)?;
-            (!name.is_empty()).then_some((name, plays))
-        })
-        .collect()
-}
-
-fn parse_top_tracks(feed: Option<&Feed>) -> Vec<Track> {
-    feed.into_iter()
-        .flat_map(|feed| feed.items.iter())
-        .take(50)
-        .filter_map(|item| {
-            let name = feed_field(item, "track").map(clean)?;
-            let artist = feed_field(item, "artist").map(clean)?;
-            let playcount = feed_field(item, "playcount").and_then(parse_count)?;
-            if name.is_empty() || artist.is_empty() {
-                return None;
-            }
-            Some(Track {
-                name,
-                artist,
-                url: feed_field(item, "track_url")
-                    .or_else(|| feed_field(item, "link"))
-                    .and_then(join_profile_url),
-                image: item.enclosure.clone(),
-                playcount: Some(playcount),
-                ..Track::default()
-            })
-        })
-        .collect()
-}
-
-fn select_recent_track(rss: Option<&Track>, profile: Option<&Track>) -> Option<Track> {
-    let rss_is_now_playing = rss.map(|track| track.now_playing).unwrap_or(false);
-    let rss_timestamp = rss.and_then(|track| track.timestamp);
-    let profile_timestamp = profile.and_then(|track| track.timestamp);
-    let rss_is_newer = rss_timestamp
-        .map(|timestamp| profile_timestamp.map(|profile| timestamp > profile).unwrap_or(true))
-        .unwrap_or(false);
-
-    let mut selected = if rss_is_now_playing || rss_is_newer {
-        rss.cloned()
-    } else {
-        profile.cloned().or_else(|| rss.cloned())
-    };
-
-    if let (Some(profile), Some(rss)) = (profile, rss) {
-        if normalized(&profile.name) == normalized(&rss.name)
-            && normalized(&profile.artist) == normalized(&rss.artist)
-        {
-            if let Some(selected) = selected.as_mut() {
-                if selected.image.is_none() {
-                    selected.image = rss.image.clone();
-                }
-                if rss.now_playing {
-                    selected.now_playing = true;
-                }
-            }
-        }
-    }
-    selected
 }
 
 fn chart_count(items: &[Track], title: &str, artist: &str) -> Option<u64> {
@@ -500,22 +293,6 @@ fn track_json(track: &Track) -> Value {
     value
 }
 
-fn feed_from_result(name: &str, result: Result<String, String>) -> Option<Feed> {
-    match result {
-        Ok(markup) => match parse_feed(&markup) {
-            Ok(feed) => Some(feed),
-            Err(error) => {
-                eprintln!("Last.fm {name} feed could not be parsed; continuing without it: {error}");
-                None
-            }
-        },
-        Err(error) => {
-            eprintln!("Last.fm source {name} unavailable; continuing with remaining sources: {error}");
-            None
-        }
-    }
-}
-
 async fn fetch_text(client: &Client, url: &str, browser_headers: bool) -> Result<String, String> {
     let mut errors = Vec::new();
     for attempt in 0..3 {
@@ -543,17 +320,11 @@ async fn fetch_text(client: &Client, url: &str, browser_headers: bool) -> Result
 }
 
 async fn fetch_profile(client: &Client) -> HashMap<String, Option<String>> {
-    let loved_url = format!("{MIRROR_URL}/loved");
-    let artists_url = format!("{MIRROR_URL}/topartists?period=overall");
-    let tracks_url = format!("{MIRROR_URL}/toptracks?period=overall");
-    let (profile, album_library, track_library, recent, loved, artists, tracks) = tokio::join!(
+    let (profile, album_library, track_library, artists_library) = tokio::join!(
         fetch_text(client, PROFILE_URL, true),
         fetch_text(client, ALBUM_LIBRARY_URL, true),
         fetch_text(client, TRACK_LIBRARY_URL, true),
-        fetch_text(client, MIRROR_URL, false),
-        fetch_text(client, &loved_url, false),
-        fetch_text(client, &artists_url, false),
-        fetch_text(client, &tracks_url, false),
+        fetch_text(client, ARTIST_LIBRARY_URL, true),
     );
 
     let mut result = HashMap::new();
@@ -561,15 +332,12 @@ async fn fetch_profile(client: &Client) -> HashMap<String, Option<String>> {
         ("profile_html", profile),
         ("album_library_html", album_library),
         ("track_library_html", track_library),
-        ("recent", recent),
-        ("loved", loved),
-        ("artists", artists),
-        ("tracks", tracks),
+        ("artists_library_html", artists_library),
     ] {
         match value {
             Ok(value) => { result.insert(name.to_owned(), Some(value)); }
             Err(error) => {
-                eprintln!("Last.fm source {name} unavailable; continuing with remaining sources: {error}");
+                eprintln!("Last.fm public page {name} unavailable; continuing with remaining pages: {error}");
                 result.insert(name.to_owned(), None);
             }
         }
@@ -580,15 +348,13 @@ async fn fetch_profile(client: &Client) -> HashMap<String, Option<String>> {
         .and_then(Option::as_deref)
         .map(|markup| parse_public_page(markup, None))
         .unwrap_or_default();
-    let rss_recent = result
-        .get("recent")
-        .and_then(Option::as_deref)
-        .and_then(|markup| parse_feed(markup).ok())
-        .map(|feed| parse_recent(Some(&feed)))
-        .unwrap_or_default();
-    let current_track = select_recent_track(rss_recent.first(), recent_page.recent_tracks.first());
 
-    if let Some(artist) = current_track.as_ref().map(|track| track.artist.trim()).filter(|artist| !artist.is_empty()) {
+    if let Some(artist) = recent_page
+        .recent_tracks
+        .first()
+        .map(|track| track.artist.trim())
+        .filter(|artist| !artist.is_empty())
+    {
         let album_url = library_chart_url(artist, "albums");
         let track_url = library_chart_url(artist, "tracks");
         let (albums, tracks) = tokio::join!(
@@ -608,64 +374,34 @@ async fn fetch_profile(client: &Client) -> HashMap<String, Option<String>> {
     result
 }
 
-fn parse_optional_feed(feeds: &HashMap<String, Option<String>>, name: &str) -> Option<Feed> {
-    feeds
-        .get(name)
-        .and_then(Option::as_deref)
-        .and_then(|markup| feed_from_result(name, Ok(markup.to_owned())))
-}
-
-fn build_snapshot(feeds: &HashMap<String, Option<String>>) -> Result<Value, String> {
-    let profile_page = feeds
-        .get("profile_html")
-        .and_then(Option::as_deref)
-        .map(|markup| parse_public_page(markup, None))
-        .unwrap_or_default();
-    let album_library_page = feeds
-        .get("album_library_html")
-        .and_then(Option::as_deref)
-        .map(|markup| parse_public_page(markup, None))
-        .unwrap_or_default();
-    let track_library_page = feeds
-        .get("track_library_html")
-        .and_then(Option::as_deref)
-        .map(|markup| parse_public_page(markup, None))
-        .unwrap_or_default();
-
-    let recent_feed = parse_optional_feed(feeds, "recent");
-    let loved_feed = parse_optional_feed(feeds, "loved");
-    let artist_feed = parse_optional_feed(feeds, "artists");
-    let track_feed = parse_optional_feed(feeds, "tracks");
-
-    let recent_tracks = parse_recent(recent_feed.as_ref());
-    let top_artists = parse_top_artists(artist_feed.as_ref());
-    let top_tracks = parse_top_tracks(track_feed.as_ref());
-    let recent_track = select_recent_track(recent_tracks.first(), profile_page.recent_tracks.first());
+fn build_snapshot(pages: &HashMap<String, Option<String>>) -> Result<Value, String> {
+    let parse_page = |name: &str| {
+        pages
+            .get(name)
+            .and_then(Option::as_deref)
+            .map(|markup| parse_public_page(markup, None))
+            .unwrap_or_default()
+    };
+    let profile_page = parse_page("profile_html");
+    let album_library_page = parse_page("album_library_html");
+    let track_library_page = parse_page("track_library_html");
+    let artists_library_page = parse_page("artists_library_html");
+    let recent_track = profile_page.recent_tracks.first().cloned();
 
     let scrobbles = profile_page.profile.get("scrobbles").copied()
         .or_else(|| album_library_page.profile.get("scrobbles").copied())
-        .or_else(|| track_library_page.profile.get("scrobbles").copied())
-        .or_else(|| recent_feed.as_ref().and_then(|feed| feed.total));
+        .or_else(|| track_library_page.profile.get("scrobbles").copied());
     let artists = profile_page.profile.get("artists").copied()
-        .or_else(|| album_library_page.profile.get("artists").copied())
-        .or_else(|| track_library_page.profile.get("artists").copied())
-        .or_else(|| artist_feed.as_ref().and_then(|feed| feed.total));
-    let loved_tracks = profile_page.profile.get("lovedTracks").copied()
-        .or_else(|| album_library_page.profile.get("lovedTracks").copied())
-        .or_else(|| track_library_page.profile.get("lovedTracks").copied())
-        .or_else(|| loved_feed.as_ref().and_then(|feed| feed.total));
-    let albums = album_library_page.profile.get("albums").copied()
-        .or_else(|| profile_page.profile.get("albums").copied())
-        .or_else(|| track_library_page.profile.get("albums").copied());
-    let tracks = track_library_page.profile.get("tracks").copied()
-        .or_else(|| profile_page.profile.get("tracks").copied())
-        .or_else(|| album_library_page.profile.get("tracks").copied());
+        .or_else(|| artists_library_page.profile.get("artists").copied());
+    let loved_tracks = profile_page.profile.get("lovedTracks").copied();
+    let albums = album_library_page.profile.get("albums").copied();
+    let tracks = track_library_page.profile.get("tracks").copied();
 
     let scrobbles = scrobbles.ok_or_else(|| {
-        "Last.fm profile and RSS sources did not contain a usable scrobble total".to_owned()
+        "The public Last.fm profile did not contain a usable scrobble total".to_owned()
     })?;
     let artists = artists.ok_or_else(|| {
-        "Last.fm profile and RSS sources did not contain a usable artist total".to_owned()
+        "The public Last.fm profile and artists page did not contain a usable artist total".to_owned()
     })?;
 
     let mut profile = Map::new();
@@ -681,13 +417,18 @@ fn build_snapshot(feeds: &HashMap<String, Option<String>>) -> Result<Value, Stri
         profile.insert("lovedTracks".to_owned(), json!(value));
     }
 
+    let top_artists = artists_library_page
+        .chart_items
+        .iter()
+        .filter_map(|item| item.playcount.map(|plays| (item.name.clone(), plays)))
+        .collect::<Vec<_>>();
     let library_artist = recent_track.as_ref().map(|track| track.artist.as_str()).unwrap_or_default();
-    let library_albums = feeds
+    let library_albums = pages
         .get("library_albums_html")
         .and_then(Option::as_deref)
         .map(|markup| parse_public_page(markup, Some(library_artist)).chart_items)
         .unwrap_or_default();
-    let library_tracks = feeds
+    let library_tracks = pages
         .get("library_tracks_html")
         .and_then(Option::as_deref)
         .map(|markup| parse_public_page(markup, Some(library_artist)).chart_items)
@@ -696,32 +437,25 @@ fn build_snapshot(feeds: &HashMap<String, Option<String>>) -> Result<Value, Stri
     let profile_available = !profile_page.profile.is_empty() || !profile_page.recent_tracks.is_empty();
     let library_counts_available = albums.is_some() || tracks.is_some();
     let library_charts_available = !library_albums.is_empty() || !library_tracks.is_empty();
-    let any_feed_available = ["recent", "loved", "artists", "tracks"]
-        .iter()
-        .any(|name| feeds.get(*name).and_then(Option::as_ref).is_some());
     let source_type = if profile_available && (library_counts_available || library_charts_available) {
-        "public Last.fm profile and library HTML with RSS chart data"
+        "public Last.fm profile and all-time library HTML; no API"
     } else if library_counts_available || library_charts_available {
-        "public Last.fm library HTML with RSS chart data"
-    } else if profile_available && any_feed_available {
-        "public Last.fm profile HTML with available RSS chart data"
-    } else if profile_available {
-        "public Last.fm profile HTML"
+        "public Last.fm all-time library HTML; no API"
     } else {
-        "public Last.fm RSS mirror"
+        "public Last.fm profile HTML; no API"
     };
 
     let mut snapshot = json!({
-        "schemaVersion": 8,
+        "schemaVersion": 9,
         "generatedAt": Utc::now().to_rfc3339_opts(SecondsFormat::Secs, true),
-        "sourceUrl": if profile_available { PROFILE_URL } else { MIRROR_URL },
+        "sourceUrl": PROFILE_URL,
         "sourceType": source_type,
         "profile": Value::Object(profile),
         "recentTrack": recent_track.as_ref().map(track_json),
         "currentTrackPlays": current_track_plays(
             recent_track.as_ref(),
             &top_artists,
-            &top_tracks,
+            &[],
             &library_albums,
             &library_tracks
         )
@@ -974,25 +708,38 @@ mod tests {
     }
 
     #[test]
-    fn rss_parser_reads_totals_and_now_playing_rows() {
-        let xml = r#"
-          <rss><channel>
-            <total>10</total>
-            <item nowplaying="true">
-              <lfm:track xmlns:lfm="https://www.last.fm/api">Track title</lfm:track>
-              <lfm:artist xmlns:lfm="https://www.last.fm/api">Artist name</lfm:artist>
-              <lfm:album xmlns:lfm="https://www.last.fm/api">Album name</lfm:album>
-              <link>https://www.last.fm/music/Artist/_/Track</link>
-            </item>
-          </channel></rss>
+    fn parses_real_public_library_metadata_markup() {
+        let html = r#"
+          <div class="library-top-wrap" data-results="6,850">
+            <ul class="metadata-list">
+              <li class="metadata-item">
+                <h2 class="metadata-title">Albums Scrobbled</h2>
+                <p data-top-item-count="" class="metadata-display">6,850</p>
+              </li>
+            </ul>
+          </div>
         "#;
-        let feed = parse_feed(xml).unwrap();
-        let recent = parse_recent(Some(&feed));
-        assert_eq!(feed.total, Some(10));
-        assert_eq!(recent.len(), 1);
-        assert!(recent[0].now_playing);
-        assert_eq!(recent[0].artist, "Artist name");
-        assert_eq!(recent[0].album.as_deref(), Some("Album name"));
+        let parsed = parse_public_page(html, None);
+        assert_eq!(parsed.profile.get("albums"), Some(&6_850));
+    }
+
+    #[test]
+    fn now_scrobbling_row_is_preferred_and_recent_rows_are_timestamp_sorted() {
+        let html = r#"
+          <table><tbody>
+            <tr class="chartlist-row" data-timestamp="1796737000">
+              <td class="chartlist-name"><a href="/music/Older/_/Track">Older</a></td>
+              <td class="chartlist-artist"><a>Older artist</a></td>
+            </tr>
+            <tr class="chartlist-row chartlist-row--now-scrobbling" data-timestamp="1796738836">
+              <td class="chartlist-name"><a href="/music/parallel21/_/cyan">cyan</a></td>
+              <td class="chartlist-artist"><a>parallel21</a></td>
+            </tr>
+          </tbody></table>
+        "#;
+        let parsed = parse_public_page(html, None);
+        assert_eq!(parsed.recent_tracks.first().map(|track| track.name.as_str()), Some("cyan"));
+        assert!(parsed.recent_tracks.first().unwrap().now_playing);
     }
 
     #[test]

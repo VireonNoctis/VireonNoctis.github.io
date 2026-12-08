@@ -14,7 +14,6 @@ name = "refresh-lastfm"
 path = "src/bin/refresh_lastfm.rs"
 
 [dependencies]
-roxmltree = "0.20"
 scraper = "0.22"
 serde_json = "1"
 url = "2"

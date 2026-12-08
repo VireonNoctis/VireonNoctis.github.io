@@ -10,11 +10,10 @@ use wasm_bindgen::{JsCast, JsValue};
 use worker::*;
 
 const LASTFM_PROFILE: &str = "https://www.last.fm/user/reasfeetadmirer";
-const LASTFM_MIRROR: &str = "https://lfm.xiffy.nl/reasfeetadmirer";
 const SPOTIFY_AUTHORIZE: &str = "https://accounts.spotify.com/authorize";
 const SPOTIFY_TOKEN: &str = "https://accounts.spotify.com/api/token";
-const SPOTIFY_PLAYBACK: &str = "https://api.spotify.com/v1/me/player/currently-playing";
-const USER_AGENT: &str = "VireonMedia/1.0 (+https://vireonnoctis.github.io/)";
+const SPOTIFY_PLAYBACK: &str = "https://api.spotify.com/v1/me/player";
+const LASTFM_BROWSER_USER_AGENT: &str = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
 #[event(fetch, respond_with_errors)]
 pub async fn main(mut req: Request, env: Env, _ctx: Context) -> Result<Response> {
@@ -117,119 +116,72 @@ fn html_text(element: scraper::ElementRef<'_>) -> String {
 
 fn metadata(markup: &str) -> HashMap<String, u64> {
     let document = Html::parse_document(markup);
-    let item_selector = Selector::parse(".header-metadata-item").expect("metadata selector");
-    let label_selector = Selector::parse(".header-metadata-title").expect("label selector");
-    let value_selector = Selector::parse(".header-metadata-display, p").expect("value selector");
+    let item_selector = Selector::parse(".header-metadata-item, .metadata-item")
+        .expect("metadata item selector");
+    let label_selector = Selector::parse(".header-metadata-title, .metadata-title")
+        .expect("metadata label selector");
+    let value_selector = Selector::parse(
+        ".header-metadata-display, .metadata-display, p[data-top-item-count]",
+    )
+    .expect("metadata value selector");
     let mut output = HashMap::new();
 
     for item in document.select(&item_selector) {
-        let label = item
-            .select(&label_selector)
-            .next()
-            .map(html_text)
-            .unwrap_or_default()
-            .to_lowercase();
-        let value = item
-            .select(&value_selector)
-            .next()
-            .map(html_text)
-            .and_then(|value| count(&value));
+        let label = item.select(&label_selector).next().map(html_text).unwrap_or_default();
+        let value = item.select(&value_selector).next().map(html_text).and_then(|value| count(&value));
         let Some(value) = value else { continue };
-
-        let key = match label.as_str() {
+        let key = match normalized(&label).as_str() {
             "scrobbles" | "scrobble count" | "total scrobbles" => "scrobbles",
-            "artists" | "artist" => "artists",
-            "albums" | "album" => "albums",
-            "tracks" | "track" => "tracks",
+            "artists" | "artist" | "artists scrobbled" => "artists",
+            "albums" | "album" | "albums scrobbled" => "albums",
+            "tracks" | "track" | "tracks scrobbled" => "tracks",
             "loved tracks" => "lovedTracks",
             _ => continue,
         };
         output.insert(key.to_owned(), value);
     }
-
     output
 }
 
-fn xml_field<'a>(node: roxmltree::Node<'a, 'a>, name: &str) -> Option<String> {
-    let field = node.descendants().find(|child| {
-        child.is_element() && child.tag_name().name().eq_ignore_ascii_case(name)
-    })?;
-    let direct = field.text().map(clean).unwrap_or_default();
-    if !direct.is_empty() {
-        return Some(direct);
-    }
-    field
-        .descendants()
-        .find(|child| child.is_element() && child.tag_name().name().eq_ignore_ascii_case("name"))
-        .and_then(|child| child.text())
-        .map(clean)
-        .filter(|value| !value.is_empty())
-}
-
 fn recent_track(markup: &str) -> Option<Value> {
-    let document = roxmltree::Document::parse(markup).ok()?;
-    let channel = document
-        .descendants()
-        .find(|node| node.is_element() && node.tag_name().name().eq_ignore_ascii_case("channel"))?;
-    let item = channel.children().find(|node| {
-        node.is_element() && node.tag_name().name().eq_ignore_ascii_case("item")
-    })?;
+    let document = Html::parse_document(markup);
+    let row_selector = Selector::parse("tr.chartlist-row").expect("recent row selector");
+    let name_selector = Selector::parse(".chartlist-name").expect("recent track selector");
+    let artist_selector = Selector::parse(".chartlist-artist").expect("recent artist selector");
+    let name_link_selector = Selector::parse(".chartlist-name a").expect("track link selector");
+    let data_artist_selector = Selector::parse("a[data-artist-name]").expect("artist data selector");
+    let image_selector = Selector::parse(".chartlist-image img").expect("artwork selector");
+    let mut candidates = Vec::new();
 
-    let name = xml_field(item, "track")?;
-    let artist = xml_field(item, "artist")?;
-    if name.is_empty() || artist.is_empty() {
-        return None;
+    for row in document.select(&row_selector) {
+        let Some(name) = row.select(&name_selector).next().map(html_text).filter(|v| !v.is_empty()) else { continue };
+        let artist = row.select(&artist_selector).next().map(html_text).filter(|v| !v.is_empty())
+            .or_else(|| row.select(&data_artist_selector).next()
+                .and_then(|node| node.value().attr("data-artist-name"))
+                .map(clean).filter(|v| !v.is_empty()));
+        let Some(artist) = artist else { continue };
+        let classes = row.value().attr("class").unwrap_or_default();
+        let explicit = row.value().attr("data-nowplaying")
+            .or_else(|| row.value().attr("data-now-playing"))
+            .map(|v| matches!(v.to_ascii_lowercase().as_str(), "1" | "true" | "yes"))
+            .unwrap_or(false);
+        let now_playing = explicit || classes.split_whitespace().any(|class_name| {
+            matches!(class_name, "chartlist-row--now-scrobbling" | "chartlist-row--nowplaying" | "chartlist-row--now-playing")
+        });
+        let timestamp = row.value().attr("data-timestamp").and_then(|v| v.parse::<u64>().ok());
+        let image_node = row.select(&image_selector).next();
+        let image = image_node.and_then(|node| node.value().attr("src").or_else(|| node.value().attr("data-src")).map(str::to_owned));
+        let album = image_node.and_then(|node| node.value().attr("alt")).map(clean).filter(|v| !v.is_empty());
+        let url = row.select(&name_link_selector).next().and_then(|node| node.value().attr("href")).map(str::to_owned);
+        candidates.push((now_playing, timestamp.unwrap_or_default(), json!({
+            "name": name, "artist": artist, "album": album, "url": url,
+            "image": image, "nowPlaying": now_playing, "timestamp": timestamp
+        })));
     }
 
-    let published = xml_field(item, "pubDate").unwrap_or_default();
-    let raw_timestamp = xml_field(item, "date_uts").unwrap_or_default();
-    let timestamp = count(&raw_timestamp);
-    let track_node = item.descendants().find(|node| {
-        node.is_element() && node.tag_name().name().eq_ignore_ascii_case("track")
-    });
-    let marker = track_node
-        .and_then(|node| {
-            node.attribute("nowplaying")
-                .or_else(|| node.attribute("nowPlaying"))
-                .or_else(|| node.attribute("data-nowplaying"))
-                .or_else(|| node.attribute("data-now-playing"))
-        })
-        .map(|value| matches!(value.to_lowercase().as_str(), "1" | "true" | "yes"))
-        .unwrap_or(false);
-    let now_playing = marker || (published.is_empty() && timestamp.is_none());
-    let enclosure = item.descendants().find(|node| {
-        node.is_element() && node.tag_name().name().eq_ignore_ascii_case("enclosure")
-    });
-    let image = enclosure
-        .and_then(|node| node.attribute("url"))
-        .map(str::to_owned)
-        .or_else(|| xml_field(item, "image"));
-    let album = xml_field(item, "album");
-    let url = xml_field(item, "track_url").or_else(|| xml_field(item, "link"));
-
-    Some(json!({
-        "name": name,
-        "artist": artist,
-        "album": album,
-        "url": url,
-        "image": image,
-        "nowPlaying": now_playing,
-        "timestamp": timestamp
-    }))
-}
-
-fn top_artist_plays(markup: &str, artist: &str) -> Option<u64> {
-    let document = roxmltree::Document::parse(markup).ok()?;
-    document.descendants().filter(|node| {
-        node.is_element() && node.tag_name().name().eq_ignore_ascii_case("item")
-    }).find_map(|item| {
-        let name = xml_field(item, "artist")
-            .or_else(|| xml_field(item, "title"))?;
-        if normalized(&name) != normalized(artist) {
-            return None;
-        }
-        xml_field(item, "playcount").and_then(|value| count(&value))
-    })
+    candidates.into_iter()
+        .max_by_key(|(playing, timestamp, _)| (*playing, *timestamp))
+        .map(|(_, _, track)| track)
 }
 
 fn chart_plays(markup: &str, title: &str, artist: &str) -> Option<u64> {
@@ -255,7 +207,7 @@ fn chart_plays(markup: &str, title: &str, artist: &str) -> Option<u64> {
             .next()
             .map(html_text)
             .unwrap_or_default();
-        let artist_matches = row_artist.is_empty() || normalized(&row_artist) == normalized(artist);
+        let artist_matches = artist.trim().is_empty() || row_artist.is_empty() || normalized(&row_artist) == normalized(artist);
         if normalized(&name) != normalized(title) || !artist_matches {
             continue;
         }
@@ -284,8 +236,9 @@ fn chart_plays(markup: &str, title: &str, artist: &str) -> Option<u64> {
 
 async fn fetch_text(url: &str, accept: &str) -> Result<String> {
     let mut request = Request::new(url, Method::Get)?;
-    request.headers_mut()?.set("User-Agent", USER_AGENT)?;
+    request.headers_mut()?.set("User-Agent", LASTFM_BROWSER_USER_AGENT)?;
     request.headers_mut()?.set("Accept", accept)?;
+    request.headers_mut()?.set("Accept-Language", "en-US,en;q=0.9")?;
     request.headers_mut()?.set("Cache-Control", "no-cache")?;
 
     let mut response = Fetch::Request(request).send().await?;
@@ -299,130 +252,70 @@ async fn fetch_text(url: &str, accept: &str) -> Result<String> {
 async fn scrape_lastfm(kv: &KvStore, force: bool) -> Result<Value> {
     if !force {
         if let Some(cached) = kv.get("lastfm:snapshot").text().await? {
-            if let Ok(snapshot) = serde_json::from_str::<Value>(&cached) {
-                return Ok(snapshot);
-            }
+            if let Ok(snapshot) = serde_json::from_str::<Value>(&cached) { return Ok(snapshot); }
         }
     } else {
         if let Some(last_refresh) = kv.get("lastfm:manual-refresh").text().await? {
             let last_refresh = last_refresh.parse::<f64>().unwrap_or(0.0);
-            if now_ms() - last_refresh < 60_000.0 {
+            if now_ms() - last_refresh < 10_000.0 {
                 if let Some(cached) = kv.get("lastfm:snapshot").text().await? {
-                    if let Ok(snapshot) = serde_json::from_str::<Value>(&cached) {
-                        return Ok(snapshot);
-                    }
+                    if let Ok(snapshot) = serde_json::from_str::<Value>(&cached) { return Ok(snapshot); }
                 }
             }
         }
-        kv.put("lastfm:manual-refresh", now_ms().to_string())?
-            .expiration_ttl(60)
-            .execute()
-            .await?;
+        kv.put("lastfm:manual-refresh", now_ms().to_string())?.expiration_ttl(10).execute().await?;
     }
 
-    let albums_url = format!("{LASTFM_PROFILE}/library/albums?date_preset=ALL");
-    let tracks_url = format!("{LASTFM_PROFILE}/library/tracks?date_preset=ALL");
-
-    let profile_html =
-        fetch_text(LASTFM_PROFILE, "text/html,application/xhtml+xml").await?;
-    let album_html = fetch_text(&albums_url, "text/html,application/xhtml+xml")
-        .await
-        .unwrap_or_default();
-    let track_html = fetch_text(&tracks_url, "text/html,application/xhtml+xml")
-        .await
-        .unwrap_or_default();
-    let recent_xml = fetch_text(LASTFM_MIRROR, "application/rss+xml, application/xml, text/xml")
-        .await
-        .unwrap_or_default();
+    // The public all-time pages work without an explicit date filter.
+    // Last.fm currently shows a login form for those same pages with a date filter.
+    let albums_url = format!("{LASTFM_PROFILE}/library/albums");
+    let tracks_url = format!("{LASTFM_PROFILE}/library/tracks");
+    let artists_url = format!("{LASTFM_PROFILE}/library/artists");
+    let accept = "text/html,application/xhtml+xml";
+    let profile_html = fetch_text(LASTFM_PROFILE, accept).await?;
+    let album_html = fetch_text(&albums_url, accept).await.unwrap_or_default();
+    let track_html = fetch_text(&tracks_url, accept).await.unwrap_or_default();
+    let artists_html = fetch_text(&artists_url, accept).await.unwrap_or_default();
 
     let profile = metadata(&profile_html);
     let album_profile = metadata(&album_html);
     let track_profile = metadata(&track_html);
-    let scrobbles = profile
-        .get("scrobbles")
-        .or_else(|| album_profile.get("scrobbles"))
-        .or_else(|| track_profile.get("scrobbles"))
-        .copied();
-    let artists = profile
-        .get("artists")
-        .or_else(|| album_profile.get("artists"))
-        .or_else(|| track_profile.get("artists"))
-        .copied();
-    let albums = album_profile
-        .get("albums")
-        .or_else(|| profile.get("albums"))
-        .or_else(|| track_profile.get("albums"))
-        .copied();
-    let tracks = track_profile
-        .get("tracks")
-        .or_else(|| profile.get("tracks"))
-        .or_else(|| album_profile.get("tracks"))
-        .copied();
-    let loved_tracks = profile
-        .get("lovedTracks")
-        .or_else(|| album_profile.get("lovedTracks"))
-        .or_else(|| track_profile.get("lovedTracks"))
-        .copied();
+    let artist_profile = metadata(&artists_html);
+    let scrobbles = profile.get("scrobbles").copied();
+    let artists = profile.get("artists").or_else(|| artist_profile.get("artists")).copied();
+    let albums = album_profile.get("albums").copied();
+    let tracks = track_profile.get("tracks").copied();
+    let loved_tracks = profile.get("lovedTracks").copied();
+    let track = recent_track(&profile_html);
 
-    let track = recent_track(&recent_xml);
     let (artist_plays, album_plays, track_plays) = if let Some(current) = track.as_ref() {
         let artist = current["artist"].as_str().unwrap_or_default();
         let title = current["name"].as_str().unwrap_or_default();
         let album = current["album"].as_str().unwrap_or_default();
-        let top_artist_url = format!("{LASTFM_MIRROR}/topartists?period=overall");
-        let top_artist_xml = fetch_text(&top_artist_url, "application/rss+xml, application/xml")
-            .await
-            .unwrap_or_default();
-        let artist_plays = top_artist_plays(&top_artist_xml, artist);
-
+        let artist_plays = chart_plays(&artists_html, artist, "");
         let encoded_artist = form_urlencoded::byte_serialize(artist.as_bytes()).collect::<String>();
         let artist_base = format!("{LASTFM_PROFILE}/library/music/{encoded_artist}");
-        let albums_url = format!("{artist_base}/+albums?date_preset=ALL");
-        let tracks_url = format!("{artist_base}/+tracks?date_preset=ALL");
-        let artist_albums = fetch_text(&albums_url, "text/html,application/xhtml+xml")
-            .await
-            .unwrap_or_default();
-        let artist_tracks = fetch_text(&tracks_url, "text/html,application/xhtml+xml")
-            .await
-            .unwrap_or_default();
-        (
-            artist_plays,
-            chart_plays(&artist_albums, album, artist),
-            chart_plays(&artist_tracks, title, artist),
-        )
-    } else {
-        (None, None, None)
-    };
+        let artist_albums = fetch_text(&format!("{artist_base}/+albums"), accept).await.unwrap_or_default();
+        let artist_tracks = fetch_text(&format!("{artist_base}/+tracks"), accept).await.unwrap_or_default();
+        (artist_plays, chart_plays(&artist_albums, album, artist), chart_plays(&artist_tracks, title, artist))
+    } else { (None, None, None) };
 
     let profile_value = json!({
-        "scrobbles": scrobbles,
-        "artists": artists,
-        "albums": albums,
-        "tracks": tracks,
-        "lovedTracks": loved_tracks
+        "scrobbles": scrobbles, "artists": artists, "albums": albums,
+        "tracks": tracks, "lovedTracks": loved_tracks
     });
     let ready = scrobbles.is_some() && artists.is_some();
     let snapshot = json!({
         "status": if ready { "ready" } else { "unavailable" },
         "generatedAt": now_iso(),
         "sourceUrl": LASTFM_PROFILE,
-        "sourceType": "Last.fm public profile and library HTML",
+        "sourceType": "Last.fm public profile and all-time library HTML; no API",
         "profile": profile_value,
         "recentTrack": track,
-        "currentTrackPlays": {
-            "artist": artist_plays,
-            "album": album_plays,
-            "track": track_plays
-        }
+        "currentTrackPlays": {"artist": artist_plays, "album": album_plays, "track": track_plays}
     });
-
-    // Lifetime totals come only from the public Last.fm profile/library HTML.
-    // Unavailable album/track counts remain null instead of being estimated.
     if ready {
-        kv.put("lastfm:snapshot", snapshot.to_string())?
-            .expiration_ttl(90)
-            .execute()
-            .await?;
+        kv.put("lastfm:snapshot", snapshot.to_string())?.expiration_ttl(15).execute().await?;
     }
     Ok(snapshot)
 }
@@ -467,7 +360,7 @@ async fn spotify_authorize(
         .append_pair("client_id", &client_id)
         .append_pair("response_type", "code")
         .append_pair("redirect_uri", callback.as_str())
-        .append_pair("scope", "user-read-currently-playing")
+        .append_pair("scope", "user-read-playback-state")
         .append_pair("state", &state);
 
     let payload = json!({"authorizeUrl": authorize.as_str()});

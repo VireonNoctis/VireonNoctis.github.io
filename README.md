@@ -18,7 +18,7 @@ A motion-led portfolio for software systems, product work and personal interests
 
 The application is a Vue 3 + TypeScript + Vite single-page app. Composables load the GitHub code snapshot and the Rust media API; typed page context feeds the presentation components. The opening story uses a dedicated WebGL2 point renderer. The portfolio assistant surfaces portfolio context and connected project totals.
 
-Last.fm remains the only source for lifetime listening totals. A Rust Cloudflare Worker reads the public Last.fm profile, all-time album and track library HTML, and recent-track RSS. The same Worker refreshes Spotify playback using server-side OAuth credentials and a private refresh token. The Vue page consumes its JSON API; it never receives the Spotify client secret or refresh token. See `backend/README.md` for manual setup.
+Last.fm remains the only source for lifetime listening totals. The Rust Cloudflare Worker scrapes the public profile and all-time library HTML directly; it uses neither the Last.fm API nor a third-party RSS/API proxy. Spotify playback is fetched separately with server-side OAuth credentials and a private refresh token. See `backend/README.md` for manual setup.
 
 ## Publishing without workflows
 
