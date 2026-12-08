@@ -66,37 +66,44 @@ document.body.append(application);
   async function mountLastFmTotals() {
     const panel = document.querySelector(".listening-panel");
     const anchor = panel?.querySelector(".listening-main");
-    if (!panel || !anchor || panel.querySelector("[data-lastfm-overview]")) return;
+    if (!panel || !anchor || panel.querySelector("[data-lastfm-overview]") ||
+        panel.dataset.lastfmOverviewPending === "true") return;
 
-    const response = await nativeFetch("/lastfm-profile.json?ts=" + Date.now(), { cache: "no-store" });
-    if (!response.ok) return;
-    const snapshot = await response.json();
-    const profile = snapshot?.profile;
-    const keys = ["scrobbles", "artists", "albums", "tracks"];
-    if (!profile || !keys.every((key) => Number.isSafeInteger(profile[key]) && profile[key] >= 0)) return;
+    panel.dataset.lastfmOverviewPending = "true";
+    try {
+      const response = await nativeFetch("/lastfm-profile.json?ts=" + Date.now(), { cache: "no-store" });
+      if (!response.ok) return;
+      const snapshot = await response.json();
+      const profile = snapshot?.profile;
+      const keys = ["scrobbles", "artists", "albums", "tracks"];
+      if (!profile || !keys.every((key) => Number.isSafeInteger(profile[key]) && profile[key] >= 0)) return;
+      if (!panel.isConnected || panel.querySelector("[data-lastfm-overview]")) return;
 
-    const items = [
-      ["TOTAL SCROBBLES", profile.scrobbles],
-      ["ARTISTS", profile.artists],
-      ["ALBUMS", profile.albums],
-      ["TRACKS", profile.tracks]
-    ];
-    const grid = document.createElement("div");
-    grid.className = "lastfm-total-stats";
-    grid.dataset.lastfmOverview = "true";
-    grid.setAttribute("aria-label", "Last.fm lifetime listening totals");
+      const items = [
+        ["TOTAL SCROBBLES", profile.scrobbles],
+        ["ARTISTS", profile.artists],
+        ["ALBUMS", profile.albums],
+        ["TRACKS", profile.tracks]
+      ];
+      const grid = document.createElement("div");
+      grid.className = "lastfm-total-stats";
+      grid.dataset.lastfmOverview = "true";
+      grid.setAttribute("aria-label", "Last.fm lifetime listening totals");
 
-    for (const [label, value] of items) {
-      const card = document.createElement("article");
-      card.className = "lastfm-total-stat";
-      const caption = document.createElement("span");
-      caption.textContent = label;
-      const count = document.createElement("strong");
-      count.textContent = new Intl.NumberFormat().format(value);
-      card.append(caption, count);
-      grid.append(card);
+      for (const [label, value] of items) {
+        const card = document.createElement("article");
+        card.className = "lastfm-total-stat";
+        const caption = document.createElement("span");
+        caption.textContent = label;
+        const count = document.createElement("strong");
+        count.textContent = new Intl.NumberFormat().format(value);
+        card.append(caption, count);
+        grid.append(card);
+      }
+      anchor.before(grid);
+    } finally {
+      delete panel.dataset.lastfmOverviewPending;
     }
-    anchor.before(grid);
   }
 
   const observer = new MutationObserver(() => { void mountLastFmTotals().catch(() => {}); });
